@@ -1,0 +1,85 @@
+import axios from './axios'
+
+export const serviceGetCarModelAll = async (options = {}) => {
+    const { page, limit, search, getAll = false } = options;
+    const params = getAll ? { all: true } : { page, limit, search };
+    return axios.get('/car_model', { params });
+}
+
+export const serviceGetCarModelById = async (car_model_id) => {
+    try {
+        const response = await axios.get(`/car_model/${car_model_id}`);
+        return response;
+    } catch (error) {
+        console.error('Error sending slip:', error);
+        throw error;
+    }
+}
+
+export const serviceCreateCarModel = async (body) => {
+    const formData = new FormData();
+    for (const key in body) {
+        formData.append(key, body[key]);
+    }
+    try {
+        const response = await axios.post(`/car_model`, formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
+        return response;
+    } catch (error) {
+        console.error('Error sending slip:', error);
+        throw error;
+    }
+}
+
+export const serviceUpdateCarModel = async (body, car_model_id) => {
+    const formData = new FormData();
+    for (const key in body) {
+        formData.append(key, body[key]);
+    }
+    try {
+        const response = await axios.patch(`/car_model/${car_model_id}`, formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
+        return response;
+    } catch (error) {
+        console.error('Error sending slip:', error);
+        throw error;
+    }
+}
+
+export const serviceDeleteCarModel = async (car_model_id) => {
+    try {
+        const response = await axios.delete(`/car_model/${car_model_id}`);
+        return response;
+    } catch (error) {
+        console.error('Error sending slip:', error);
+        throw error;
+    }
+}
+
+export const serviceGetCarModelByCategory = async (category_id) => {
+    try {
+        const response = await axios.get(`/car_model/category/${category_id}`);
+        return response;
+    } catch (error) {
+        console.error('Error sending slip:', error);
+        throw error;
+    }
+}
+
+
+export const serviceFilterCarModel = async (body) => {
+    try {
+        const response = await axios.post(`/car_model/filter`, body);
+        return response;
+    } catch (error) {
+        console.error('Error sending slip:', error);
+        throw error;
+    }
+}
+
