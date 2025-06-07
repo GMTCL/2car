@@ -30,6 +30,7 @@ export default function Page() {
     const [carData, setCarData] = useState([])
     const [carModelList, setCarModelList] = useState([])
     const [searchText, setSearchText] = useState('');
+    const [vinSearchText, setVinSearchText] = useState('');
     const [pagination, setPagination] = useState({
         current: 1,
         pageSize: 20,
@@ -122,17 +123,19 @@ export default function Page() {
     )
 
 
-    const onGetCar = async (page = 1, pageSize = 20, search = '') => {
+    const onGetCar = async (page = 1, pageSize = 20, search = '', vinSearch = '') => {
         try {
             const res = await serviceGetCarAll({
                 page,
                 limit: pageSize,
                 search,
+                vin: vinSearch,
                 car_model_id: filters.car_model_id,
                 is_active: filters.is_active
             })
             const { response, status } = res.data
             if (status) {
+                console.log('Car data:', response.data) // เด๊ะมาเอาออก
                 setCarData(response.data)
                 setPagination(prev => ({
                     ...prev,
@@ -191,7 +194,7 @@ export default function Page() {
             const { data, status } = response.data
             if (status) {
                 message.success('ลบข้อมูลสำเร็จ');
-                onGetCar()
+                onGetCar();
             } else {
                 message.error('เกิดข้อผิดพลาดในการลบข้อมูล');
             }
@@ -245,6 +248,16 @@ export default function Page() {
                                         value={searchText}
                                         onChange={(e) => setSearchText(e.target.value)}
                                         onSearch={(value) => onGetCar(1, pagination.pageSize, value)}
+                                        style={{ width: 300 }}
+                                    />
+
+                                    <Input.Search
+                                        placeholder="ค้นหาด้วยเลขตัวถัง..."
+                                        allowClear
+                                        enterButton="ค้นหา"
+                                        value={vinSearchText}
+                                        onChange={(e) => setVinSearchText(e.target.value)}
+                                        onSearch={(value) => onGetCar(1, pagination.pageSize, '', value)}
                                         style={{ width: 300 }}
                                     />
 
@@ -302,6 +315,9 @@ export default function Page() {
                                                             <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
                                                                 ป้ายทะเบียน
                                                             </th>
+                                                            <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+                                                                เลขตัวถัง
+                                                            </th>
                                                             <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                                                                 สถานะ
                                                             </th>
@@ -334,6 +350,9 @@ export default function Page() {
                                                                     <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                                                                         {Car.license_plate}
                                                                     </td>
+                                                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                                                        {Car.vin || '-'}
+                                                                    </td>
                                                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                                                         <span className={`inline-flex rounded-full px-2 text-xs font-semibold leading-5 ${!Car.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
                                                                             }`}>
@@ -360,7 +379,7 @@ export default function Page() {
                                                             <EmptyState
                                                                 title="ไม่พบข้อมูลรถ"
                                                                 description="เริ่มต้นสร้างรรถใหม่สำหรับจัดการรถของคุณ"
-                                                                colSpan={6}
+                                                                colSpan={7}
                                                             />
                                                         )}
                                                     </tbody>
