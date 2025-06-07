@@ -6,12 +6,15 @@ const baseUrl = process.env.BASE_IMG;
 // Create new Car
 CarModel.create = async (req, result) => {
     try {
-        const { car_model_id, license_plate, vin, image_path } = req.body;
+        const { car_model_id, license_plate, vin, image_path, is_active } = req.body;
         const body = {
             car_model_id,
             license_plate,
             vin,
             image_path,
+            is_active: is_active || 0,
+            is_deleted: 0,
+            updated_by: req.user?.id || 0
         };
         const [car_id] = await knex.knex(table).insert(body);
         result(null, { car_id, ...body });
@@ -103,11 +106,14 @@ CarModel.getById = async (req, result) => {
         const { car_id } = req.params;
         let col = [
             "cars.*",
-            knex.knex.raw(`IF(image_path IS NOT NULL AND image_path != '', CONCAT('${baseUrl}', image_path), NULL) AS image_path`),
+            "car_models.car_model_name",
+            "car_models.price_per_day",
+            knex.knex.raw(`IF(cars.image_path IS NOT NULL AND cars.image_path != '', CONCAT('${baseUrl}', cars.image_path), NULL) AS image_path`),
         ];
         const Car = await knex.knex(table)
             .select(col)
-            .where({ car_id, is_deleted: 0 })
+            .leftJoin("car_models", "cars.car_model_id", "car_models.car_model_id")
+            .where({ 'cars.car_id': car_id, 'cars.is_deleted': 0 })
             .first();
         if (!Car) {
             result('Car not found', null);
@@ -123,14 +129,14 @@ CarModel.getById = async (req, result) => {
 CarModel.update = async (req, result) => {
     try {
         const { car_id } = req.params;
-        const { car_model_id,
-            license_plate,
+        const { car_model_id, license_plate, vin, image_path, is_active } = req.body;
+        const body = { 
+            car_model_id, 
+            license_plate, 
             vin,
-            image_path,
-            is_active
-        } = req.body;
-        const body = { car_model_id, license_plate, vin };
-        body.is_active = is_active
+            is_active,
+            updated_by: req.user?.id || 0
+        };
         if (image_path) body.image_path = image_path;
         const updated = await knex.knex(table)
             .where({ car_id, is_deleted: 0 })
@@ -151,7 +157,10 @@ CarModel.delete = async (req, result) => {
         const { car_id } = req.params;
         const deleted = await knex.knex(table)
             .where({ car_id, is_deleted: 0 })
-            .update({ is_deleted: 1 });
+            .update({ 
+                is_deleted: 1,
+                updated_by: req.user?.id || 0
+            });
         if (!deleted) {
             result('Car not found', null);
             return;
@@ -164,16 +173,19 @@ CarModel.delete = async (req, result) => {
 
 CarModel.getByCarModel = async (req, result) => {
     try {
-        const { car_model_id } = req.params
+        const { car_model_id } = req.params;
         let col = [
             "cars.*",
+            "car_models.car_model_name",
+            "car_models.price_per_day",
+            knex.knex.raw(`IF(cars.image_path IS NOT NULL AND cars.image_path != '', CONCAT('${baseUrl}', cars.image_path), NULL) AS image_path`),
         ];
         const car_data = await knex.knex(table)
             .select(col)
+            .leftJoin("car_models", "cars.car_model_id", "car_models.car_model_id")
             .where('cars.is_deleted', 0)
             .where('cars.is_active', 0)
-            .where("cars.car_model_id", car_model_id)
-        // .orderBy('cars.created_at', 'desc');
+            .where("cars.car_model_id", car_model_id);
         result(null, car_data);
     } catch (error) {
         result(error.message, null);

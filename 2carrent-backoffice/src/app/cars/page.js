@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { Sidebar } from '@/components/Sidebar'
 import { Navigation } from '@/components/Navbar'
 import { PhotoIcon } from '@heroicons/react/24/solid'
-import { Modal, Form, Input, Select, Upload, message } from 'antd';
+import { Modal, Form, Input, Select, Upload, App } from 'antd';
 import { PlusOutlined, LoadingOutlined } from '@ant-design/icons';
 import { serviceCreateCar, serviceGetCarAll, serviceGetCarById, serviceUpdateCar, serviceDeleteCar } from '../../services/car'
 import { serviceGetCarModelAll } from '../../services/carmodel'
@@ -12,6 +12,7 @@ import EmptyState from '@/components/EmptyState'
 import Pagination from '@/components/Pagination'
 
 export default function Page() {
+    const { message } = App.useApp();
     const [sidebarOpen, setSidebarOpen] = useState(false)
     const [open, setOpen] = useState(false)
     const [formData, setFormData] = useState({
@@ -189,10 +190,14 @@ export default function Page() {
             const response = await serviceDeleteCar(car_id)
             const { data, status } = response.data
             if (status) {
+                message.success('ลบข้อมูลสำเร็จ');
                 onGetCar()
+            } else {
+                message.error('เกิดข้อผิดพลาดในการลบข้อมูล');
             }
         } catch (error) {
-            console.log(error);
+            console.error('Error:', error);
+            message.error('เกิดข้อผิดพลาดในการลบข้อมูล');
         }
     }
 

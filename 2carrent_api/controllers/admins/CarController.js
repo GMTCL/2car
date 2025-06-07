@@ -2,12 +2,24 @@ const fs = require('fs');
 const path = require('path');
 var Model = require('../../models/admins/CarModels')
 
+// Add this helper function at the top of the file
+const isImageFile = (file) => {
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/jpg'];
+    return allowedTypes.includes(file.mimetype);
+};
+
 exports.create = [
     (req, res) => {
         try {
             req.body["image_path"] = null;
-            if (req.files) {
+            if (req.files && req.files.image) {
                 let mvFile = req.files.image;
+                if (!isImageFile(mvFile)) {
+                    return res.status(400).send({ 
+                        status: false, 
+                        msg: 'Only JPG, PNG and GIF images are allowed' 
+                    });
+                }
                 let imgname = new Date().getTime();
                 const savepath = "/car/" + imgname + ".jpg";
                 mvFile.mv("./public" + savepath);
@@ -21,7 +33,7 @@ exports.create = [
                 }
             });
         } catch (err) {
-            res.status(500).send(err);
+            res.status(500).send({ status: false, msg: err.toString() });
         }
     },
 ];
@@ -55,8 +67,14 @@ exports.update = [
     (req, res) => {
         try {
             req.body["image_path"] = null;
-            if (req.files) {
+            if (req.files && req.files.image) {
                 let mvFile = req.files.image;
+                if (!isImageFile(mvFile)) {
+                    return res.status(400).send({ 
+                        status: false, 
+                        msg: 'Only JPG, PNG and GIF images are allowed' 
+                    });
+                }
                 let imgname = new Date().getTime();
                 const savepath = "/car/" + imgname + ".jpg";
                 mvFile.mv("./public" + savepath);
@@ -70,7 +88,7 @@ exports.update = [
                 }
             });
         } catch (err) {
-            res.status(500).send(err);
+            res.status(500).send({ status: false, msg: err.toString() });
         }
     },
 ];
