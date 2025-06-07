@@ -31,11 +31,22 @@ export default function Page() {
     const handleSubmit = async (e) => {
         e.preventDefault()
         try {
+            // Validate image upload
+            if (!isEditing && (!fileList[0] || !(fileList[0] instanceof File))) {
+                message.error('กรุณาอัพโหลดรูปภาพ');
+                return;
+            }
+
             let body = {
                 category_name: formData.category_name,
-                is_active: formData.is_active,
-                image: fileList[0] ? fileList[0] : ""
+                is_active: parseInt(formData.is_active)
             }
+
+            // Only add image if it exists and is a File
+            if (fileList[0] && fileList[0] instanceof File) {
+                body.image = fileList[0];
+            }
+
             let response;
             if (isEditing) {
                 response = await serviceUpdateCategory(body, formData.category_id);
@@ -49,23 +60,23 @@ export default function Page() {
                 setOpen(false);
                 onGetCategory();
             } else {
-                message.error("เกิดข้อผิดพลาดในการบันทึกข้อมูล")
+                message.error(response?.data?.msg || "เกิดข้อผิดพลาดในการบันทึกข้อมูล");
             }
         } catch (error) {
-            console.error('Error:', error)
-            message.error('เกิดข้อผิดพลาด')
+            console.error('Error:', error);
+            message.error(error?.response?.data?.msg || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล');
         }
     }
 
     const beforeUpload = (file) => {
         const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
         if (!isJpgOrPng) {
-            message.error('You can only upload JPG/PNG files!');
+            message.error('คุณสามารถอัพโหลดไฟล์ JPG/PNG เท่านั้น!');
             return false;
         }
         const isLt2M = file.size / 1024 / 1024 < 2;
         if (!isLt2M) {
-            message.error('Image must be smaller than 2MB!');
+            message.error('รูปภาพต้องมีขนาดไม่เกิน 2MB!');
             return false;
         }
         return false;
@@ -79,7 +90,7 @@ export default function Page() {
                 setImageUrl(url);
                 setFileList([info.file]);
             } catch (error) {
-                // message.error('Error processing image');
+                message.error('เกิดข้อผิดพลาดในการประมวลผลรูปภาพ');
             } finally {
                 setLoading(false);
             }
@@ -88,8 +99,8 @@ export default function Page() {
 
     const uploadButton = (
         <div>
-            <PlusOutlined />
-            <div style={{ marginTop: 8 }}>Upload</div>
+            {loading ? <LoadingOutlined /> : <PlusOutlined />}
+            <div style={{ marginTop: 8 }}>อัพโหลดรูปภาพ</div>
         </div>
     )
 
@@ -114,7 +125,7 @@ export default function Page() {
                 setFormData({
                     category_id: data.category_id,
                     category_name: data.category_name,
-                    is_active: data.is_active ? 1 : 0,
+                    is_active: data.is_active,
                     image: data.image
                 })
                 if (data.image_path) {
@@ -129,15 +140,21 @@ export default function Page() {
     };
 
     const onDeleteCategory = async (category_id) => {
-        console.log(category_id);
         try {
+            const confirmed = window.confirm('คุณต้องการลบประเภทรถนี้ใช่หรือไม่?');
+            if (!confirmed) return;
+
             const response = await serviceDeleteCategory(category_id)
-            const { data, status } = response.data
+            const { status } = response.data
             if (status) {
-                onGetCategory()
+                message.success('ลบข้อมูลสำเร็จ');
+                onGetCategory();
+            } else {
+                message.error('เกิดข้อผิดพลาดในการลบข้อมูล');
             }
         } catch (error) {
-            console.log(error);
+            console.error('Error:', error);
+            message.error('เกิดข้อผิดพลาดในการลบข้อมูล');
         }
     }
 
@@ -290,7 +307,7 @@ export default function Page() {
                 <form onSubmit={handleSubmit}>
                     <div className="mb-4">
                         <label className="block text-sm font-medium text-gray-700">
-                            ชื่อประเภทรถ
+                            ชื่อประเภทรถ <span className="text-red-500">*</span>
                         </label>
                         <Input
                             value={formData.category_name}
@@ -299,12 +316,13 @@ export default function Page() {
                                 category_name: e.target.value
                             }))}
                             required
+                            placeholder="กรอกชื่อประเภทรถ"
                         />
                     </div>
 
                     <div className="mb-4">
                         <label className="block text-sm font-medium text-gray-700">
-                            รูปภาพ
+                            รูปภาพ {!isEditing && <span className="text-red-500">*</span>}
                         </label>
                         <Upload
                             name="avatar"
@@ -320,6 +338,11 @@ export default function Page() {
                                 uploadButton
                             )}
                         </Upload>
+                        {!isEditing && !imageUrl && (
+                            <div className="text-red-500 text-sm mt-1">
+                                กรุณาอัพโหลดรูปภาพ
+                            </div>
+                        )}
                     </div>
 
                     <div className="mb-4">

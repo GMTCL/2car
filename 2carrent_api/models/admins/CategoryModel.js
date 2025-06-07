@@ -6,10 +6,12 @@ const baseUrl = process.env.BASE_IMG;
 // Create new category
 CategoryModel.create = async (req, result) => {
     try {
-        const { category_name, image_path } = req.body;
+        const { category_name, image_path, is_active = 1 } = req.body;
         const body = {
             category_name,
             image_path,
+            is_active,
+            is_deleted: 0
         };
         const [category_id] = await knex.knex(table).insert(body);
         result(null, { category_id, ...body });
@@ -61,11 +63,13 @@ CategoryModel.getById = async (req, result) => {
 CategoryModel.update = async (req, result) => {
     try {
         const { category_id } = req.params;
-        const { category_name, image_path } = req.body;
+        const { category_name, image_path, is_active } = req.body;
         const body = {
             category_name,
+            is_active
         };
         if (image_path) body.image_path = image_path;
+        
         const updated = await knex.knex(table)
             .where({ category_id, is_deleted: 0 })
             .update(body);
@@ -83,11 +87,15 @@ CategoryModel.update = async (req, result) => {
 CategoryModel.delete = async (req, result) => {
     try {
         const { category_id } = req.params;
-        const deleted = await knex.knex(table)
+        const [deleted] = await knex.knex(table)
             .where({ category_id, is_deleted: 0 })
-            .update({ is_deleted: 1 });
+            .update({ 
+                is_deleted: 1,
+                is_active: 0 
+            });
+            
         if (!deleted) {
-            result('Category not found', null);
+            result('Category not found or already deleted', null);
             return;
         }
         result(null, { message: 'Category deleted successfully' });

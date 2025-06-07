@@ -3,6 +3,7 @@ const cors = require("cors");
 const morgan = require("morgan");
 var bodyParser = require("body-parser");
 const fileUpload = require("express-fileupload");
+const path = require('path');
 require('dotenv').config()
 
 var app = express();
@@ -14,16 +15,27 @@ app.listen(port, "0.0.0.0", () =>
 
 // CORS configuration
 app.use(cors({
-    origin: ['http://localhost:3000', 'http://127.0.0.1:3000'],
+    origin: ['http://localhost:3000', 'http://127.0.0.1:3000', 'https://demo2.mimshack-sourc.com'],
     credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
 app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: false }));
+app.use(bodyParser.urlencoded({ extended: true }));
 app.use(morgan("dev"));
-app.use(fileUpload({ createParentPath: true }));
+
+// Configure file upload
+app.use(fileUpload({
+    createParentPath: true,
+    limits: { 
+        fileSize: 2 * 1024 * 1024 // 2MB max file size
+    },
+    abortOnLimit: true,
+    responseOnLimit: 'File size limit has been reached',
+    useTempFiles: true,
+    tempFileDir: '/tmp/'
+}));
 
 app.get("/", (req, res) =>
   res.send(`Hello Api Test Lisstenning On Port ${port}`)
@@ -49,14 +61,15 @@ app.use('/api/v1/admins/car', admin_car);
 // Client/User API routes
 app.use('/api/auth', authRoutes);
 
-// Serve static files (uploads)
+// Serve static files
 app.use('/uploads', express.static('uploads'));
+app.use('/public', express.static(path.join(__dirname, 'public')));
 
 // Error handling middleware
 app.use((err, req, res, next) => {
-  console.error(err.stack);
+  console.error('Error:', err);
   res.status(500).json({
-    success: false,
-    message: 'เกิดข้อผิดพลาดในระบบ กรุณาลองใหม่อีกครั้ง'
+    status: false,
+    msg: err.message || 'เกิดข้อผิดพลาดในระบบ กรุณาลองใหม่อีกครั้ง'
   });
 });
