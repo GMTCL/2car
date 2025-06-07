@@ -48,13 +48,26 @@ export default function Page() {
     const handleSubmit = async (e) => {
         e.preventDefault()
         try {
+            // Validate required fields
+            if (!formData.car_model_name || !formData.category_id || !formData.price_per_day) {
+                message.error('กรุณากรอกข้อมูลให้ครบถ้วน');
+                return;
+            }
+
+            // Validate image for new car model
+            if (!isEditing && (!fileList[0] || !(fileList[0] instanceof File))) {
+                message.error('กรุณาอัพโหลดรูปภาพ');
+                return;
+            }
+
             let body = {
                 car_model_name: formData.car_model_name,
-                price_per_day: formData.price_per_day,
-                is_active: formData.is_active,
-                image: fileList[0] ? fileList[0] : "",
-                category_id: formData.category_id
+                price_per_day: parseFloat(formData.price_per_day),
+                is_active: parseInt(formData.is_active),
+                category_id: formData.category_id,
+                image: fileList[0] ? fileList[0] : ""
             }
+
             let response;
             if (isEditing) {
                 response = await serviceUpdateCarModel(body, formData.car_model_id);
@@ -67,23 +80,23 @@ export default function Page() {
                 setOpen(false);
                 onGetCarModel();
             } else {
-                message.error("เกิดข้อผิดพลาดในการบันทึกข้อมูล")
+                message.error(response?.data?.msg || "เกิดข้อผิดพลาดในการบันทึกข้อมูล")
             }
         } catch (error) {
             console.error('Error:', error)
-            message.error('เกิดข้อผิดพลาด')
+            message.error(error?.response?.data?.msg || 'เกิดข้อผิดพลาด')
         }
     }
 
     const beforeUpload = (file) => {
         const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
         if (!isJpgOrPng) {
-            message.error('You can only upload JPG/PNG files!');
+            message.error('คุณสามารถอัพโหลดไฟล์ JPG/PNG เท่านั้น!');
             return false;
         }
         const isLt2M = file.size / 1024 / 1024 < 2;
         if (!isLt2M) {
-            message.error('Image must be smaller than 2MB!');
+            message.error('รูปภาพต้องมีขนาดไม่เกิน 2MB!');
             return false;
         }
         return false;
@@ -97,7 +110,7 @@ export default function Page() {
                 setImageUrl(url);
                 setFileList([info.file]);
             } catch (error) {
-                // message.error('Error processing image');
+                message.error('เกิดข้อผิดพลาดในการประมวลผลรูปภาพ');
             } finally {
                 setLoading(false);
             }
@@ -106,8 +119,8 @@ export default function Page() {
 
     const uploadButton = (
         <div>
-            <PlusOutlined />
-            <div style={{ marginTop: 8 }}>Upload</div>
+            {loading ? <LoadingOutlined /> : <PlusOutlined />}
+            <div style={{ marginTop: 8 }}>อัพโหลดรูปภาพ</div>
         </div>
     )
 
@@ -168,15 +181,18 @@ export default function Page() {
     };
 
     const onDeleteCategory = async (car_model_id) => {
-        console.log(car_model_id);
         try {
             const response = await serviceDeleteCarModel(car_model_id)
             const { data, status } = response.data
             if (status) {
+                message.success('ลบข้อมูลสำเร็จ');
                 onGetCarModel()
+            } else {
+                message.error('เกิดข้อผิดพลาดในการลบข้อมูล');
             }
         } catch (error) {
-            console.log(error);
+            console.error('Error:', error);
+            message.error('เกิดข้อผิดพลาดในการลบข้อมูล');
         }
     }
 
@@ -184,7 +200,7 @@ export default function Page() {
         setFormData({
             car_model_id: '',
             car_model_name: '',
-            category_id: undefined, // Add this line
+            category_id: undefined,
             price_per_day: 0,
             is_active: 1,
             image: null
@@ -245,11 +261,17 @@ export default function Page() {
                                                             <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6 w-30">
                                                                 ลำดับที่
                                                             </th>
-                                                            <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
-                                                                ชื่อ
-                                                            </th>
                                                             <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                                                                 รูปภาพ
+                                                            </th>
+                                                            <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+                                                                ชื่อรุ่นรถ
+                                                            </th>
+                                                            <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+                                                                ประเภทรถ
+                                                            </th>
+                                                            <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+                                                                ราคาต่อวัน
                                                             </th>
                                                             <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                                                                 สถานะ
@@ -266,9 +288,6 @@ export default function Page() {
                                                                     <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                                                                         {((pagination.current - 1) * pagination.pageSize) + index + 1}
                                                                     </td>
-                                                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                                                        {CarModel.car_model_name}
-                                                                    </td>
                                                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                                                         {CarModel.image_path ? (
                                                                             <img
@@ -280,9 +299,20 @@ export default function Page() {
                                                                             <span className="text-gray-400">No image</span>
                                                                         )}
                                                                     </td>
+                                                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                                                        {CarModel.car_model_name}
+                                                                    </td>
+                                                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                                                        {CarModel.category_name || '-'}
+                                                                    </td>
+                                                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                                                        {CarModel.price_per_day?.toLocaleString('th-TH', {
+                                                                            style: 'currency',
+                                                                            currency: 'THB'
+                                                                        })}
+                                                                    </td>
                                                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                                                        <span className={`inline-flex rounded-full px-2 text-xs font-semibold leading-5 ${CarModel.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                                                                            }`}>
+                                                                        <span className={`inline-flex rounded-full px-2 text-xs font-semibold leading-5 ${CarModel.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
                                                                             {CarModel.is_active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
                                                                         </span>
                                                                     </td>
@@ -306,7 +336,7 @@ export default function Page() {
                                                             <EmptyState
                                                                 title="ไม่พบข้อมูลรุ่นของรถ"
                                                                 description="เริ่มต้นสร้างรุ่นของรถใหม่สำหรับจัดการรุ่นของรถของคุณ"
-                                                                colSpan={9}
+                                                                colSpan={7}
                                                             />
                                                         )}
                                                     </tbody>
@@ -327,7 +357,7 @@ export default function Page() {
 
             <Modal
                 open={open}
-                title={isEditing ? 'แก้ไขประเภทรถ' : 'เพิ่มประเภทรถ'}
+                title={isEditing ? 'แก้ไขรุ่นรถ' : 'เพิ่มรุ่นรถ'}
                 onCancel={() => {
                     setOpen(false)
                     resetForm()
@@ -337,7 +367,7 @@ export default function Page() {
                 <form onSubmit={handleSubmit}>
                     <div className="mb-4">
                         <label className="block text-sm font-medium text-gray-700">
-                            ชื่อประเภทรถ
+                            ชื่อรุ่นรถ <span className="text-red-500">*</span>
                         </label>
                         <Input
                             value={formData.car_model_name}
@@ -346,11 +376,12 @@ export default function Page() {
                                 car_model_name: e.target.value
                             }))}
                             required
+                            placeholder="กรอกชื่อรุ่นรถ"
                         />
                     </div>
                     <div className="mb-4">
                         <label className="block text-sm font-medium text-gray-700">
-                            ประเภทรถ
+                            ประเภทรถ <span className="text-red-500">*</span>
                         </label>
                         <Select
                             value={formData.category_id || undefined}
@@ -379,21 +410,24 @@ export default function Page() {
                     </div>
                     <div className="mb-4">
                         <label className="block text-sm font-medium text-gray-700">
-                            ราคาต่อวัน
+                            ราคาต่อวัน <span className="text-red-500">*</span>
                         </label>
                         <Input
+                            type="number"
                             value={formData.price_per_day}
                             onChange={(e) => setFormData(prev => ({
                                 ...prev,
-                                price_per_day: e.target.value
+                                price_per_day: parseFloat(e.target.value) || 0
                             }))}
                             required
+                            placeholder="กรอกราคาต่อวัน"
+                            min={0}
                         />
                     </div>
 
                     <div className="mb-4">
                         <label className="block text-sm font-medium text-gray-700">
-                            รูปภาพ
+                            รูปภาพ {!isEditing && <span className="text-red-500">*</span>}
                         </label>
                         <Upload
                             name="avatar"
@@ -409,6 +443,11 @@ export default function Page() {
                                 uploadButton
                             )}
                         </Upload>
+                        {!isEditing && !imageUrl && (
+                            <div className="text-red-500 text-sm mt-1">
+                                กรุณาอัพโหลดรูปภาพ
+                            </div>
+                        )}
                     </div>
 
                     <div className="mb-4">
