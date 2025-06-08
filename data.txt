@@ -1,3 +1,15 @@
 REference website :https://2carrent.com/ 
 ธีมสี : ส้ม ขาว ดำ
 
+branch dev - code here for development
+
+
+Network Error: Please check if the backend server is running
+(anonymous) @ api.js:33Understand this error
+Login.jsx:91 Google auth error: Object
+callback @ Login.jsx:91Understand this error
+:7200/api/auth/google:1 
+            
+            
+            
+Failed to load resource: net::ERR_CONNECTION_REFUSED
