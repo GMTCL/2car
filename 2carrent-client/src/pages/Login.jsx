@@ -11,16 +11,31 @@ import {
 import { FcGoogle } from 'react-icons/fc';
 import { FaFacebookF } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
+import { googleAuth } from '../services/api';
 
 const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('login'); // 'login' or 'register'
-  const { login, register, error } = useAuth();
+  const [error, setError] = useState(null);
+  const { login, register, setUser } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const tabRef = useRef(null);
   const [ripple, setRipple] = useState({ show: false, x: 0, y: 0 });
   const hasSetTabFromNav = useRef(false);
+
+  useEffect(() => {
+    // Load Google Identity Services
+    const loadGoogleScript = () => {
+      const script = document.createElement('script');
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.defer = true;
+      document.body.appendChild(script);
+    };
+
+    loadGoogleScript();
+  }, []);
 
   useEffect(() => {
     if (!hasSetTabFromNav.current && location.state?.activeTab) {
@@ -31,52 +46,73 @@ const Login = () => {
   }, [location, navigate]);
 
   const handleGoogleLogin = async () => {
-    setIsLoading(true);
     try {
-      console.log('Google login');
-      // Comment out profile check and directly navigate
-      // if (activeTab === 'login') {
-      //   navigate('/profile');
-      // } else {
-      //   const mockGoogleUser = {
-      //     firstName: 'Google',
-      //     lastName: 'User',
-      //     email: 'google.user@gmail.com',
-      //     phone: '0812345678',
-      //     password: 'google123'
-      //   };
-      //   await register(mockGoogleUser);
-      //   navigate('/');
-      // }
-      navigate('/profile');
-    } catch (err) {
-      console.error('Google auth error:', err);
-    } finally {
+      setError(null);
+      setIsLoading(true);
+
+      if (!window.google) {
+        throw new Error('Google Sign-In API not loaded');
+      }
+
+      const client = google.accounts.oauth2.initTokenClient({
+        client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+        scope: 'email profile',
+        callback: async (response) => {
+          try {
+            if (response.error) {
+              throw new Error(response.error);
+            }
+
+            // Get user info using the access token
+            const userInfo = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+              headers: { Authorization: `Bearer ${response.access_token}` }
+            }).then(res => res.json());
+
+            // Send to backend
+            const result = await googleAuth({
+              token: response.access_token,
+              userInfo: {
+                email: userInfo.email,
+                firstName: userInfo.given_name,
+                lastName: userInfo.family_name,
+                profileImage: userInfo.picture
+              }
+            });
+
+            if (result.data.status) {
+              // Store token and user data
+              localStorage.setItem('token', result.data.response.token);
+              setUser(result.data.response.user);
+              navigate('/profile');
+            } else {
+              throw new Error(result.data.msg || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ');
+            }
+          } catch (error) {
+            console.error('Google auth error:', error);
+            setError(error.response?.data?.msg || error.message || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ');
+          } finally {
+            setIsLoading(false);
+          }
+        }
+      });
+
+      client.requestAccessToken();
+    } catch (error) {
+      console.error('Google auth error:', error);
+      setError(error.message || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ');
       setIsLoading(false);
     }
   };
 
   const handleFacebookLogin = async () => {
     setIsLoading(true);
+    setError(null);
     try {
-      console.log('Facebook login');
-      // Comment out profile check and directly navigate
-      // if (activeTab === 'login') {
-      //   navigate('/profile');
-      // } else {
-      //   const mockFacebookUser = {
-      //     firstName: 'Facebook',
-      //     lastName: 'User',
-      //     email: 'facebook.user@facebook.com',
-      //     phone: '0898765432',
-      //     password: 'facebook123'
-      //   };
-      //   await register(mockFacebookUser);
-      //   navigate('/');
-      // }
-      navigate('/profile');
+      // TODO: Implement Facebook login
+      setError('Facebook login ยังไม่พร้อมใช้งาน');
     } catch (err) {
       console.error('Facebook auth error:', err);
+      setError('เกิดข้อผิดพลาดในการเข้าสู่ระบบด้วย Facebook');
     } finally {
       setIsLoading(false);
     }

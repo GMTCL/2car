@@ -352,20 +352,20 @@ const CarsPage = () => {
               </div>
 
               <div className="flex bg-white rounded-xl shadow-sm border border-gray-300">
-                <button
-                  onClick={() => setViewMode('grid')}
+          <button
+            onClick={() => setViewMode('grid')}
                   className={`p-3 rounded-l-xl transition-all duration-200 ${viewMode === 'grid' ? 'bg-orange-500 text-white shadow-md' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}
-                >
+          >
                   <FaThLarge />
-                </button>
-                <button
-                  onClick={() => setViewMode('list')}
+          </button>
+          <button
+            onClick={() => setViewMode('list')}
                   className={`p-3 rounded-r-xl transition-all duration-200 ${viewMode === 'list' ? 'bg-orange-500 text-white shadow-md' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}
-                >
+          >
                   <FaList />
-                </button>
-              </div>
-            </div>
+          </button>
+        </div>
+      </div>
 
             {/* Loading State */}
             {loading && (
@@ -378,9 +378,9 @@ const CarsPage = () => {
                       <div className="h-4 bg-gray-300 rounded w-3/4 mb-4"></div>
                       <div className="h-6 bg-gray-300 rounded w-1/2"></div>
                     </div>
-                  </div>
+        </div>
                 ))}
-              </div>
+        </div>
             )}
 
             {/* Car Listings */}
@@ -389,11 +389,11 @@ const CarsPage = () => {
                 ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
                 : "space-y-6"
               }>
-                {cars.map(car => (
-                  <CarCard key={car.car_id} car={car} viewMode={viewMode} />
-                ))}
-              </div>
-            )}
+          {cars.map(car => (
+            <CarCard key={car.car_id} car={car} viewMode={viewMode} />
+          ))}
+        </div>
+      )}
 
             {/* No Results */}
             {!loading && cars.length === 0 && (

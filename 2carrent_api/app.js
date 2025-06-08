@@ -54,6 +54,7 @@ const guestCategoryRoutes = require('./routes/guest/category.routes');
 
 // Client/User routes
 var authRoutes = require('./routes/auth');
+const googleAuthRoutes = require('./routes/auth/google.routes');
 
 // Admin API routes
 app.use('/api/v1/admins/location', admin_locarion);
@@ -68,6 +69,7 @@ app.use('/api/v1/guest/categories', guestCategoryRoutes);
 
 // Client/User API routes
 app.use('/api/auth', authRoutes);
+app.use('/api/auth', googleAuthRoutes);
 
 // Serve static files
 app.use('/uploads', express.static('uploads'));
