@@ -3,6 +3,7 @@ import { AuthProvider } from './context/AuthContext';
 import AnimatedLayout from './layouts/MainLayout';
 import { lazy, Suspense } from 'react';
 import { AnimatePresence } from 'framer-motion';
+import CarsPage from './pages/CarsPage';
 
 // Lazy-loaded components
 const Home = lazy(() => import('./pages/Home'));
@@ -65,7 +66,7 @@ function App() {
             } />
             <Route path="cars" element={
               <Suspense fallback={<PageLoader />}>
-                <CarListing />
+                <CarsPage />
               </Suspense>
             } />
             <Route path="cars/:id" element={

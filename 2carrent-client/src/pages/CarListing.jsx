@@ -2,21 +2,23 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import CarCard from '../components/cars/CarCard';
 import { FaFilter, FaSortAmountDown, FaCheck, FaThLarge, FaList, FaSearch, FaCar, FaTag, FaSlidersH } from 'react-icons/fa';
-import { getCarModels } from '../services/api';
+import { getGuestCars, getCategories } from '../services/api';
 
 const CarListing = () => {
   const [searchParams] = useSearchParams();
   const [cars, setCars] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [filters, setFilters] = useState({
-    carType: [],
-    transmission: '',
+    category_id: '',
+    search: '',
     priceRange: [0, 1000000],
-    searchTerm: ''
+    is_active: 1
   });
   const [showFilters, setShowFilters] = useState(false);
   const [sortBy, setSortBy] = useState('recommended');
   const [viewMode, setViewMode] = useState('grid');
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [pagination, setPagination] = useState({
     page: 1,
     limit: 10,
@@ -28,81 +30,73 @@ const CarListing = () => {
   const fetchCars = async (page = 1) => {
     try {
       setLoading(true);
-      const response = await getCarModels({
+      setError(null);
+      const response = await getGuestCars({
         page,
         limit: 10,
         sort: sortBy === 'priceAsc' ? 'price_per_day:asc' :
           sortBy === 'priceDesc' ? 'price_per_day:desc' :
-            sortBy === 'name' ? 'car_model_name:asc' : 'created_at:desc'
+            sortBy === 'name' ? 'car_model_name:asc' : 'created_at:desc',
+        ...filters
       });
 
       if (response.data.status) {
         setCars(response.data.response.data);
         setPagination(response.data.response.pagination);
+      } else {
+        setError('ไม่สามารถโหลดข้อมูลรถได้');
       }
     } catch (error) {
       console.error('Error fetching cars:', error);
-      // อาจจะเพิ่มการแสดง error message ที่นี่
+      setError(error.response?.data?.msg || 'เกิดข้อผิดพลาดในการโหลดข้อมูลรถ');
     } finally {
       setLoading(false);
     }
   };
 
+  const fetchCategories = async () => {
+    try {
+      const response = await getCategories();
+      if (response.data.status) {
+        setCategories(response.data.response.data);
+      }
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+    }
+  };
+
   useEffect(() => {
     fetchCars(pagination.page);
-  }, [sortBy, pagination.page]);
+    fetchCategories();
+  }, [sortBy, pagination.page, filters]);
 
-  const handleFilterChange = (key, value) => {
-    setFilters(prev => {
-      if (key === 'carType') {
-        // สำหรับประเภทรถ (checkbox)
-        if (prev.carType.includes(value)) {
-          return { ...prev, carType: prev.carType.filter(type => type !== value) };
-        } else {
-          return { ...prev, carType: [...prev.carType, value] };
-        }
-      }
-      // สำหรับฟิลเตอร์อื่นๆ
-      return { ...prev, [key]: value };
-    });
+  const handleFilterChange = (newFilters) => {
+    setFilters(prev => ({ ...prev, ...newFilters }));
+    setPagination(prev => ({ ...prev, page: 1 })); // รีเซ็ตหน้าเมื่อมีการกรอง
   };
 
   const clearAllFilters = () => {
-    setFilters({ carType: [], transmission: '', priceRange: [0, 1000000], searchTerm: '' });
+    setFilters({
+      category_id: '',
+      search: '',
+      priceRange: [0, 1000000],
+      is_active: 1
+    });
+    setPagination(prev => ({ ...prev, page: 1 }));
   };
 
   // ฟิลเตอร์และเรียงลำดับรถ
-  const filteredAndSortedCars = cars
-    .filter(car => {
-      // กรองตามคำค้นหา
-      if (filters.searchTerm && !car.car_model_name.toLowerCase().includes(filters.searchTerm.toLowerCase())) {
-        return false;
-      }
-      // กรองตามประเภทรถ
-      if (filters.carType.length > 0 && !filters.carType.includes(car.category_name)) {
-        return false;
-      }
-
-      // กรองตามช่วงราคา
-      const price = parseFloat(car.price_per_day);
-      if (price < filters.priceRange[0] || price > filters.priceRange[1]) {
-        return false;
-      }
-      return true;
-    });
-
-  const carTypes = [
-    'Sedan',
-    'SUV',
-    '7 Seat',
-    'Cap',
-    'Minivan',
-    'Van',
-    'Hatchback'
-  ];
+  const filteredAndSortedCars = cars.filter(car => {
+    // กรองตามช่วงราคา
+    const price = parseFloat(car.price_per_day);
+    if (price < filters.priceRange[0] || price > filters.priceRange[1]) {
+      return false;
+    }
+    return true;
+  });
 
   return (
-    <div className="min-h-screen bg-gray-50 ">
+    <div className="min-h-screen bg-gray-50">
       {/* Hero Section - Premium Design */} 
       <div className="relative bg-gradient-to-br pt-20 md:pt-10 from-gray-900 via-black to-orange-900 text-white overflow-hidden">
         <div className="absolute inset-0 bg-black opacity-50"></div>
@@ -133,8 +127,8 @@ const CarListing = () => {
                 <input
                   type="text"
                   placeholder="ค้นหารถที่คุณต้องการ..."
-                  value={filters.searchTerm}
-                  onChange={(e) => handleFilterChange('searchTerm', e.target.value)}
+                  value={filters.search}
+                  onChange={(e) => handleFilterChange({ search: e.target.value })}
                   className="w-full pl-12 pr-4 py-4 text-gray-900 bg-white/95 backdrop-blur-sm rounded-2xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-orange-500 text-lg"
                 />
                 <FaSearch className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 text-xl" />
@@ -165,7 +159,6 @@ const CarListing = () => {
               <option value="recommended">แนะนำ</option>
               <option value="priceAsc">ราคา: ต่ำ-สูง</option>
               <option value="priceDesc">ราคา: สูง-ต่ำ</option>
-              <option value="rating">คะแนนรีวิว</option>
               <option value="name">ชื่อรถ A-Z</option>
             </select>
 
@@ -190,22 +183,23 @@ const CarListing = () => {
         {showFilters && (
           <div className="md:hidden mb-6 p-6 bg-white rounded-2xl shadow-lg border border-gray-200">
             <div className="grid grid-cols-1 gap-6">
-              {/* Car Types */}
+              {/* Categories */}
               <div>
                 <h3 className="font-bold text-lg mb-3 text-gray-900">ประเภทรถ</h3>
                 <div className="grid grid-cols-2 gap-3">
-                  {carTypes.map(type => (
-                    <label key={type} className="flex items-center cursor-pointer p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
+                  {categories.map(category => (
+                    <label key={category.category_id} className="flex items-center cursor-pointer p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
                       <input
-                        type="checkbox"
-                        checked={filters.carType.includes(type)}
-                        onChange={() => handleFilterChange('carType', type)}
+                        type="radio"
+                        name="category"
+                        checked={filters.category_id === category.category_id}
+                        onChange={() => handleFilterChange({ category_id: category.category_id })}
                         className="hidden"
                       />
-                      <span className={`w-5 h-5 mr-3 border-2 rounded flex items-center justify-center transition-colors ${filters.carType.includes(type) ? 'bg-orange-600 border-orange-600' : 'border-gray-300'}`}>
-                        {filters.carType.includes(type) && <FaCheck className="text-white text-xs" />}
+                      <span className={`w-5 h-5 mr-3 border-2 rounded-full flex items-center justify-center transition-colors ${filters.category_id === category.category_id ? 'bg-orange-600 border-orange-600' : 'border-gray-300'}`}>
+                        {filters.category_id === category.category_id && <FaCheck className="text-white text-xs" />}
                       </span>
-                      <span className="font-medium">{type}</span>
+                      <span className="font-medium">{category.category_name}</span>
                     </label>
                   ))}
                 </div>
@@ -228,7 +222,7 @@ const CarListing = () => {
                           onChange={(e) => {
                             const value = parseInt(e.target.value);
                             if (!isNaN(value) && value >= 0 && value <= filters.priceRange[1]) {
-                              handleFilterChange('priceRange', [value, filters.priceRange[1]]);
+                              handleFilterChange({ priceRange: [value, filters.priceRange[1]] });
                             }
                           }}
                           className="w-full pl-8 pr-2 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
@@ -247,7 +241,7 @@ const CarListing = () => {
                           onChange={(e) => {
                             const value = parseInt(e.target.value);
                             if (!isNaN(value) && value >= filters.priceRange[0]) {
-                              handleFilterChange('priceRange', [filters.priceRange[0], value]);
+                              handleFilterChange({ priceRange: [filters.priceRange[0], value] });
                             }
                           }}
                           className="w-full pl-8 pr-2 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
@@ -261,7 +255,7 @@ const CarListing = () => {
                     max="1000000"
                     step="1000"
                     value={filters.priceRange[1]}
-                    onChange={(e) => handleFilterChange('priceRange', [filters.priceRange[0], parseInt(e.target.value)])}
+                    onChange={(e) => handleFilterChange({ priceRange: [filters.priceRange[0], parseInt(e.target.value)] })}
                     className="w-full accent-orange-600"
                   />
                   <p className="mt-2 text-center text-sm text-gray-500">ราคาต่อวัน (บาท)</p>
@@ -291,22 +285,23 @@ const CarListing = () => {
               </div>
 
               <div className="p-6 space-y-8">
-                {/* Car Types */}
+                {/* Categories */}
                 <div>
                   <h4 className="font-semibold text-lg mb-4 text-gray-900">ประเภทรถ</h4>
                   <div className="space-y-3">
-                    {carTypes.map(type => (
-                      <label key={type} className="flex items-center cursor-pointer p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-all duration-200 group">
+                    {categories.map(category => (
+                      <label key={category.category_id} className="flex items-center cursor-pointer p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-all duration-200 group">
                         <input
-                          type="checkbox"
-                          checked={filters.carType.includes(type)}
-                          onChange={() => handleFilterChange('carType', type)}
+                          type="radio"
+                          name="category"
+                          checked={filters.category_id === category.category_id}
+                          onChange={() => handleFilterChange({ category_id: category.category_id })}
                           className="hidden"
                         />
-                        <span className={`w-5 h-5 mr-3 border-2 rounded flex items-center justify-center transition-all duration-200 ${filters.carType.includes(type) ? 'bg-orange-600 border-orange-600 scale-110' : 'border-gray-300 group-hover:border-orange-400'}`}>
-                          {filters.carType.includes(type) && <FaCheck className="text-white text-xs" />}
+                        <span className={`w-5 h-5 mr-3 border-2 rounded-full flex items-center justify-center transition-all duration-200 ${filters.category_id === category.category_id ? 'bg-orange-600 border-orange-600 scale-110' : 'border-gray-300 group-hover:border-orange-400'}`}>
+                          {filters.category_id === category.category_id && <FaCheck className="text-white text-xs" />}
                         </span>
-                        <span className="font-medium text-gray-700 group-hover:text-gray-900">{type}</span>
+                        <span className="font-medium text-gray-700 group-hover:text-gray-900">{category.category_name}</span>
                       </label>
                     ))}
                   </div>
@@ -329,7 +324,7 @@ const CarListing = () => {
                             onChange={(e) => {
                               const value = parseInt(e.target.value);
                               if (!isNaN(value) && value >= 0 && value <= filters.priceRange[1]) {
-                                handleFilterChange('priceRange', [value, filters.priceRange[1]]);
+                                handleFilterChange({ priceRange: [value, filters.priceRange[1]] });
                               }
                             }}
                             className="w-full pl-8 pr-2 py-2 border rounded-lg bg-white focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
@@ -348,7 +343,7 @@ const CarListing = () => {
                             onChange={(e) => {
                               const value = parseInt(e.target.value);
                               if (!isNaN(value) && value >= filters.priceRange[0]) {
-                                handleFilterChange('priceRange', [filters.priceRange[0], value]);
+                                handleFilterChange({ priceRange: [filters.priceRange[0], value] });
                               }
                             }}
                             className="w-full pl-8 pr-2 py-2 border rounded-lg bg-white focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
@@ -363,7 +358,7 @@ const CarListing = () => {
                       max="1000000"
                       step="1000"
                       value={filters.priceRange[1]}
-                      onChange={(e) => handleFilterChange('priceRange', [filters.priceRange[0], parseInt(e.target.value)])}
+                      onChange={(e) => handleFilterChange({ priceRange: [filters.priceRange[0], parseInt(e.target.value)] })}
                       className="w-full accent-orange-600 h-2 rounded-lg"
                     />
                     <div className="mt-3 text-center">
@@ -392,7 +387,7 @@ const CarListing = () => {
                 <span className="text-gray-600 font-medium">
                   แสดง <span className="font-bold text-orange-600">{filteredAndSortedCars.length}</span> รายการ
                 </span>
-                {(filters.carType.length > 0 || filters.transmission || filters.searchTerm) && (
+                {(filters.category_id || filters.search) && (
                   <span className="px-3 py-1 bg-orange-100 text-orange-600 rounded-full text-sm font-medium">
                     มีการกรองข้อมูล
                   </span>
@@ -410,7 +405,6 @@ const CarListing = () => {
                     <option value="recommended">แนะนำ</option>
                     <option value="priceAsc">ราคา: ต่ำ-สูง</option>
                     <option value="priceDesc">ราคา: สูง-ต่ำ</option>
-                    <option value="rating">คะแนนรีวิว</option>
                     <option value="name">ชื่อรถ A-Z</option>
                   </select>
                 </div>
@@ -448,15 +442,34 @@ const CarListing = () => {
               </div>
             )}
 
+            {/* Error State */}
+            {error && (
+              <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-12 text-center">
+                <div className="w-24 h-24 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <FaCar className="text-4xl text-red-400" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900 mb-4">เกิดข้อผิดพลาด</h3>
+                <p className="text-gray-600 mb-8 max-w-md mx-auto">
+                  {error}
+                </p>
+                <button
+                  onClick={fetchCars}
+                  className="bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white px-8 py-4 rounded-2xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg"
+                >
+                  ลองใหม่อีกครั้ง
+                </button>
+              </div>
+            )}
+
             {/* Car Listings */}
-            {!loading && filteredAndSortedCars.length > 0 && (
+            {!loading && !error && filteredAndSortedCars.length > 0 && (
               <>
                 <div className={viewMode === 'grid'
                   ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
                   : "space-y-6"
                 }>
                   {filteredAndSortedCars.map(car => (
-                    <CarCard key={car.car_model_id} car={car} viewMode={viewMode} />
+                    <CarCard key={car.car_id} car={car} viewMode={viewMode} />
                   ))}
                 </div>
 
@@ -486,7 +499,7 @@ const CarListing = () => {
             )}
 
             {/* No Results */}
-            {!loading && filteredAndSortedCars.length === 0 && (
+            {!loading && !error && filteredAndSortedCars.length === 0 && (
               <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-12 text-center">
                 <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
                   <FaCar className="text-4xl text-gray-400" />

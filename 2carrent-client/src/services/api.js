@@ -1,93 +1,69 @@
 import axios from 'axios';
 
-// สร้าง instance ของ axios
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:7200/api';
+
+// Create axios instance with default config
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:7200/api',
-  headers: {
-    'Content-Type': 'application/json',
-  },
+    baseURL: API_URL,
+    headers: {
+        'Content-Type': 'application/json'
+    }
 });
 
-// Interceptor สำหรับการใส่ token ใน request header
+// Add request interceptor to add auth token
 api.interceptors.request.use(
-  (config) => {
-    // Check both localStorage and sessionStorage for token
-    const token = localStorage.getItem('authToken') || sessionStorage.getItem('authToken');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    (config) => {
+        const token = localStorage.getItem('token');
+        if (token) {
+            config.headers.Authorization = `Bearer ${token}`;
+        }
+        return config;
+    },
+    (error) => {
+        return Promise.reject(error);
     }
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
 );
 
-// Interceptor สำหรับจัดการข้อผิดพลาด เช่น token หมดอายุ
-api.interceptors.response.use(
-  (response) => {
-    return response;
-  },
-  (error) => {
-    if (error.response?.status === 401) {
-      // ถ้า token หมดอายุหรือไม่ถูกต้อง
-      localStorage.removeItem('authToken');
-      sessionStorage.removeItem('authToken');
-      // อาจจะ redirect ไปหน้า login หรือแสดงข้อความ
-      window.location.href = '/login?session=expired';
-    }
-    return Promise.reject(error);
-  }
-);
-
-// api.interceptors.response.use(
-//   (response) => { 
-//     return response;
-//   },
-//   (error) => { 
-//     return Promise.reject(error);
-//   }
-// );
-
-// สร้าง function สำหรับเรียกใช้ API ต่างๆ
-// Cars
-const getCars = (params) => api.get('/cars', { params });
-const getCarById = (id) => api.get(`/cars/${id}`);
-const searchCars = (params) => api.get('/cars/search', { params });
-const getFeaturedCars = (params) => api.get('/cars/featured', { params });
-const getCarModels = (params) => api.get('/v1/admins/car_model', { params });
-const getCarModelById = (id) => api.get(`/v1/admins/car_model/${id}`);
-
-// Bookings
-const createBooking = (data) => api.post('/bookings', data);
-const getUserBookings = () => api.get('/bookings/user');
-const getBookingById = (id) => api.get(`/bookings/${id}`);
-const cancelBooking = (id) => api.patch(`/bookings/${id}/cancel`);
-
-// Auth
-const login = (credentials) => api.post('/auth/login', credentials);
-const register = (userData) => api.post('/auth/register', userData);
-const forgotPassword = (email) => api.post('/auth/forgot-password', { email });
-const resetPassword = (token, password) => api.post('/auth/reset-password', { token, password });
-const getProfile = () => api.get('/auth/me');
-const updateProfile = (data) => api.put('/auth/profile', data);
-
-export {
-  api,
-  getCars,
-  getCarById,
-  searchCars,
-  getFeaturedCars,
-  getCarModels,
-  getCarModelById,
-  createBooking,
-  getUserBookings,
-  getBookingById,
-  cancelBooking,
-  login,
-  register,
-  forgotPassword,
-  resetPassword,
-  getProfile,
-  updateProfile
+// Guest API functions
+export const getGuestCars = (params = {}) => {
+    return axios.get(`${API_URL}/v1/guest/car`, { params });
 };
+
+export const getGuestCarById = (id) => {
+    return axios.get(`${API_URL}/v1/guest/car/${id}`);
+};
+
+export const getCategories = (params = {}) => {
+    return axios.get(`${API_URL}/v1/guest/categories`, { params });
+};
+
+export const getCategoryById = (id) => {
+    return axios.get(`${API_URL}/v1/guest/categories/${id}`);
+};
+
+// Auth API functions
+export const login = (data) => api.post('/auth/login', data);
+export const register = (data) => api.post('/auth/register', data);
+export const getProfile = () => api.get('/auth/me');
+export const updateProfile = (data) => api.put('/auth/profile', data);
+
+// Car API functions
+export const getCars = (params = {}) => api.get('/admins/car', { params });
+export const getCarById = (id) => api.get(`/admins/car/${id}`);
+export const createCar = (data) => api.post('/admins/car', data);
+export const updateCar = (id, data) => api.put(`/admins/car/${id}`, data);
+export const deleteCar = (id) => api.delete(`/admins/car/${id}`);
+
+// Booking API functions
+export const getBookings = (params = {}) => api.get('/admins/booking', { params });
+export const getBookingById = (id) => api.get(`/admins/booking/${id}`);
+export const createBooking = (data) => api.post('/admins/booking', data);
+export const updateBooking = (id, data) => api.put(`/admins/booking/${id}`, data);
+export const deleteBooking = (id) => api.delete(`/admins/booking/${id}`);
+
+// Category API functions
+export const getAdminCategories = (params = {}) => api.get('/admins/category', { params });
+export const getAdminCategoryById = (id) => api.get(`/admins/category/${id}`);
+export const createCategory = (data) => api.post('/admins/category', data);
+export const updateCategory = (id, data) => api.put(`/admins/category/${id}`, data);
+export const deleteCategory = (id) => api.delete(`/admins/category/${id}`);

@@ -1,23 +1,19 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FaGasPump, FaUsers, FaCog } from 'react-icons/fa';
-import { getCarImage } from '../../data/mockImg';
-import { getCarSpecifications } from '../../data/CarDetail';
 
 const CarCard = ({ car, viewMode }) => {
   // แปลงข้อมูลจาก API เป็นรูปแบบที่ใช้แสดงผล
   const carData = {
-    id: car.car_model_id,
+    id: car.car_id,
     name: car.car_model_name,
-    image: getCarImage(car.car_model_id), // ใช้ mock image ตาม car_model_id
+    image: car.image_path || 'https://via.placeholder.com/300x200?text=No+Image',
     price: parseFloat(car.price_per_day),
-    type: car.category_name || 'รถยนต์', // fallback เป็น 'รถยนต์' ถ้าไม่มี category_name
+    type: car.category_name || 'รถยนต์',
     is_active: car.is_active === 1,
-    created_at: new Date(car.created_at)
+    
+    
   };
-
-  // ดึงข้อมูล specifications ของรถ
-  const specs = getCarSpecifications(car.car_model_id);
 
   // ถ้า viewMode เป็น list ให้แสดงแบบเต็มความกว้าง
   const cardClasses = viewMode === 'list'
@@ -70,25 +66,15 @@ const CarCard = ({ car, viewMode }) => {
           {carData.name}
         </motion.h3>
 
-        {/* Car Features */}
+        {/* Car Details */}
         <motion.div
           className="grid grid-cols-2 gap-2 mb-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2 }}
         >
-          <div className="flex items-center text-sm text-gray-600">
-            <FaGasPump className="mr-1 text-orange-500" />
-            <span>{specs.fuel}</span>
-          </div>
-          <div className="flex items-center text-sm text-gray-600">
-            <FaUsers className="mr-1 text-orange-500" />
-            <span>{specs.seats} ที่นั่ง</span>
-          </div>
-          {/* <div className="flex items-center text-sm text-gray-600">
-            <FaCog className="mr-1 text-orange-500" />
-            <span>{specs.transmission}</span>
-          </div> */}
+        
+          
         </motion.div>
 
         {/* Price and Button */}

@@ -15,7 +15,7 @@ app.listen(port, "0.0.0.0", () =>
 
 // CORS configuration
 app.use(cors({
-    origin: ['http://localhost:3000', 'http://127.0.0.1:3000', 'https://demo2.mimshack-sourc.com'],
+    origin: '*', // Allow all origins during development
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
     allowedHeaders: ['Content-Type', 'Authorization']
@@ -48,6 +48,10 @@ var admin_categories = require('./routes/admins/categories');
 var admin_car_model = require('./routes/admins/carmodel');
 var admin_car = require('./routes/admins/car');
 
+// Guest routes
+var guest_car = require('./routes/guest/car.routes');
+const guestCategoryRoutes = require('./routes/guest/category.routes');
+
 // Client/User routes
 var authRoutes = require('./routes/auth');
 
@@ -57,6 +61,10 @@ app.use('/api/v1/admins/booking', admin_booking);
 app.use('/api/v1/admins/categories', admin_categories);
 app.use('/api/v1/admins/car_model', admin_car_model);
 app.use('/api/v1/admins/car', admin_car);
+
+// Guest API routes
+app.use('/api/v1/guest/car', guest_car);
+app.use('/api/v1/guest/categories', guestCategoryRoutes);
 
 // Client/User API routes
 app.use('/api/auth', authRoutes);
