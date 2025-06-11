@@ -15,11 +15,15 @@ app.listen(port, "0.0.0.0", () =>
 
 // CORS configuration
 app.use(cors({
+
   origin: '*', // Allow all origins during development
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
   allowedHeaders: ['Content-Type', 'Authorization']
+
 }));
+
+app.options('*', cors());
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
@@ -66,17 +70,18 @@ app.use('/api/v1/admins/location', admin_locarion);
 app.use('/api/v1/admins/booking', admin_booking);
 app.use('/api/v1/admins/categories', admin_categories);
 app.use('/api/v1/admins/car_model', admin_car_model);
+
 app.use('/api/v1/admins/car', admin_car);
 app.use('/api/v1/admins/hot-deals', admin_hot_deal);
 app.use('/api/v1/rental-conditions', rentalConditionRoutes);
 
 // Guest API routes
-app.use('/api/v1/guest/car', guest_car);
+app.use('/api/v1/guest/cars', guest_car);
 app.use('/api/v1/guest/categories', guestCategoryRoutes);
 
 // Client/User API routes
-app.use('/api/auth', authRoutes);
-app.use('/api/auth', googleAuthRoutes);
+app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/auth', googleAuthRoutes);
 
 // Rental Condition API routes
 app.use('/api/v1/rental-conditions', rentalConditionRoutes);

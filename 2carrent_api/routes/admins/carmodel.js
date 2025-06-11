@@ -5,7 +5,7 @@ var { verifyToken } = require("../../middleware/auth");
 
 router.get("/", controller.getAll);
 router.get("/category/:category_id", controller.getByCategory); // Add this new route
-router.get("/:car_model_id", controller.getById);
+// router.get("/:car_model_id", controller.getById);
 router.get("/:car_model_id", controller.getById);
 router.post("/", controller.create);
 router.patch("/:car_model_id", controller.update);

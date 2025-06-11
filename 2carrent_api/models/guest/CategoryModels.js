@@ -1,71 +1,60 @@
-const db = require('../../config/db.config');
+const knex = require("../../config/knex.config").knex;
 
 exports.getAll = async (req) => {
-    try {
-        const { page = 1, limit = 10, sort = 'category_name:asc' } = req.query;
-        const offset = (page - 1) * limit;
-        const [sortField, sortOrder] = sort.split(':');
+  try {
+    const { page = 1, limit = 10, sort = "category_name:asc" } = req.query;
+    const offset = (page - 1) * limit;
+    const [sortField, sortOrder] = sort.split(":");
 
-        const query = `
-            SELECT 
-                category_id,
-                category_name,
-                image_path,
-                created_at
-            FROM categories 
-            WHERE is_deleted = 0 AND is_active = 1
-            ORDER BY ${sortField} ${sortOrder}
-            LIMIT ? OFFSET ?
-        `;
+    const query = knex("categories")
+      .select("category_id", "category_name", "image_path", "created_at")
+      .where({ is_deleted: 0, is_active: 1 })
+      .orderBy(sortField, sortOrder)
+      .limit(parseInt(limit))
+      .offset(offset);
 
-        const countQuery = `
-            SELECT COUNT(*) as total
-            FROM categories
-            WHERE is_deleted = 0 AND is_active = 1
-        `;
+    const countQuery = knex("categories")
+      .count("category_id as total")
+      .where({ is_deleted: 0, is_active: 1 });
 
-        const [countResult] = await db.query(countQuery);
-        const total = countResult[0].total;
-        const total_pages = Math.ceil(total / limit);
+    const [results, countResult] = await Promise.all([query, countQuery]);
 
-        const [results] = await db.query(query, [parseInt(limit), offset]);
+    const total = countResult[0].total;
+    const total_pages = Math.ceil(total / limit);
 
-        return {
-            data: results,
-            pagination: {
-                page: parseInt(page),
-                limit: parseInt(limit),
-                total,
-                total_pages
-            }
-        };
-    } catch (error) {
-        throw error;
-    }
+    return {
+      data: results,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total,
+        total_pages,
+      },
+    };
+  } catch (error) {
+    throw error;
+  }
 };
 
 exports.getById = async (req) => {
-    try {
-        const { id } = req.params;
+  try {
+    const { id } = req.params;
 
-        const query = `
-            SELECT 
-                category_id,
-                category_name,
-                image_path,
-                created_at
-            FROM categories 
-            WHERE category_id = ? AND is_deleted = 0 AND is_active = 1
-        `;
+    const result = await knex("categories")
+      .select("category_id", "category_name", "image_path", "created_at")
+      .where({
+        category_id: id,
+        is_deleted: 0,
+        is_active: 1,
+      })
+      .first();
 
-        const [results] = await db.query(query, [id]);
-
-        if (results.length === 0) {
-            throw new Error('Category not found');
-        }
-
-        return results[0];
-    } catch (error) {
-        throw error;
+    if (!result) {
+      throw new Error("Category not found");
     }
-}; 
+
+    return result;
+  } catch (error) {
+    throw error;
+  }
+};
