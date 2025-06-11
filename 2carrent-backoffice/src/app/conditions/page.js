@@ -1,56 +1,125 @@
 'use client'
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Navigation } from '@/components/Navbar';
 import { Sidebar } from '@/components/Sidebar';
+import {
+  serviceGetConditionIncluded,
+  serviceGetConditionNotIncluded,
+  serviceCreateConditionIncluded,
+  serviceCreateConditionNotIncluded,
+  serviceUpdateCondition,
+  serviceDeleteCondition,
+} from '@/services/conditions';
 
-const defaultIncluded = [
-  'ประกันภัยชั้น 1 เต็มวงเงิน',
-  'บริการช่วยเหลือฉุกเฉิน 24 ชม.',
-  'ไม่จำกัดระยะทาง',
-  'ผู้ขับรถมืออาชีพ (เสริม)',
-  'เติมน้ำมันฟรี (เสริม)',
-  'ทำความสะอาดรถฟรี',
-  'ส่งรถถึงที่ (พื้นที่กรุงเทพฯ)',
-  'รถสำรอง (กรณีรถเสีย)'
-];
-const defaultExcluded = [
-  'ค่าน้ำมันเชื้อเพลิง',
-  'ค่าทางด่วน/ผ่านทาง',
-  'ค่าที่จอดรถในสถานที่ต่างๆ',
-  'ค่าใช้จ่ายส่วนตัว',
-  'ค่าปรับในกรณีผิดกฎจราจร'
-];
 
 export default function RentalConditionsPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [included, setIncluded] = useState(defaultIncluded);
-  const [excluded, setExcluded] = useState(defaultExcluded);
+  const [included, setIncluded] = useState([]);
+  const [excluded, setExcluded] = useState([]);
   const [newIncluded, setNewIncluded] = useState('');
   const [newExcluded, setNewExcluded] = useState('');
+  const [editIncludedId, setEditIncludedId] = useState(null);
+  const [editIncludedText, setEditIncludedText] = useState('');
+  const [editExcludedId, setEditExcludedId] = useState(null);
+  const [editExcludedText, setEditExcludedText] = useState('');
+  const [loading, setLoading] = useState(true);
 
-  const handleAddIncluded = () => {
+  // --- load data ---
+  useEffect(() => {
+    setLoading(true);
+    Promise.all([
+      serviceGetConditionIncluded(),
+      serviceGetConditionNotIncluded()
+    ])
+      .then(([inc, exc]) => {
+        setIncluded(inc.data.data);
+        setExcluded(exc.data.data);
+      })
+      .catch((err) => {
+        alert('โหลดข้อมูลไม่สำเร็จ: ' + err?.message);
+        console.log('Load error:', err);
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  // --- Add ---
+  const handleAddIncluded = async () => {
     if (newIncluded.trim()) {
-      setIncluded([...included, newIncluded.trim()]);
-      setNewIncluded('');
+      try {
+        await serviceCreateConditionIncluded(newIncluded.trim());
+        const res = await serviceGetConditionIncluded();
+        setIncluded(res.data.data);
+        setNewIncluded('');
+      } catch {
+        alert('เกิดข้อผิดพลาดในการเพิ่ม');
+      }
     }
   };
-  const handleAddExcluded = () => {
+  const handleAddExcluded = async () => {
     if (newExcluded.trim()) {
-      setExcluded([...excluded, newExcluded.trim()]);
-      setNewExcluded('');
+      try {
+        await serviceCreateConditionNotIncluded(newExcluded.trim());
+        const res = await serviceGetConditionNotIncluded();
+        setExcluded(res.data.data);
+        setNewExcluded('');
+      } catch {
+        alert('เกิดข้อผิดพลาดในการเพิ่ม');
+      }
     }
-  };
-  const handleRemoveIncluded = (idx) => {
-    setIncluded(included.filter((_, i) => i !== idx));
-  };
-  const handleRemoveExcluded = (idx) => {
-    setExcluded(excluded.filter((_, i) => i !== idx));
-  };
-  const handleSave = () => {
-    // TODO: เชื่อมต่อ API สำหรับบันทึกข้อมูลจริง
-    alert('บันทึกเงื่อนไขการเช่าสำเร็จ!');
   };
 
+  // --- Edit ---
+  const handleEditIncluded = (item) => {
+    setEditIncludedId(item.id);
+    setEditIncludedText(item.item);
+  };
+  const handleSaveEditIncluded = async () => {
+    try {
+      await serviceUpdateCondition(editIncludedId, editIncludedText);
+      const res = await serviceGetConditionIncluded();
+      setIncluded(res.data.data);
+      setEditIncludedId(null);
+      setEditIncludedText('');
+    } catch {
+      alert('เกิดข้อผิดพลาดในการแก้ไข');
+    }
+  };
+  const handleEditExcluded = (item) => {
+    setEditExcludedId(item.id);
+    setEditExcludedText(item.item);
+  };
+  const handleSaveEditExcluded = async () => {
+    try {
+      await serviceUpdateCondition(editExcludedId, editExcludedText);
+      const res = await serviceGetConditionNotIncluded();
+      setExcluded(res.data.data);
+      setEditExcludedId(null);
+      setEditExcludedText('');
+    } catch {
+      alert('เกิดข้อผิดพลาดในการแก้ไข');
+    }
+  };
+  // --- Remove ---
+  const handleRemoveIncluded = async (id) => {
+    try {
+      await serviceDeleteCondition(id);
+      const res = await serviceGetConditionIncluded();
+      setIncluded(res.data.data);
+    } catch {
+      alert('เกิดข้อผิดพลาดในการลบ');
+    }
+  };
+  const handleRemoveExcluded = async (id) => {
+    try {
+      await serviceDeleteCondition(id);
+      const res = await serviceGetConditionNotIncluded();
+      setExcluded(res.data.data);
+    } catch {
+      alert('เกิดข้อผิดพลาดในการลบ');
+    }
+  };
+
+  // --- Render ---
   return (
     <div>
       <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
@@ -63,73 +132,169 @@ export default function RentalConditionsPage() {
                 <svg className="w-7 h-7 text-blue-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6l4 2" /></svg>
                 เงื่อนไขการเช่า
               </h1>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {/* รวมในราคาเช่า */}
-                <div className="bg-green-50 rounded-xl p-6 shadow">
-                  <h2 className="text-lg font-bold text-green-700 mb-4 flex items-center gap-2">
-                    <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
-                    รวมในราคาเช่า
-                  </h2>
-                  <ul className="mb-4 space-y-2">
-                    {included.map((item, idx) => (
-                      <li key={idx} className="flex items-center justify-between group">
-                        <span className="flex items-center gap-2">
-                          <span className="w-2 h-2 bg-green-500 rounded-full inline-block"></span>
-                          <span>{item}</span>
-                        </span>
-                        <button onClick={() => handleRemoveIncluded(idx)} className="text-xs text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition">ลบ</button>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      className="border rounded px-2 py-1 text-sm flex-1"
-                      placeholder="เพิ่มเงื่อนไข..."
-                      value={newIncluded}
-                      onChange={e => setNewIncluded(e.target.value)}
-                      onKeyDown={e => e.key === 'Enter' && handleAddIncluded()}
-                    />
-                    <button onClick={handleAddIncluded} className="bg-green-600 text-white px-3 py-1 rounded text-sm">เพิ่ม</button>
+              {loading ? (
+                <div className="text-center py-10 text-gray-400">กำลังโหลดข้อมูล...</div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  {/* รวมในราคาเช่า */}
+                  <div className="bg-green-50 rounded-xl p-6 shadow">
+                    <h2 className="text-lg font-bold text-green-700 mb-4 flex items-center gap-2">
+                      <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
+                      รวมในราคาเช่า
+                    </h2>
+                    <ul className="mb-4 space-y-2">
+                      {included.map(item => (
+                        <li key={item.id} className="flex items-center justify-between group">
+                          <span className="flex items-center gap-2 flex-1">
+                            <span className="w-2 h-2 bg-green-500 rounded-full inline-block"></span>
+                            {editIncludedId === item.id ? (
+                              <input
+                                type="text"
+                                className="border rounded px-1 py-0.5 text-sm flex-1"
+                                value={editIncludedText}
+                                autoFocus
+                                onChange={e => setEditIncludedText(e.target.value)}
+                                onKeyDown={e => {
+                                  if (e.key === 'Enter') handleSaveEditIncluded();
+                                }}
+                              />
+                            ) : (
+                              <span>
+                                {item.item}
+                              </span>
+                            )}
+                          </span>
+                          <span className="flex gap-2">
+                            {editIncludedId === item.id ? (
+                              <>
+                                <button
+                                  onClick={handleSaveEditIncluded}
+                                  className="ml-2 text-xs text-white bg-blue-500 hover:bg-blue-600 px-2 py-1 rounded"
+                                >
+                                  บันทึก
+                                </button>
+                                <button
+                                  onClick={() => setEditIncludedId(null)}
+                                  className="text-xs text-gray-400 hover:text-gray-700"
+                                >
+                                  ยกเลิก
+                                </button>
+                              </>
+                            ) : (
+                              <>
+                                <button
+                                  onClick={() => handleEditIncluded(item)}
+                                  className="text-xs text-gray-400 hover:text-blue-500 transition"
+                                >
+                                  แก้ไข
+                                </button>
+                                <button
+                                  onClick={() => handleRemoveIncluded(item.id)}
+                                  className="text-xs text-gray-400 hover:text-red-500 transition"
+                                >
+                                  ลบ
+                                </button>
+                              </>
+                            )}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        className="border rounded px-2 py-1 text-sm flex-1"
+                        placeholder="เพิ่มเงื่อนไข..."
+                        value={newIncluded}
+                        onChange={e => setNewIncluded(e.target.value)}
+                        onKeyDown={e => e.key === 'Enter' && handleAddIncluded()}
+                      />
+                      <button onClick={handleAddIncluded} className="bg-green-600 text-white px-3 py-1 rounded text-sm">เพิ่ม</button>
+                    </div>
+                  </div>
+                  {/* ไม่รวมในราคาเช่า */}
+                  <div className="bg-red-50 rounded-xl p-6 shadow">
+                    <h2 className="text-lg font-bold text-red-700 mb-4 flex items-center gap-2">
+                      <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                      ไม่รวมในราคาเช่า
+                    </h2>
+                    <ul className="mb-4 space-y-2">
+                      {excluded.map(item => (
+                        <li key={item.id} className="flex items-center justify-between group">
+                          <span className="flex items-center gap-2 flex-1">
+                            <span className="w-2 h-2 bg-red-500 rounded-full inline-block"></span>
+                            {editExcludedId === item.id ? (
+                              <input
+                                type="text"
+                                className="border rounded px-1 py-0.5 text-sm flex-1"
+                                value={editExcludedText}
+                                autoFocus
+                                onChange={e => setEditExcludedText(e.target.value)}
+                                onKeyDown={e => {
+                                  if (e.key === 'Enter') handleSaveEditExcluded();
+                                }}
+                              />
+                            ) : (
+                              <span>
+                                {item.item}
+                              </span>
+                            )}
+                          </span>
+                          <span className="flex gap-2">
+                            {editExcludedId === item.id ? (
+                              <>
+                                <button
+                                  onClick={handleSaveEditExcluded}
+                                  className="text-xs text-white bg-blue-500 hover:bg-blue-600 px-2 py-1 rounded"
+                                >
+                                  บันทึก
+                                </button>
+                                <button
+                                  onClick={() => setEditExcludedId(null)}
+                                  className="text-xs text-gray-400 hover:text-gray-700"
+                                >
+                                  ยกเลิก
+                                </button>
+                              </>
+                            ) : (
+                              <>
+                                <button
+                                  onClick={() => handleEditExcluded(item)}
+                                  className="text-xs text-gray-400 hover:text-blue-500 transition"
+                                >
+                                  แก้ไข
+                                </button>
+                                <button
+                                  onClick={() => handleRemoveExcluded(item.id)}
+                                  className="text-xs text-gray-400 hover:text-red-500 transition"
+                                >
+                                  ลบ
+                                </button>
+                              </>
+                            )}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        className="border rounded px-2 py-1 text-sm flex-1"
+                        placeholder="เพิ่มเงื่อนไข..."
+                        value={newExcluded}
+                        onChange={e => setNewExcluded(e.target.value)}
+                        onKeyDown={e => e.key === 'Enter' && handleAddExcluded()}
+                      />
+                      <button onClick={handleAddExcluded} className="bg-red-600 text-white px-3 py-1 rounded text-sm">เพิ่ม</button>
+                    </div>
                   </div>
                 </div>
-                {/* ไม่รวมในราคาเช่า */}
-                <div className="bg-red-50 rounded-xl p-6 shadow">
-                  <h2 className="text-lg font-bold text-red-700 mb-4 flex items-center gap-2">
-                    <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                    ไม่รวมในราคาเช่า
-                  </h2>
-                  <ul className="mb-4 space-y-2">
-                    {excluded.map((item, idx) => (
-                      <li key={idx} className="flex items-center justify-between group">
-                        <span className="flex items-center gap-2">
-                          <span className="w-2 h-2 bg-red-500 rounded-full inline-block"></span>
-                          <span>{item}</span>
-                        </span>
-                        <button onClick={() => handleRemoveExcluded(idx)} className="text-xs text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition">ลบ</button>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      className="border rounded px-2 py-1 text-sm flex-1"
-                      placeholder="เพิ่มเงื่อนไข..."
-                      value={newExcluded}
-                      onChange={e => setNewExcluded(e.target.value)}
-                      onKeyDown={e => e.key === 'Enter' && handleAddExcluded()}
-                    />
-                    <button onClick={handleAddExcluded} className="bg-red-600 text-white px-3 py-1 rounded text-sm">เพิ่ม</button>
-                  </div>
-                </div>
-              </div>
-              <div className="mt-8 flex justify-end">
-                <button onClick={handleSave} className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded font-semibold shadow">บันทึก</button>
-              </div>
+              )}
+              
             </div>
           </div>
         </main>
       </div>
     </div>
   );
-} 
+}
