@@ -113,23 +113,7 @@ const CarDetail = () => {
               { icon: FaWifi, text: "WiFi Hotspot" },
               { icon: FaBluetooth, text: "Bluetooth" },
             ],
-            includes: [
-              "ประกันภัยชั้น 1 เต็มวงเงิน",
-              "บริการช่วยเหลือฉุกเฉิน 24 ชม.",
-              "ไม่จำกัดระยะทาง",
-              "ผู้ขับรถมืออาชีพ (เสริม)",
-              "เติมน้ำมันฟรี (เสริม)",
-              "ทำความสะอาดรถฟรี",
-              "ส่งรถถึงที่ (พื้นที่กรุงเทพฯ)",
-              "รถสำรอง (กรณีรถเสีย)",
-            ],
-            notIncludes: [
-              "ค่าน้ำมันเชื้อเพลิง",
-              "ค่าทางด่วน/ผ่านทาง",
-              "ค่าที่จอดรถในสถานที่ต่างๆ",
-              "ค่าใช้จ่ายส่วนตัว",
-              "ค่าปรับในกรณีผิดกฎจราจร",
-            ],
+
             seller: {
               name: "2CARRENT สาขากรุงเทพ",
               phone: "099-185-2000",
@@ -190,7 +174,7 @@ const CarDetail = () => {
               icon: getFeatureIcon(feature),
               text: feature,
             })),
-            
+
             seller: {
               name: "2CARRENT สาขากรุงเทพ",
               phone: "099-185-2000",
@@ -262,15 +246,14 @@ const CarDetail = () => {
   useEffect(() => {
     // ดึงข้อมูลเงื่อนไขที่รวมในบริการ
     const fetchIncludedConditions = async () => {
-  try {
-    const response = await getConditionsIncluded();
-    console.log('included:', response);
-    setIncludedConditions(response.data.data);
-  } catch (error) {
-    console.error('Error fetching included conditions:', error);
-  }
-};
-
+      try {
+        const response = await getConditionsIncluded();
+        console.log('included:', response);
+        setIncludedConditions(response.data.data);
+      } catch (error) {
+        console.error('Error fetching included conditions:', error);
+      }
+    };
 
     // ดึงข้อมูลเงื่อนไขที่ไม่ได้รวมในบริการ
     const fetchNotIncludedConditions = async () => {
