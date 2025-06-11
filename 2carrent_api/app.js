@@ -15,10 +15,10 @@ app.listen(port, "0.0.0.0", () =>
 
 // CORS configuration
 app.use(cors({
-    origin: '*', // Allow all origins during development
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
-    allowedHeaders: ['Content-Type', 'Authorization']
+  origin: '*', // Allow all origins during development
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
 app.use(bodyParser.json());
@@ -27,14 +27,14 @@ app.use(morgan("dev"));
 
 // Configure file upload
 app.use(fileUpload({
-    createParentPath: true,
-    limits: { 
-        fileSize: 2 * 1024 * 1024 // 2MB max file size
-    },
-    abortOnLimit: true,
-    responseOnLimit: 'File size limit has been reached',
-    useTempFiles: true,
-    tempFileDir: '/tmp/'
+  createParentPath: true,
+  limits: {
+    fileSize: 2 * 1024 * 1024 // 2MB max file size
+  },
+  abortOnLimit: true,
+  responseOnLimit: 'File size limit has been reached',
+  useTempFiles: true,
+  tempFileDir: '/tmp/'
 }));
 
 app.get("/", (req, res) =>
@@ -47,6 +47,7 @@ var admin_booking = require('./routes/admins/booking');
 var admin_categories = require('./routes/admins/categories');
 var admin_car_model = require('./routes/admins/carmodel');
 var admin_car = require('./routes/admins/car');
+var admin_hot_deal = require('./routes/admins/hotdeal');
 const rentalConditionRoutes = require('./routes/rentalCondition.routes');
 
 // Guest routes
@@ -66,6 +67,7 @@ app.use('/api/v1/admins/booking', admin_booking);
 app.use('/api/v1/admins/categories', admin_categories);
 app.use('/api/v1/admins/car_model', admin_car_model);
 app.use('/api/v1/admins/car', admin_car);
+app.use('/api/v1/admins/hot-deals', admin_hot_deal);
 app.use('/api/v1/rental-conditions', rentalConditionRoutes);
 
 // Guest API routes
@@ -97,3 +99,5 @@ app.use((err, req, res, next) => {
     msg: err.message || 'เกิดข้อผิดพลาดในระบบ กรุณาลองใหม่อีกครั้ง'
   });
 });
+
+
