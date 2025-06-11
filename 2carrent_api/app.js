@@ -47,6 +47,7 @@ var admin_booking = require('./routes/admins/booking');
 var admin_categories = require('./routes/admins/categories');
 var admin_car_model = require('./routes/admins/carmodel');
 var admin_car = require('./routes/admins/car');
+const rentalConditionRoutes = require('./routes/rentalCondition.routes');
 
 // Guest routes
 var guest_car = require('./routes/guest/car.routes');
@@ -65,6 +66,7 @@ app.use('/api/v1/admins/booking', admin_booking);
 app.use('/api/v1/admins/categories', admin_categories);
 app.use('/api/v1/admins/car_model', admin_car_model);
 app.use('/api/v1/admins/car', admin_car);
+app.use('/api/v1/rental-conditions', rentalConditionRoutes);
 
 // Guest API routes
 app.use('/api/v1/guest/car', guest_car);
@@ -73,6 +75,12 @@ app.use('/api/v1/guest/categories', guestCategoryRoutes);
 // Client/User API routes
 app.use('/api/auth', authRoutes);
 app.use('/api/auth', googleAuthRoutes);
+
+// Rental Condition API routes
+app.use('/api/v1/rental-conditions', rentalConditionRoutes);
+
+//test api
+// app.use('/api/v1/rental-conditions/test', rentalConditionRoutes);
 
 // Serve static files
 app.use('/uploads', express.static('uploads'));
