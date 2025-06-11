@@ -11,13 +11,13 @@ const isImageFile = (file) => {
 exports.create = [
     (req, res) => {
         try {
-            req.body["image_path"] = null;
+            req.body["cover_image"] = null;
             if (req.files) {
                 let mvFile = req.files.image;
                 let imgname = new Date().getTime();
                 const savepath = "/car_model/" + imgname + ".jpg";
                 mvFile.mv("./public" + savepath);
-                req.body["image_path"] = savepath;
+                req.body["cover_image"] = savepath;
             }
             Model.create(req, (err, data) => {
                 if (err) {
@@ -38,7 +38,7 @@ exports.getAll = [
             if (err) {
                 res.status(500).send({ status: false, msg: err.toString() });
             } else {
-                res.status(200).send({ status: true, response : data });
+                res.status(200).send({ status: true, response: data });
             }
         });
     },
@@ -60,13 +60,13 @@ exports.getById = [
 exports.update = [
     (req, res) => {
         try {
-            req.body["image_path"] = null;  
+            req.body["cover_image"] = null;
             if (req.files) {
                 let mvFile = req.files.image;
                 let imgname = new Date().getTime();
                 const savepath = "/car_model/" + imgname + ".jpg";
                 mvFile.mv("./public" + savepath);
-                req.body["image_path"] = savepath;
+                req.body["cover_image"] = savepath;
             }
             Model.update(req, (err, data) => {
                 if (err) {

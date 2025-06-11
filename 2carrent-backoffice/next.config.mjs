@@ -19,8 +19,8 @@ const nextConfig = {
         return config;
     },
     env: {
-        API_URL: "https://demo2.mimshack-sourc.com/",
-        // API_URL: "http://localhost:7200",
+        // API_URL: "https://demo2.mimshack-sourc.com",
+        API_URL: "http://localhost:7200",
     },
 };
 
