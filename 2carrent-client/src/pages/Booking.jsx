@@ -74,34 +74,34 @@ const Booking = () => {
   ];
 
   // ถ้าไม่มีข้อมูลรถที่ส่งมากับ state ให้ redirect ไปหน้ารายละเอียดรถ
-  if (!carName || !pickupDate || !returnDate) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <motion.div
-          className="text-center max-w-md mx-auto px-6"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          <div className="w-24 h-24 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <FaTimesCircle className="text-4xl text-red-500" />
-          </div>
-          <h1 className="text-3xl font-bold mb-4 text-gray-900">ข้อมูลการจองไม่ครบถ้วน</h1>
-          <p className="mb-8 text-gray-600 leading-relaxed">
-            กรุณาย้อนกลับไปเลือกรถและวันที่ต้องการเช่าอีกครั้ง
-          </p>
-          <motion.button
-            onClick={() => navigate(`/cars/${carId}`)}
-            className="bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white px-8 py-4 rounded-2xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            กลับไปหน้ารายละเอียดรถ
-          </motion.button>
-        </motion.div>
-      </div>
-    );
-  }
+  // if (!carName || !pickupDate || !returnDate) {
+  //   return (
+  //     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+  //       <motion.div
+  //         className="text-center max-w-md mx-auto px-6"
+  //         initial={{ opacity: 0, y: 20 }}
+  //         animate={{ opacity: 1, y: 0 }}
+  //         transition={{ duration: 0.6 }}
+  //       >
+  //         <div className="w-24 h-24 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
+  //           <FaTimesCircle className="text-4xl text-red-500" />
+  //         </div>
+  //         <h1 className="text-3xl font-bold mb-4 text-gray-900">ข้อมูลการจองไม่ครบถ้วน</h1>
+  //         <p className="mb-8 text-gray-600 leading-relaxed">
+  //           กรุณาย้อนกลับไปเลือกรถและวันที่ต้องการเช่าอีกครั้ง
+  //         </p>
+  //         <motion.button
+  //           onClick={() => navigate(`/cars/${carId}`)}
+  //           className="bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white px-8 py-4 rounded-2xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg"
+  //           whileHover={{ scale: 1.05 }}
+  //           whileTap={{ scale: 0.95 }}
+  //         >
+  //           กลับไปหน้ารายละเอียดรถ
+  //         </motion.button>
+  //       </motion.div>
+  //     </div>
+  //   );
+  // }
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
