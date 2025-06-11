@@ -52,8 +52,8 @@ api.interceptors.response.use(
 );
 
 // Guest API functions
-export const getGuestCars = (params) => api.get('/guest/cars', { params });
-export const getGuestCarById = (id) => api.get(`/guest/cars/${id}`);
+export const getGuestCars = (params) => api.get('/guest/car', { params });
+export const getGuestCarById = (id) => api.get(`/guest/car/${id}`);
 export const getCategories = (params) => api.get('/guest/categories', { params });
 export const getCategoryById = (id) => api.get(`/guest/categories/${id}`);
 
@@ -69,6 +69,9 @@ export const getCarById = (id) => api.get(`/cars/${id}`);
 export const createCar = (data) => api.post('/cars', data);
 export const updateCar = (id, data) => api.put(`/cars/${id}`, data);
 export const deleteCar = (id) => api.delete(`/cars/${id}`);
+
+// Car Model Function
+export const getCarModelById = (id) => api.get(`/admins/car_model/${id}`)
 
 // Booking API functions
 export const getBookings = (params) => api.get('/bookings', { params });
