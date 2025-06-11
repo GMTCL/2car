@@ -10,7 +10,7 @@ CarModel.create = async (req, result) => {
       car_model_id,
       license_plate,
       vin,
-      cover_image,
+      image_path,
       image_detail,
       is_active,
     } = req.body;
@@ -18,7 +18,7 @@ CarModel.create = async (req, result) => {
       car_model_id,
       license_plate,
       vin,
-      cover_image,
+      image_path,
       image_detail,
       is_active: is_active || 0,
       is_deleted: 0,
@@ -43,7 +43,7 @@ CarModel.getAll = async (req, result) => {
       "car_models.car_model_name",
       "car_models.price_per_day",
       knex.knex.raw(
-        `IF(cars.cover_image IS NOT NULL AND cars.cover_image != '', CONCAT('${baseUrl}', cars.cover_image), NULL) AS cover_image`
+        `IF(cars.image_path IS NOT NULL AND cars.image_path != '', CONCAT('${baseUrl}', cars.image_path), NULL) AS image_path`
       ),
       knex.knex.raw("COUNT(*) OVER() as total_records"),
     ];
@@ -86,7 +86,7 @@ CarModel.getAll = async (req, result) => {
       const { total_records, ...cleanCar } = car;
       return {
         ...cleanCar,
-        image_detail: knex.knex.raw("?", [image_detail]),
+        image_detail: car.image_detail ? JSON.parse(car.image_detail) : [],
       };
     });
 
@@ -117,7 +117,7 @@ CarModel.getById = async (req, result) => {
       "car_models.car_model_name",
       "car_models.price_per_day",
       knex.knex.raw(
-        `IF(cars.cover_image IS NOT NULL AND cars.cover_image != '', CONCAT('${baseUrl}', cars.cover_image), NULL) AS cover_image`
+        `IF(cars.image_path IS NOT NULL AND cars.image_path != '', CONCAT('${baseUrl}', cars.image_path), NULL) AS image_path`
       ),
     ];
     const Car = await knex
@@ -131,7 +131,8 @@ CarModel.getById = async (req, result) => {
       return;
     }
 
-    image_detail: knex.knex.raw("?", [image_detail]), result(null, Car);
+    image_detail: car.image_detail ? JSON.parse(car.image_detail) : [],
+      result(null, Car);
   } catch (error) {
     result(error.message, null);
   }
@@ -141,7 +142,7 @@ CarModel.getById = async (req, result) => {
 CarModel.update = async (req, result) => {
   try {
     const { car_id } = req.params;
-    const { car_model_id, license_plate, vin, cover_image, is_active } =
+    const { car_model_id, license_plate, vin, image_path, is_active } =
       req.body;
     const body = {
       car_model_id,
@@ -150,7 +151,7 @@ CarModel.update = async (req, result) => {
       is_active,
       updated_by: req.user?.id || 0,
     };
-    if (cover_image) body.cover_image = cover_image;
+    if (image_path) body.image_path = image_path;
     const updated = await knex
       .knex(table)
       .where({ car_id, is_deleted: 0 })
@@ -194,7 +195,7 @@ CarModel.getByCarModel = async (req, result) => {
       "car_models.car_model_name",
       "car_models.price_per_day",
       knex.knex.raw(
-        `IF(cars.cover_image IS NOT NULL AND cars.cover_image != '', CONCAT('${baseUrl}', cars.cover_image), NULL) AS cover_image`
+        `IF(cars.image_path IS NOT NULL AND cars.image_path != '', CONCAT('${baseUrl}', cars.image_path), NULL) AS image_path`
       ),
     ];
     const car_data = await knex

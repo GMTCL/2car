@@ -65,11 +65,12 @@ app.use('/api/v1/admins/location', admin_locarion);
 app.use('/api/v1/admins/booking', admin_booking);
 app.use('/api/v1/admins/categories', admin_categories);
 app.use('/api/v1/admins/car_model', admin_car_model);
+
 app.use('/api/v1/admins/car', admin_car);
 app.use('/api/v1/rental-conditions', rentalConditionRoutes);
 
 // Guest API routes
-app.use('/api/v1/guest/car', guest_car);
+app.use('/api/v1/guest/cars', guest_car);
 app.use('/api/v1/guest/categories', guestCategoryRoutes);
 
 // Client/User API routes
