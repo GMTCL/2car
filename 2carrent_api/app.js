@@ -80,7 +80,7 @@ app.use('/api/auth', googleAuthRoutes);
 app.use('/api/v1/rental-conditions', rentalConditionRoutes);
 
 //test api
-app.use('/api/v1/rental-conditions/test', rentalConditionRoutes);
+// app.use('/api/v1/rental-conditions/test', rentalConditionRoutes);
 
 // Serve static files
 app.use('/uploads', express.static('uploads'));
