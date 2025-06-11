@@ -1,38 +1,35 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Sidebar } from '@/components/Sidebar'
 import { Navigation } from '@/components/Navbar'
 import { Modal, Form, Input, InputNumber, message } from 'antd';
 
-const mockPackages = [
-  {
-    id: 1,
-    name: "แพ็คเกจพื้นฐาน",
-    price: "18,000 บาท/เดือน",
-    details: "รถเช่าระยะยาว 1-3 คัน, บริการบำรุงรักษาตามระยะ, ประกันภัยชั้น 1, รถทดแทนกรณีซ่อม",
-  },
-  {
-    id: 2,
-    name: "แพ็คเกจมืออาชีพ",
-    price: "45,000 บาท/เดือน",
-    details: "รถเช่าระยะยาว 3-10 คัน, รถหลากหลายรุ่น, บริการคนขับ, GPS, รายงานการใช้งาน, ประกันภัยชั้น 1 พรีเมียม",
-  },
-  {
-    id: 3,
-    name: "แพ็คเกจองค์กร",
-    price: "ติดต่อสอบถาม",
-    details: "รถเช่ามากกว่า 10 คัน, ปรับแต่งแพ็คเกจ, บริการจัดการฟลีท, รายงานอัจฉริยะ, ทีมงานดูแลเฉพาะ",
-  },
-];
-
 export default function PackagePage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [packages, setPackages] = useState(mockPackages);
+  const [packages, setPackages] = useState([]);
   const [open, setOpen] = useState(false);
   const [form] = Form.useForm();
   const [isEditing, setIsEditing] = useState(false);
   const [editingPackage, setEditingPackage] = useState(null);
 
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const resp = await fetch('http://localhost:7200/api/v1/package', {
+          method: 'get',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+        });
+        const result = await resp.json();
+        setPackages(result.data);
+      } catch (error) {
+        console.error('Error:', error);
+      }
+    };
+
+    fetchData();
+  }, []);
   const handleAddPackage = () => {
     setIsEditing(false);
     setEditingPackage(null);
@@ -44,8 +41,9 @@ export default function PackagePage() {
     setIsEditing(true);
     setEditingPackage(pkg);
     form.setFieldsValue({
+      id: pkg.id,
       name: pkg.name,
-      price: pkg.price.replace(/[^\d]/g, ''),
+      price: pkg.price,
       details: pkg.details,
     });
     setOpen(true);
@@ -57,9 +55,21 @@ export default function PackagePage() {
       content: `คุณต้องการลบแพ็คเกจ "${pkg.name}" ใช่หรือไม่?`,
       okText: 'ยืนยัน',
       cancelText: 'ยกเลิก',
-      onOk: () => {
-        setPackages(packages.filter(p => p.id !== pkg.id));
-        message.success('ลบแพ็คเกจสำเร็จ');
+      onOk: async () => {
+        const resp = await fetch('http://localhost:7200/api/v1/package/' + pkg.id, {
+          method: 'delete',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+        });
+        const result = await resp.json();
+
+        if (result.status == 'success') {
+          setPackages(packages.filter(p => p.id !== pkg.id));
+          message.success('ลบแพ็คเกจสำเร็จ');
+        } else {
+          message.error('ลบแพ็คเกจไม่สำเร็จ')
+        }
       },
     });
   };
@@ -67,26 +77,57 @@ export default function PackagePage() {
   const handleSubmit = async (values) => {
     try {
       if (isEditing) {
-        const updatedPackage = {
-          ...editingPackage,
-          name: values.name,
-          price: `${values.price.toLocaleString()} บาท/เดือน`,
-          details: values.details,
-        };
-        setPackages(packages.map(p => p.id === editingPackage.id ? updatedPackage : p));
-        message.success('แก้ไขแพ็คเกจสำเร็จ');
+        console.log(values);
+        const resp = await fetch('http://localhost:7200/api/v1/package/' + values.id, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            name: values.name,
+            price: values.price, // ถ้า API รับ string ก็ใช้ .toLocaleString()
+            details: values.details,
+          }),
+        });
+        const result = await resp.json();
+
+        if (result.status == 'success') {
+          await message.success('แก้ไขแพ็คเกจสำเร็จ');
+          window.location.reload();
+        } else {
+          message.error("เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง");
+        }
       } else {
-        const newPackage = {
-          id: packages.length + 1,
-          name: values.name,
-          price: `${values.price.toLocaleString()} บาท/เดือน`,
-          details: values.details,
-        };
-        setPackages([...packages, newPackage]);
-        message.success('เพิ่มแพ็คเกจสำเร็จ');
+        const resp = await fetch('http://localhost:7200/api/v1/package/create', {
+          method: 'post',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            name: values.name,
+            price: values.price, // ถ้า API รับ string ก็ใช้ .toLocaleString()
+            details: values.details,
+          }),
+        });
+        const result = await resp.json();
+        if (result.status == 'success') {
+          await message.success('แก้ไขแพ็คเกจสำเร็จ');
+          window.location.reload();
+          // setOpen(false);
+          // form.resetFields();
+        } else {
+          message.error("เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง");
+        }
+
+        // const newPackage = {
+        //   id: packages.length + 1,
+        //   name: values.name,
+        //   price: `${values.price.toLocaleString()} บาท/เดือน`,
+        //   details: values.details,
+        // };
+        // setPackages([...packages, newPackage]);
+        // message.success('เพิ่มแพ็คเกจสำเร็จ');
       }
-      setOpen(false);
-      form.resetFields();
     } catch (error) {
       message.error('เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง');
     }
@@ -182,6 +223,10 @@ export default function PackagePage() {
             details: '',
           }}
         >
+          <Form.Item name="id" label="ID">
+            <Input disabled />
+          </Form.Item>
+
           <Form.Item
             name="name"
             label="ชื่อแพ็คเกจ"
