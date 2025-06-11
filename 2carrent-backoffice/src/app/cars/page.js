@@ -58,31 +58,81 @@ export default function Page() {
     const handleSubmit = async (e) => {
         e.preventDefault()
         try {
-            let body = {
-                car_model_id: formData.car_model_id,
-                license_plate: formData.license_plate,
-                vin: formData.vin,
-                is_active: formData.is_active,
-                image: fileList[0] ? fileList[0] : "",
+            // ตรวจสอบข้อมูลที่จำเป็น
+            if (!formData.car_model_id) {
+                message.error('กรุณาเลือกโมเดลรถ');
+                return;
             }
+            if (!formData.license_plate?.trim()) {
+                message.error('กรุณากรอกป้ายทะเบียน');
+                return;
+            }
+            if (formData.license_plate.trim().length < 5) {
+                message.error('ป้ายทะเบียนต้องมีความยาวอย่างน้อย 5 ตัวอักษร');
+                return;
+            }
+            if (formData.vin?.trim() && formData.vin.trim().length < 5) {
+                message.error('เลขตัวถังต้องมีความยาวอย่างน้อย 5 ตัวอักษร');
+                return;
+            }
+
+            // สร้าง FormData object
+            const formDataToSend = new FormData();
+            
+            // เพิ่มข้อมูลพื้นฐาน
+            formDataToSend.append('car_model_id', formData.car_model_id); // ส่งเป็นตัวเลข
+            formDataToSend.append('license_plate', formData.license_plate.trim());
+            
+            // เพิ่มข้อมูล VIN ถ้ามีและมีความยาวถูกต้อง
+            if (formData.vin?.trim() && formData.vin.trim().length >= 5) {
+                formDataToSend.append('vin', formData.vin.trim());
+            } else {
+                formDataToSend.append('vin', null);
+            }
+            
+            // เพิ่มสถานะ (ส่งเป็น 0 หรือ 1)
+            formDataToSend.append('is_active', formData.is_active ? 1 : 0);
+            
+            // เพิ่มรูปภาพถ้ามี
+            if (fileList[0]) {
+                formDataToSend.append('image', fileList[0]);
+                formDataToSend.append('image_path', fileList[0].name);
+            } else {
+                // ถ้าไม่มีรูปภาพ ให้ส่งเป็น null
+                formDataToSend.append('image', '');
+                formDataToSend.append('image_path', null);
+            }
+
+            // แสดงข้อมูลที่จะส่ง
+            console.log('=== Form Data Before Submit ===');
+            console.log('car_model_id:', formData.car_model_id, typeof formData.car_model_id);
+            console.log('license_plate:', formData.license_plate.trim(), typeof formData.license_plate);
+            console.log('vin:', formData.vin?.trim() || null, typeof formData.vin);
+            console.log('is_active:', formData.is_active ? 1 : 0, typeof (formData.is_active ? 1 : 0));
+            console.log('hasImage:', !!fileList[0]);
+            console.log('image_path:', fileList[0] ? fileList[0].name : null);
+            console.log('============================');
 
             let response;
             if (isEditing) {
-                response = await serviceUpdateCar(body, formData.car_id);
+                response = await serviceUpdateCar(formDataToSend, formData.car_id);
             } else {
-                response = await serviceCreateCar(body);
+                response = await serviceCreateCar(formDataToSend);
             }
+
             if (response?.data?.status) {
                 message.success(`${isEditing ? 'แก้ไข' : 'เพิ่ม'}ข้อมูลสำเร็จ`);
                 resetForm();
                 setOpen(false);
                 onGetCar();
             } else {
-                message.error("เกิดข้อผิดพลาดในการบันทึกข้อมูล")
+                const errorMsg = response?.data?.msg || response?.data?.errors?.[0]?.msg || "เกิดข้อผิดพลาดในการบันทึกข้อมูล";
+                message.error(errorMsg);
             }
         } catch (error) {
-            console.error('Error:', error)
-            message.error('เกิดข้อผิดพลาด')
+            console.error('Error details:', error);
+            const errorMsg = error.response?.data?.errors?.[0]?.msg || error.response?.data?.msg || error.message || 'เกิดข้อผิดพลาด';
+            message.error(errorMsg);
         }
     }
 

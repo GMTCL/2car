@@ -6,11 +6,13 @@ const baseUrl = process.env.BASE_IMG;
 // Create new CarModel
 CarModelModel.create = async (req, result) => {
     try {
-        const { car_model_name, image_detail, price_per_day } = req.body;
+        const { car_model_name, image_detail, price_per_day, cover_image, category_id } = req.body;
         const body = {
             car_model_name,
             image_detail,
-            price_per_day
+            price_per_day,
+            cover_image,
+            category_id
         };
         const [car_model_id] = await knex.knex(table).insert(body);
         result(null, { car_model_id, ...body });
@@ -28,6 +30,7 @@ CarModelModel.getAll = async (req, result) => {
             "car_models.*",
             "categories.category_name",
             knex.knex.raw(`IF(car_models.image_detail IS NOT NULL AND car_models.image_detail != '', CONCAT('${baseUrl}', car_models.image_detail), NULL) AS image_detail`),
+            knex.knex.raw(`IF(car_models.cover_image IS NOT NULL AND car_models.cover_image != '', CONCAT('${baseUrl}', car_models.cover_image), NULL) AS cover_image`),
             knex.knex.raw("COUNT(*) OVER() as total_records")
         ];
 
@@ -99,6 +102,7 @@ CarModelModel.getById = async (req, result) => {
         let col = [
             "car_models.*",
             knex.knex.raw(`IF(image_detail IS NOT NULL AND image_detail != '', CONCAT('${baseUrl}', image_detail), NULL) AS image_detail`),
+            knex.knex.raw(`IF(cover_image IS NOT NULL AND cover_image != '', CONCAT('${baseUrl}', cover_image), NULL) AS cover_image`),
         ];
         const CarModel = await knex.knex(table)
             .select(col)
@@ -118,14 +122,15 @@ CarModelModel.getById = async (req, result) => {
 CarModelModel.update = async (req, result) => {
     try {
         const { car_model_id } = req.params;
-        const { car_model_name, image_detail, price_per_day, is_active, category_id } = req.body;
+        const { car_model_name, image_detail, price_per_day, is_active, category_id, cover_image } = req.body;
         const body = {
             car_model_name,
             price_per_day,
             category_id
         };
-        body.is_active = is_active
+        body.is_active = is_active;
         if (image_detail) body.image_detail = image_detail;
+        if (cover_image) body.cover_image = cover_image;
         const updated = await knex.knex(table)
             .where({ car_model_id, is_deleted: 0 })
             .update(body);

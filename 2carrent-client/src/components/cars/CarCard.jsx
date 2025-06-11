@@ -1,13 +1,15 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FaGasPump, FaUsers, FaCog } from 'react-icons/fa';
+import { getCarImage } from '../../data/mockImg';
 
 const CarCard = ({ car, viewMode }) => {
   // แปลงข้อมูลจาก API เป็นรูปแบบที่ใช้แสดงผล
   const carData = {
     id: car.car_model_id,
     name: car.car_model_name,
-    image: car.image_path || 'https://via.placeholder.com/300x200?text=No+Image',
+    // image: car.image_path || 'https://via.placeholder.com/300x200?text=No+Image',
+    image: getCarImage(car.car_model_id),
     price: parseFloat(car.price_per_day),
     type: car.category_name || 'รถยนต์',
     is_active: car.is_active === 1,
