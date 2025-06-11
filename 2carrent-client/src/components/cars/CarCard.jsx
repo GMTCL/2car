@@ -5,14 +5,12 @@ import { FaGasPump, FaUsers, FaCog } from 'react-icons/fa';
 const CarCard = ({ car, viewMode }) => {
   // แปลงข้อมูลจาก API เป็นรูปแบบที่ใช้แสดงผล
   const carData = {
-    id: car.car_id,
+    id: car.car_model_id,
     name: car.car_model_name,
     image: car.image_path || 'https://via.placeholder.com/300x200?text=No+Image',
     price: parseFloat(car.price_per_day),
     type: car.category_name || 'รถยนต์',
     is_active: car.is_active === 1,
-    
-    
   };
 
   // ถ้า viewMode เป็น list ให้แสดงแบบเต็มความกว้าง
@@ -73,8 +71,8 @@ const CarCard = ({ car, viewMode }) => {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2 }}
         >
-        
-          
+
+
         </motion.div>
 
         {/* Price and Button */}

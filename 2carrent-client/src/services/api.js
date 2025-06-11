@@ -69,9 +69,7 @@ export const updateProfile = (data) => api.put("/auth/profile", data);
 // Car API functions
 export const getCars = (params) => api.get("/cars", { params });
 export const getCarById = (id) => api.get(`/cars/${id}`);
-
 export const createCar = (data) => api.post('/cars', data);
-
 export const updateCar = (id, data) => api.put(`/cars/${id}`, data);
 export const deleteCar = (id) => api.delete(`/cars/${id}`);
 
@@ -89,6 +87,13 @@ export const getAdminCategoryById = (id) => api.get(`/categories/${id}`);
 export const createCategory = (data) => api.post("/categories", data);
 export const updateCategory = (id, data) => api.put(`/categories/${id}`, data);
 export const deleteCategory = (id) => api.delete(`/categories/${id}`);
+
+// Car Model API functions
+export const getCarModels = (params) => api.get("/admins/car_model", { params });
+export const getCarModelById = (id) => api.get(`/admins/car_model/${id}`);
+export const createCarModel = (data) => api.post("/admins/car_model", data);
+export const updateCarModel = (id, data) => api.put(`/admins/car_model/${id}`, data);
+export const deleteCarModel = (id) => api.delete(`/admins/car_model/${id}`);
 
 // Google Auth API function
 export const googleAuth = (data) => api.post("/auth/google", data);
