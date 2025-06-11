@@ -15,9 +15,12 @@ app.listen(port, "0.0.0.0", () =>
 
 // CORS configuration
 app.use(cors({
-  origin: '*', // หรือ origin: 'http://localhost:3000' ระบุเฉพาะ origin ที่เชื่อถือ
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+
+  origin: '*', // Allow all origins during development
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+
 }));
 
 app.options('*', cors());
@@ -28,14 +31,14 @@ app.use(morgan("dev"));
 
 // Configure file upload
 app.use(fileUpload({
-    createParentPath: true,
-    limits: { 
-        fileSize: 2 * 1024 * 1024 // 2MB max file size
-    },
-    abortOnLimit: true,
-    responseOnLimit: 'File size limit has been reached',
-    useTempFiles: true,
-    tempFileDir: '/tmp/'
+  createParentPath: true,
+  limits: {
+    fileSize: 2 * 1024 * 1024 // 2MB max file size
+  },
+  abortOnLimit: true,
+  responseOnLimit: 'File size limit has been reached',
+  useTempFiles: true,
+  tempFileDir: '/tmp/'
 }));
 
 app.get("/", (req, res) =>
@@ -48,6 +51,7 @@ var admin_booking = require('./routes/admins/booking');
 var admin_categories = require('./routes/admins/categories');
 var admin_car_model = require('./routes/admins/carmodel');
 var admin_car = require('./routes/admins/car');
+var admin_hot_deal = require('./routes/admins/hotdeal');
 const rentalConditionRoutes = require('./routes/rentalCondition.routes');
 var admin_menu = require('./routes/admins/menu.routes')
 var admin_role = require('./routes/admins/role.routes')
@@ -72,6 +76,7 @@ app.use('/api/v1/admin/menu', admin_menu)
 app.use('/api/v1/admin/role', admin_role)
 
 app.use('/api/v1/admins/car', admin_car);
+app.use('/api/v1/admins/hot-deals', admin_hot_deal);
 app.use('/api/v1/rental-conditions', rentalConditionRoutes);
 
 // Guest API routes
@@ -105,3 +110,5 @@ app.use((err, req, res, next) => {
     msg: err.message || 'เกิดข้อผิดพลาดในระบบ กรุณาลองใหม่อีกครั้ง'
   });
 });
+
+

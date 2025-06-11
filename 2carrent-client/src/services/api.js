@@ -11,7 +11,7 @@ const api = axios.create({
   },
 });
 
-export const getCarModelById = (id) => api.get(`/v1/admins/car_model/${id}`);
+
 // Add request interceptor to add auth token
 api.interceptors.request.use(
   (config) => {
@@ -93,5 +93,9 @@ export const deleteCategory = (id) => api.delete(`/categories/${id}`);
 // Google Auth API function
 export const googleAuth = (data) => api.post("/auth/google", data);
 export const facebookAuth = (data) => api.post("/auth/facebook", data);
+
+//Condition API functions
+export const getConditionsIncluded = (params) => api.get('/rental-conditions/included', { params });
+export const getConditionsNotIncluded = (params) => api.get('/rental-conditions/not_included', { params });
 
 export default api;
