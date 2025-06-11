@@ -56,6 +56,9 @@ const guestCategoryRoutes = require('./routes/guest/category.routes');
 var authRoutes = require('./routes/auth');
 const googleAuthRoutes = require('./routes/auth/google.routes');
 
+// Package route
+const packageRoutes = require('./routes/package/package.routes.js')
+
 // Admin API routes
 app.use('/api/v1/admins/location', admin_locarion);
 app.use('/api/v1/admins/booking', admin_booking);
@@ -74,6 +77,9 @@ app.use('/api/auth', googleAuthRoutes);
 // Serve static files
 app.use('/uploads', express.static('uploads'));
 app.use('/public', express.static(path.join(__dirname, 'public')));
+
+// package
+app.use('/api/v1/package', packageRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {

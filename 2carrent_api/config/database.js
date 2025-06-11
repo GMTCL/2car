@@ -3,13 +3,14 @@ require('dotenv').config();
 
 // Create connection pool
 const pool = mysql.createPool({
-  host: process.env.DB_HOST || 'localhost',
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || '2carrent_db',
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0
+    host: "147.50.228.162",
+    port: 8080,
+    user: process.env.DB_USER || 'admin_2carrent',
+    password: process.env.DB_PASSWORD || '^98a1aX1q',
+    database: process.env.DB_NAME || 'admin_2carrents',
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
 });
 
 // Test database connection

@@ -1,13 +1,14 @@
 const mysql = require('mysql2/promise'); 
 
 const pool = mysql.createPool({
-    host: "thsv73.hostatom.com",
-    user: "nakade_2carrent_prod",
-    password: "e6Iom5_65",
-    database: "nakade_2carrent_prod",
-    waitForConnections: true, //ถ้าไม่มีการเชื่อมต่อจะรอ
-    connectionLimit: 10, //ความจุของการเชื่อมต่อ
-    queueLimit: 0 //ความจุของการรอ
+    host: "147.50.228.162",
+    port: 8080,
+    user: "admin_2carrent",
+    password: "^98a1aX1q",
+    database: "admin_2carrents",
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
 });
 
 module.exports = pool;
