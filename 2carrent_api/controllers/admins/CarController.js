@@ -11,12 +11,12 @@ const isImageFile = (file) => {
 exports.create = [
   async (req, res) => {
     try {
-      req.body.cover_image = null;
+      req.body.image_path = null;
       req.body.image_detail = [];
 
       //Cover
-      if (req.files && req.files.coverImage) {
-        const cover = req.files.coverImage;
+      if (req.files && req.files.imagePath) {
+        const cover = req.files.imagePath;
         if (!isImageFile(cover)) {
           return res.status(400).send({
             status: false,
@@ -25,7 +25,7 @@ exports.create = [
         }
         const coverName = "/car/" + Date.now() + "_cover.jpg";
         await cover.mv("./public" + coverName);
-        req.body.cover_image = coverName;
+        req.body.image_path = coverName;
       }
 
       //Detail
@@ -87,18 +87,18 @@ exports.getById = [
 exports.update = [
   async (req, res) => {
     try {
-      req.body.cover_image = null;
+      req.body.image_path = null;
       req.body.image_detail = [];
-      if (req.files && req.files.coverImage) {
-        const cover = req.files.coverImage;
+      if (req.files && req.files.imagePath) {
+        const cover = req.files.imagePath;
         if (!isImageFile(cover)) {
           return res
             .status(400)
-            .send({ status: false, msg: "Invalid coverImage" });
+            .send({ status: false, msg: "Invalid imagePath" });
         }
         const coverName = "/car/" + Date.now() + "_cover.jpg";
         await cover.mv("./public" + coverName);
-        req.body.cover_image = coverName;
+        req.body.image_path = coverName;
       }
 
       if (req.files && req.files.imageDetail) {
