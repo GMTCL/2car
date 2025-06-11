@@ -89,4 +89,8 @@ export const deleteCategory = (id) => api.delete(`/categories/${id}`);
 export const googleAuth = (data) => api.post('/auth/google', data);
 export const facebookAuth = (data) => api.post('/auth/facebook', data);
 
+//Condition API functions
+export const getConditionsIncluded = (params) => api.get('/v1/rental-conditions/included', { params });
+export const getConditionsNotIncluded = (params) => api.get('/v1/rental-conditions/not_included', { params });
+
 export default api;
