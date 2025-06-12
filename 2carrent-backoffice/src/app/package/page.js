@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { Sidebar } from '@/components/Sidebar'
 import { Navigation } from '@/components/Navbar'
 import { Modal, Form, Input, InputNumber, message } from 'antd';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || API_URL +'/api/v1';
 
 export default function PackagePage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -15,7 +16,7 @@ export default function PackagePage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const resp = await fetch('http://localhost:7200/api/v1/package', {
+        const resp = await fetch(API_URL +'/api/v1/package', {
           method: 'get',
           headers: {
             'Content-Type': 'application/json'
@@ -56,7 +57,7 @@ export default function PackagePage() {
       okText: 'ยืนยัน',
       cancelText: 'ยกเลิก',
       onOk: async () => {
-        const resp = await fetch('http://localhost:7200/api/v1/package/' + pkg.id, {
+        const resp = await fetch(API_URL +'/api/v1/package/' + pkg.id, {
           method: 'delete',
           headers: {
             'Content-Type': 'application/json'
@@ -78,7 +79,7 @@ export default function PackagePage() {
     try {
       if (isEditing) {
         console.log(values);
-        const resp = await fetch('http://localhost:7200/api/v1/package/' + values.id, {
+        const resp = await fetch(API_URL +'/api/v1/package/' + values.id, {
           method: 'PATCH',
           headers: {
             'Content-Type': 'application/json'
@@ -98,7 +99,7 @@ export default function PackagePage() {
           message.error("เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง");
         }
       } else {
-        const resp = await fetch('http://localhost:7200/api/v1/package/create', {
+        const resp = await fetch(API_URL +'/api/v1/package/create', {
           method: 'post',
           headers: {
             'Content-Type': 'application/json'

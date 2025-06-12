@@ -15,15 +15,10 @@ app.listen(port, "0.0.0.0", () =>
 
 // CORS configuration
 app.use(cors({
-
-  origin: '*', // Allow all origins during development
-  credentials: true,
+  origin: 'http://localhost:3000',
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
   allowedHeaders: ['Content-Type', 'Authorization']
-
 }));
-
-app.options('*', cors());
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
@@ -33,7 +28,7 @@ app.use(morgan("dev"));
 app.use(fileUpload({
   createParentPath: true,
   limits: {
-    fileSize: 2 * 1024 * 1024 // 2MB max file size
+    fileSize: 5 * 1024 * 1024 // 2MB max file size
   },
   abortOnLimit: true,
   responseOnLimit: 'File size limit has been reached',

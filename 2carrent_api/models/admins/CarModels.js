@@ -128,7 +128,7 @@ CarModel.getById = async (req, result) => {
       return;
     }
 
-    image_path: car.image_path ? JSON.parse(car.image_path) : [],
+    image_path: Car.image_path ? JSON.parse(Car.image_path) : [],
       result(null, Car);
   } catch (error) {
     result(error.message, null);
