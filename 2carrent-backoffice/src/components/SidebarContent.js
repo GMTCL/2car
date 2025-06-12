@@ -93,7 +93,7 @@ export default function SidebarContent() {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const resp = await fetch('http://localhost:7200/api/v1/admin/menu');
+                const resp = await fetch('https://api.2carrent.com/api/v1/admin/menu');
                 const result = await resp.json();
 
                 const menuItems = result.data;

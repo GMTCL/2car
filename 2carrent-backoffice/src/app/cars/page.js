@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { Sidebar } from '@/components/Sidebar'
 import { Navigation } from '@/components/Navbar'
 import { PhotoIcon } from '@heroicons/react/24/solid'
-import { Modal, Form, Input, Select, Upload, App } from 'antd';
+import { Modal, Form, Input, Select, Upload, App, Button, Row, Col } from 'antd';
 import { PlusOutlined, LoadingOutlined } from '@ant-design/icons';
 import { serviceCreateCar, serviceGetCarAll, serviceGetCarById, serviceUpdateCar, serviceDeleteCar } from '../../services/car'
 import { serviceGetCarModelAll } from '../../services/carmodel'
@@ -31,6 +31,9 @@ export default function Page() {
     const [carModelList, setCarModelList] = useState([])
     const [searchText, setSearchText] = useState('');
     const [vinSearchText, setVinSearchText] = useState('');
+    const [imageInputs, setImageInputs] = useState([{ id: Date.now(), file: null, preview: null }]);
+
+
     const [pagination, setPagination] = useState({
         current: 1,
         pageSize: 20,
@@ -78,40 +81,30 @@ export default function Page() {
 
             // สร้าง FormData object
             const formDataToSend = new FormData();
-            
+
             // เพิ่มข้อมูลพื้นฐาน
             formDataToSend.append('car_model_id', formData.car_model_id); // ส่งเป็นตัวเลข
             formDataToSend.append('license_plate', formData.license_plate.trim());
-            
+
             // เพิ่มข้อมูล VIN ถ้ามีและมีความยาวถูกต้อง
             if (formData.vin?.trim() && formData.vin.trim().length >= 5) {
                 formDataToSend.append('vin', formData.vin.trim());
             } else {
                 formDataToSend.append('vin', null);
             }
-            
+
             // เพิ่มสถานะ (ส่งเป็น 0 หรือ 1)
             formDataToSend.append('is_active', formData.is_active ? 1 : 0);
-            
-            // เพิ่มรูปภาพถ้ามี
-            if (fileList[0]) {
-                formDataToSend.append('image', fileList[0]);
-                formDataToSend.append('image_path', fileList[0].name);
-            } else {
-                // ถ้าไม่มีรูปภาพ ให้ส่งเป็น null
-                formDataToSend.append('image', '');
-                formDataToSend.append('image_path', null);
-            }
 
-            // แสดงข้อมูลที่จะส่ง
-            console.log('=== Form Data Before Submit ===');
-            console.log('car_model_id:', formData.car_model_id, typeof formData.car_model_id);
-            console.log('license_plate:', formData.license_plate.trim(), typeof formData.license_plate);
-            console.log('vin:', formData.vin?.trim() || null, typeof formData.vin);
-            console.log('is_active:', formData.is_active ? 1 : 0, typeof (formData.is_active ? 1 : 0));
-            console.log('hasImage:', !!fileList[0]);
-            console.log('image_path:', fileList[0] ? fileList[0].name : null);
-            console.log('============================');
+            console.log(imageInputs);
+            imageInputs.forEach((input, index) => {
+                if (input.file) {
+                  // ตั้งชื่อ key เป็น 'images[]' เพื่อส่งไฟล์หลายไฟล์ (backend มักจะรองรับ)
+                  formDataToSend.append('images[]', input.file);
+                }
+            });
+            console.log(formDataToSend);
+            // formDataToSend.append('image_path', JSON.stringify(imageInputs));
 
             let response;
             if (isEditing) {
@@ -150,20 +143,52 @@ export default function Page() {
         return false;
     };
 
-    const handleChange = async (info) => {
-        if (info.file) {
-            try {
-                setLoading(true);
-                const url = URL.createObjectURL(info.file);
-                setImageUrl(url);
-                setFileList([info.file]);
-            } catch (error) {
-                // message.error('Error processing image');
-            } finally {
-                setLoading(false);
-            }
+    // const handleChange = async (info) => {
+    //     if (info.file) {
+    //         try {
+    //             setLoading(true);
+    //             const url = URL.createObjectURL(info.file);
+    //             setImageUrl(url);
+    //             setFileList([info.file]);
+    //         } catch (error) {
+    //             // message.error('Error processing image');
+    //         } finally {
+    //             setLoading(false);
+    //         }
+    //     }
+    // };
+
+    const handleChange = (info, id) => {
+        const file = info.file.originFileObj || info.file;  // originFileObj คือไฟล์จริงจาก antd Upload
+        if (file) {
+          const preview = URL.createObjectURL(file);
+          setImageInputs(prev =>
+            prev.map(input =>
+              input.id === id ? { ...input, file, preview } : input
+            )
+          );
         }
     };
+
+    const handleRemove = (id) => {
+        setImageInputs(prev => prev.filter(input => input.id !== id));
+    };
+
+    const handleAddInput = () => {
+        setImageInputs(prev => [...prev, { id: Date.now(), file: null }]);
+    };
+
+    // const handleSubmit = () => {
+    //     const formData = new FormData();
+    //     imageInputs.forEach((input, index) => {
+    //         if (input.file) {
+    //             formData.append(`images[${index}]`, input.file.originFileObj);
+    //         }
+    //     });
+    //     // fetch('/api/upload', { method: 'POST', body: formData });
+    //     console.log([...formData.entries()]);
+    // };
+
 
     const uploadButton = (
         <div>
@@ -516,25 +541,31 @@ export default function Page() {
                         />
                     </div>
 
-                    <div className="mb-4">
-                        <label className="block text-sm font-medium text-gray-700">
-                            รูปภาพ
-                        </label>
-                        <Upload
-                            name="avatar"
-                            listType="picture-card"
-                            className="avatar-uploader"
-                            showUploadList={false}
-                            beforeUpload={beforeUpload}
-                            onChange={handleChange}
-                        >
-                            {imageUrl ? (
-                                <img src={imageUrl} alt="avatar" style={{ width: '100%' }} />
-                            ) : (
-                                uploadButton
-                            )}
-                        </Upload>
-                    </div>
+                    <Row gutter={[16, 16]} className='mb-4'>
+                        {imageInputs.map((input) => (
+                            <Col key={input.id} xs={12} sm={8} md={6} lg={6} xl={6}>
+                                <Upload
+                                    listType="picture-card"
+                                    maxCount={1}
+                                    beforeUpload={() => false}
+                                    onChange={(info) => handleChange(info, input.id)}
+                                    onRemove={() => handleRemove(input.id)}
+                                    fileList={input.file ? [{
+                                        uid: input.id,
+                                        name: input.file.name,
+                                        status: 'done',
+                                        url: input.preview, // 🖼️ โชว์ภาพจริง
+                                    }] : []}
+                                >
+                                    {!input.file && <PlusOutlined />}
+                                </Upload>
+                            </Col>
+                        ))}
+                    </Row>
+
+                    <Button onClick={handleAddInput} icon={<PlusOutlined />}>
+                        เพิ่มรูปภาพ
+                    </Button>
 
                     <div className="mb-4">
                         <label className="block text-sm font-medium text-gray-700">

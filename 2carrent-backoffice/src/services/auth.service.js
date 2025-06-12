@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:7200/api';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.2carrent.com/api';
 
 // Create axios instance with default config
 const api = axios.create({

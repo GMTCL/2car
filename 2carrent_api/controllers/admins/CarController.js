@@ -11,29 +11,28 @@ const isImageFile = (file) => {
 exports.create = [
   async (req, res) => {
     try {
-      req.body.image_path = null;
-
       //Cover
-      if (req.files && req.files.image) {
-        const cover = req.files.image;
-        if (!isImageFile(cover)) {
-          return res.status(400).send({
-            status: false,
-            msg: "Only JPG, PNG and GIF images are allowed",
-          });
-        }
-        const coverName = "/car/" + Date.now() + "_cover.jpg";
-        await cover.mv("./public" + coverName);
-        req.body.image_path = coverName;
-      }
+      console.log(req.body);
+      // if (req.files && req.files.image) {
+      //   const cover = req.files.image;
+      //   if (!isImageFile(cover)) {
+      //     return res.status(400).send({
+      //       status: false,
+      //       msg: "Only JPG, PNG and GIF images are allowed",
+      //     });
+      //   }
+      //   const coverName = "/car/" + Date.now() + "_cover.jpg";
+      //   await cover.mv("./public" + coverName);
+      //   req.body.image_path = coverName;
+      // }
 
-      Model.create(req, (err, data) => {
-        if (err) {
-          res.status(500).send({ status: false, msg: err.toString() });
-        } else {
-          res.status(200).send({ status: true, data });
-        }
-      });
+      // Model.create(req, (err, data) => {
+      //   if (err) {
+      //     res.status(500).send({ status: false, msg: err.toString() });
+      //   } else {
+      //     res.status(200).send({ status: true, data });
+      //   }
+      // });
     } catch (err) {
       res.status(500).send({ status: false, msg: err.toString() });
     }

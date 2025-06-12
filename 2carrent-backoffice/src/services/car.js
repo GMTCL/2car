@@ -26,22 +26,22 @@ export const serviceGetCarById = async (car_id) => {
 
 export const serviceCreateCar = async (formData) => {
     try {
-        console.log('=== Form Data Details ===');
-        for (let pair of formData.entries()) {
-            console.log(`${pair[0]}: ${pair[1]} (${typeof pair[1]})`);
-        }
-        console.log('=======================');
+        // console.log('=== Form Data Details ===');
+        // for (let pair of formData.entries()) {
+        //     console.log(`${pair[0]}: ${pair[1]} (${typeof pair[1]})`);
+        // }
+        // console.log('=======================');
 
         const response = await axios.post(`/car`, formData, {
             headers: {
-                'Content-Type': 'multipart/form-data',
+                // 'Content-Type': 'multipart/form-data',
                 'Accept': 'application/json'
             }
         });
 
-        console.log('=== Response Data ===');
-        console.log(response.data);
-        console.log('====================');
+        // console.log('=== Response Data ===');
+        // console.log(response.data);
+        // console.log('====================');
 
         return response;
     } catch (error) {

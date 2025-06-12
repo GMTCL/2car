@@ -8,6 +8,7 @@ import { Navigation } from '@/components/Navbar';
 import { Table, Button, Space, Popconfirm, App, Modal, Form, Input, Select, DatePicker, Checkbox } from 'antd';
 import dayjs from 'dayjs';
 import { ShieldCheckIcon } from 'lucide-react';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.2carrent.com/api/v1';
 
 
 export default function Roles() {
@@ -39,7 +40,7 @@ export default function Roles() {
 
     const fetchStaff = async () => {
         try {
-            const response = await fetch('http://localhost:7200/api/v1/admin/role', {
+            const response = await fetch(API_URL +'/api/v1/admin/role', {
                 method: 'get',
                 headers: {
                     'Content-Type': 'application/json'
@@ -63,7 +64,7 @@ export default function Roles() {
 
     const fetchMenu = async (id) => {
         try {
-            const response = await fetch('http://localhost:7200/api/v1/admin/menu/' + id, {
+            const response = await fetch(API_URL +'/api/v1/admin/menu/' + id, {
                 method: 'get',
                 headers: {
                     'Content-Type': 'application/json'
@@ -145,7 +146,7 @@ export default function Roles() {
         setModalLoading(true);
         try {
             // Simulate API call
-            const response = await fetch('http://localhost:7200/api/v1/admin/role', {
+            const response = await fetch(API_URL +'/api/v1/admin/role', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -179,7 +180,7 @@ export default function Roles() {
         setModalLoading(true);
         try {
             // Simulate API call
-            const response = await fetch('http://localhost:7200/api/v1/admin/role/' + values.id, {
+            const response = await fetch(API_URL +'/api/v1/admin/role/' + values.id, {
                 method: 'patch',
                 headers: {
                     'Content-Type': 'application/json'
@@ -212,7 +213,7 @@ export default function Roles() {
 
     const handleDelete = async (id) => {
         try {
-            const response = await fetch('http://localhost:7200/api/v1/admin/role/' + id, {
+            const response = await fetch(API_URL +'/api/v1/admin/role/' + id, {
                 method: 'delete',
                 headers: {
                     'Content-Type': 'application/json'
@@ -239,7 +240,7 @@ export default function Roles() {
 
     const handleSubmit = async (values) => {
         try {
-            const response = await fetch('http://localhost:7200/api/v1/admin/role/' + values.id, {
+            const response = await fetch(API_URL +'/api/v1/admin/role/' + values.id, {
                 method: 'post',
                 headers: {
                     'Content-Type': 'application/json'
