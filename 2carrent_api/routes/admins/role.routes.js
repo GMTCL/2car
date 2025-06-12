@@ -5,5 +5,10 @@ var controller = require("../../controllers/admins/RoleController.js");
 
 router
     .get("/", controller.getRole)
+    .get(":/", controller.getById)
+    .post("/", controller.create)
+    .patch("/:id", controller.update)
+    .post("/:id", controller.setPermission)
+    .delete("/:id", controller.delete);
 
 module.exports = router;
