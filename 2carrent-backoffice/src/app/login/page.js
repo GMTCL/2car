@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Spin, message } from 'antd';
 import authService from '@/services/auth.service';
@@ -8,11 +8,18 @@ import authService from '@/services/auth.service';
 export default function LoginPage() {
     const router = useRouter();
     const [formData, setFormData] = useState({
-        username: '',
+        email: '',  
         password: ''
     });
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+
+    // ถ้า login แล้ว redirect ไป dashboard ทันที
+    useEffect(() => {
+        if (authService.isAuthenticated()) {
+            router.replace('/booking');
+        }
+    }, []);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -26,9 +33,13 @@ export default function LoginPage() {
         e.preventDefault();
         setError('');
         setLoading(true);
-
+    
         try {
-            const response = await authService.login(formData.username, formData.password);
+            console.log('formData', formData);
+            console.log('email', formData.email);
+            console.log('password', formData.password);
+            const response = await authService.login(formData.email, formData.password);
+            
             if (response.success) {
                 message.success('เข้าสู่ระบบสำเร็จ');
                 router.push('/dashboard');
@@ -37,6 +48,11 @@ export default function LoginPage() {
             }
         } catch (error) {
             setError(error.message || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ');
+            if (error.response) {
+                console.log("API error:", error.response.data);
+            } else {
+                console.log("Error:", error);
+            }
         } finally {
             setLoading(false);
         }
@@ -56,18 +72,17 @@ export default function LoginPage() {
                             <span className="block sm:inline">{error}</span>
                         </div>
                     )}
-                    
                     <div className="rounded-md shadow-sm -space-y-px">
                         <div>
-                            <label htmlFor="username" className="sr-only">ชื่อผู้ใช้</label>
+                            <label htmlFor="email" className="sr-only">ชื่อผู้ใช้</label>
                             <input
-                                id="username"
-                                name="username"
-                                type="text"
+                                id="email"
+                                name="email"
+                                type="email"
                                 required
                                 className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-[#ff6f08] focus:border-[#ff6f08] focus:z-10 sm:text-sm"
-                                placeholder="ชื่อผู้ใช้"
-                                value={formData.username}
+                                placeholder="อีเมล"
+                                value={formData.email}
                                 onChange={handleChange}
                                 disabled={loading}
                             />
@@ -87,7 +102,6 @@ export default function LoginPage() {
                             />
                         </div>
                     </div>
-
                     <div>
                         <button
                             type="submit"

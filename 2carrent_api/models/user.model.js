@@ -2,11 +2,11 @@ const db = require("../config/db.config");
 const bcrypt = require("bcryptjs");
 
 const User = function(user) {
-    this.username = user.username;
+
     this.password = user.password;
     this.email = user.email;
     this.role = user.role;
-    this.status = user.status;
+    
 };
 
 User.create = async (newUser) => {
@@ -17,8 +17,8 @@ User.create = async (newUser) => {
         newUser.password = hashedPassword;
 
         const [result] = await db.execute(
-            "INSERT INTO users (username, password, email, role, status) VALUES (?, ?, ?, ?, ?)",
-            [newUser.username, newUser.password, newUser.email, newUser.role, newUser.status]
+            "INSERT INTO users ( password, email, role) VALUES (?, ?, ?)",
+            [newUser.password, newUser.email, newUser.role]
         );
         return { id: result.insertId, ...newUser };
     } catch (error) {
@@ -30,6 +30,18 @@ User.findByUsername = async (username) => {
     try {
         const [rows] = await db.execute("SELECT * FROM users WHERE username = ?", [username]);
         return rows[0];
+    } catch (error) {
+        throw error;
+    }
+};
+
+User.findByEmail = async (email) => {
+    console.log(email);
+    try {
+        const [rows] = await db.execute("SELECT * FROM users WHERE email = ?", [email]);
+        console.log(rows);
+        return rows[0] || [];
+        
     } catch (error) {
         throw error;
     }

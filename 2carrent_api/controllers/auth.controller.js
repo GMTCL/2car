@@ -7,24 +7,24 @@ const jwt = require("jsonwebtoken");
 // @access  Public
 exports.register = async (req, res) => {
     try {
-        const { username, password, email, role } = req.body;
+        const {  password, email, role } = req.body;
 
         // Check if user exists
-        const existingUser = await User.findByUsername(username);
-        if (existingUser) {
+        const existingUser = await User.findByEmail(email);
+        console.log(existingUser);
+        if (existingUser.length > 0) {
             return res.status(400).json({
                 success: false,
-                message: "ชื่อผู้ใช้นี้มีอยู่ในระบบแล้ว"
+                message: "อีเมลนี้มีอยู่ในระบบแล้ว"
             });
         }
 
         // Create new user
         const newUser = new User({
-            username,
-            password,
             email,
-            role: role || 'staff',
-            status: 'active'
+            password,
+            role: role || 'staff'
+            
         });
 
         const user = await User.create(newUser);
@@ -34,11 +34,11 @@ exports.register = async (req, res) => {
             message: "สร้างบัญชีผู้ใช้สำเร็จ",
             data: {
                 id: user.id,
-                username: user.username,
                 email: user.email,
                 role: user.role
             }
         });
+
     } catch (error) {
         console.error(error);
         res.status(500).json({
@@ -53,10 +53,10 @@ exports.register = async (req, res) => {
 // @access  Public
 exports.login = async (req, res) => {
     try {
-        const { username, password } = req.body;
+        const { email, password } = req.body;
 
         // Validate request
-        if (!username || !password) {
+        if (!email || !password) {
             return res.status(400).json({
                 success: false,
                 message: "กรุณากรอกชื่อผู้ใช้และรหัสผ่าน"
@@ -64,7 +64,7 @@ exports.login = async (req, res) => {
         }
 
         // Find user
-        const user = await User.findByUsername(username);
+        const user = await User.findByEmail(email);
         if (!user) {
             return res.status(401).json({
                 success: false,
@@ -73,12 +73,12 @@ exports.login = async (req, res) => {
         }
 
         // Check if user is active
-        if (user.status !== 'active') {
-            return res.status(401).json({
-                success: false,
-                message: "บัญชีผู้ใช้ถูกระงับ กรุณาติดต่อผู้ดูแลระบบ"
-            });
-        }
+        // if (user.status !== 'active') {
+        //     return res.status(401).json({
+        //         success: false,
+        //         message: "บัญชีผู้ใช้ถูกระงับ กรุณาติดต่อผู้ดูแลระบบ"
+        //     });
+        // }
 
         // Verify password
         const isValidPassword = await bcrypt.compare(password, user.password);
@@ -93,7 +93,7 @@ exports.login = async (req, res) => {
         const token = jwt.sign(
             { 
                 id: user.id,
-                username: user.username,
+                email: user.email,
                 role: user.role
             },
             process.env.JWT_SECRET,

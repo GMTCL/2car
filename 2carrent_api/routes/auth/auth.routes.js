@@ -64,11 +64,12 @@ router.post('/register', async (req, res) => {
 
 // Login user
 router.post('/login', async (req, res) => {
+    console.log(req.body);
     try {
         const { email, password } = req.body;
 
         // Check if user exists
-        const user = await User.findOne({ email });
+        const user = await User.findByEmail(email);
         if (!user) {
             return res.status(400).json({
                 status: false,
