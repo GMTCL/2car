@@ -47,7 +47,7 @@ CarModel.getAll = async (req, result) => {
     ];
 
     let query = knex
-      .knex("cars")
+      .knex('cars')
       .select(col)
       .leftJoin("car_models", "cars.car_model_id", "car_models.car_model_id")
       .where("cars.is_deleted", 0);
@@ -82,7 +82,10 @@ CarModel.getAll = async (req, result) => {
     // Clean up results
     const cleanCars = cars.map((car) => {
       const { total_records, ...cleanCar } = car;
-      return cleanCar;
+      return {
+        ...cleanCar,
+        image_path: car.image_path ? JSON.parse(car.image_path) : [],
+      };
     });
 
     result(null, {
@@ -113,7 +116,7 @@ CarModel.getById = async (req, result) => {
       "car_models.car_model_name",
       "car_models.price_per_day",
       knex.knex.raw(
-        `IF(cars.image_path IS NOT NULL AND cars.image_path != '', CONCAT('${baseUrl}', cars.image_path), NULL) AS image_detail`
+        `IF(cars.image_path IS NOT NULL AND cars.image_path != '', CONCAT('${baseUrl}', cars.image_path), NULL) AS image_path`
       ),
     ];
     const Car = await knex
@@ -127,6 +130,7 @@ CarModel.getById = async (req, result) => {
       result("Car not found", null);
       return;
     }
+    console.log(Car);
 
     image_path: Car.image_path ? JSON.parse(Car.image_path) : [],
       result(null, Car);

@@ -5,5 +5,6 @@ var controller = require("../../controllers/admins/MenuController.js");
 
 router
     .get("/", controller.getMenu)
+    .get("/:id", controller.getMenuWithRolePermissions);
 
 module.exports = router;
