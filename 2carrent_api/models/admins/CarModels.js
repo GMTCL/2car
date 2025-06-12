@@ -11,7 +11,6 @@ CarModel.create = async (req, result) => {
       license_plate,
       vin,
       image_path,
-      image_detail,
       is_active,
     } = req.body;
     const body = {
@@ -19,7 +18,6 @@ CarModel.create = async (req, result) => {
       license_plate,
       vin,
       image_path,
-      image_detail,
       is_active: is_active || 0,
       is_deleted: 0,
       updated_by: req.user?.id || 0,
@@ -66,9 +64,9 @@ CarModel.getAll = async (req, result) => {
     // Add search condition
     if (search) {
       query = query.where(function () {
-        this.where("license_plate", "LIKE", `%${search}%`)
+        this.where("cars.license_plate", "LIKE", `%${search}%`)
           .orWhere("car_models.car_model_name", "LIKE", `%${search}%`)
-          .orWhere("vin", "LIKE", `%${search}%`);
+          .orWhere("cars.vin", "LIKE", `%${search}%`);
       });
     }
 
@@ -104,6 +102,7 @@ CarModel.getAll = async (req, result) => {
       },
     });
   } catch (error) {
+    console.error('Error in getAll:', error);
     result(error.message, null);
   }
 };
@@ -127,6 +126,7 @@ CarModel.getById = async (req, result) => {
       .where({ "cars.car_id": car_id, "cars.is_deleted": 0 })
       .first();
     if (!Car) {
+      console.log(Car);
       result("Car not found", null);
       return;
     }

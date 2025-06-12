@@ -12,11 +12,10 @@ exports.create = [
   async (req, res) => {
     try {
       req.body.image_path = null;
-      req.body.image_detail = [];
 
       //Cover
-      if (req.files && req.files.imagePath) {
-        const cover = req.files.imagePath;
+      if (req.files && req.files.image) {
+        const cover = req.files.image;
         if (!isImageFile(cover)) {
           return res.status(400).send({
             status: false,
@@ -28,24 +27,6 @@ exports.create = [
         req.body.image_path = coverName;
       }
 
-      //Detail
-      if (req.files && req.files.imageDetail) {
-        const details = Array.isArray(req.files.imageDetail)
-          ? req.files.imageDetail
-          : [req.files.imageDetail];
-
-        for (const file of details) {
-          if (!isImageFile(file)) continue;
-          const name =
-            "/car/" +
-            Date.now() +
-            "_" +
-            Math.random().toString(36).substring(2) +
-            ".jpg";
-          await file.mv("./public" + name);
-          req.body.image_detail.push(name);
-        }
-      }
       Model.create(req, (err, data) => {
         if (err) {
           res.status(500).send({ status: false, msg: err.toString() });

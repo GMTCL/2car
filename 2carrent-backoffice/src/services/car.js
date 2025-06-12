@@ -24,20 +24,38 @@ export const serviceGetCarById = async (car_id) => {
     }
 }
 
-export const serviceCreateCar = async (body) => {
-    const formData = new FormData();
-    for (const key in body) {
-        formData.append(key, body[key]);
-    }
+export const serviceCreateCar = async (formData) => {
     try {
+        console.log('=== Form Data Details ===');
+        for (let pair of formData.entries()) {
+            console.log(`${pair[0]}: ${pair[1]} (${typeof pair[1]})`);
+        }
+        console.log('=======================');
+
         const response = await axios.post(`/car`, formData, {
             headers: {
                 'Content-Type': 'multipart/form-data',
-            },
+                'Accept': 'application/json'
+            }
         });
+
+        console.log('=== Response Data ===');
+        console.log(response.data);
+        console.log('====================');
+
         return response;
     } catch (error) {
-        console.error('Error sending slip:', error);
+        console.log('=== Error Details ===');
+        if (error.response) {
+            console.log('Status:', error.response.status);
+            console.log('Data:', error.response.data);
+            console.log('Headers:', error.response.headers);
+        } else if (error.request) {
+            console.log('Request:', error.request);
+        } else {
+            console.log('Error Message:', error.message);
+        }
+        console.log('====================');
         throw error;
     }
 }

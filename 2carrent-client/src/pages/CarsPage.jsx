@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { getGuestCars, getCategories } from '../services/api';
+import { getGuestCars, getCategories, getCarModels} from '../services/api';
 import CarCard from '../components/cars/CarCard';
 import SearchForm from '../components/cars/SearchForm';
-import { FaFilter, FaThLarge, FaList, FaSearch, FaCar, FaSlidersH, FaCheck } from 'react-icons/fa';
+import { FaFilter, FaThLarge, FaList, FaSearch, FaCar, FaSlidersH, FaCheck, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 
 const CarsPage = () => {
   const [cars, setCars] = useState([]);
@@ -11,11 +11,19 @@ const CarsPage = () => {
   const [error, setError] = useState(null);
   const [viewMode, setViewMode] = useState('grid');
   const [showFilters, setShowFilters] = useState(false);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 10,
+    total: 0,
+    total_pages: 1
+  });
   const [filters, setFilters] = useState({
     category_id: '',
     search: '',
     is_active: 1,
-    priceRange: [0, 1000000]
+    priceRange: [0, 1000000],
+    page: 1,
+    limit: 10
   });
 
   useEffect(() => {
@@ -27,9 +35,16 @@ const CarsPage = () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await getGuestCars(filters);
+      const response = await getCarModels(filters);
       if (response.data.status) {
-        setCars(response.data.response.data);
+        const { data, pagination: paginationData } = response.data.response;
+        setCars(data);
+        setPagination({
+          page: paginationData.page,
+          limit: paginationData.limit,
+          total: paginationData.total,
+          total_pages: paginationData.total_pages
+        });
       } else {
         setError('ไม่สามารถโหลดข้อมูลรถได้');
       }
@@ -61,8 +76,16 @@ const CarsPage = () => {
       category_id: '',
       search: '',
       is_active: 1,
-      priceRange: [0, 1000000]
+      priceRange: [0, 1000000],
+      page: 1,
+      limit: 10
     });
+  };
+
+  const handlePageChange = (newPage) => {
+    if (newPage >= 1 && newPage <= pagination.total_pages) {
+      handleFilterChange({ page: newPage });
+    }
   };
 
   return (
@@ -385,15 +408,79 @@ const CarsPage = () => {
 
             {/* Car Listings */}
             {!loading && cars.length > 0 && (
-              <div className={viewMode === 'grid'
-                ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-                : "space-y-6"
-              }>
-          {cars.map(car => (
-            <CarCard key={car.car_id} car={car} viewMode={viewMode} />
-          ))}
-        </div>
-      )}
+              <>
+                <div className={viewMode === 'grid'
+                  ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                  : "space-y-6"
+                }>
+                  {cars.map(car => (
+                    <CarCard key={car.car_id} car={car} viewMode={viewMode} />
+                  ))}
+                </div>
+
+                {/* Pagination Controls */}
+                <div className="mt-8 flex justify-center items-center space-x-2">
+                  <button
+                    onClick={() => handlePageChange(pagination.page - 1)}
+                    disabled={pagination.page === 1}
+                    className={`p-2 rounded-lg ${
+                      pagination.page === 1
+                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                        : 'bg-white text-gray-700 hover:bg-orange-50 hover:text-orange-600 border border-gray-200'
+                    }`}
+                  >
+                    <FaChevronLeft />
+                  </button>
+
+                  {[...Array(pagination.total_pages)].map((_, index) => {
+                    const pageNumber = index + 1;
+                    // Show first page, last page, current page, and pages around current page
+                    if (
+                      pageNumber === 1 ||
+                      pageNumber === pagination.total_pages ||
+                      (pageNumber >= pagination.page - 1 && pageNumber <= pagination.page + 1)
+                    ) {
+                      return (
+                        <button
+                          key={pageNumber}
+                          onClick={() => handlePageChange(pageNumber)}
+                          className={`px-4 py-2 rounded-lg ${
+                            pagination.page === pageNumber
+                              ? 'bg-orange-600 text-white'
+                              : 'bg-white text-gray-700 hover:bg-orange-50 hover:text-orange-600 border border-gray-200'
+                          }`}
+                        >
+                          {pageNumber}
+                        </button>
+                      );
+                    } else if (
+                      pageNumber === pagination.page - 2 ||
+                      pageNumber === pagination.page + 2
+                    ) {
+                      return <span key={pageNumber} className="px-2">...</span>;
+                    }
+                    return null;
+                  })}
+
+                  <button
+                    onClick={() => handlePageChange(pagination.page + 1)}
+                    disabled={pagination.page === pagination.total_pages}
+                    className={`p-2 rounded-lg ${
+                      pagination.page === pagination.total_pages
+                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                        : 'bg-white text-gray-700 hover:bg-orange-50 hover:text-orange-600 border border-gray-200'
+                    }`}
+                  >
+                    <FaChevronRight />
+                  </button>
+                </div>
+
+                {/* Pagination Info */}
+                <div className="mt-4 text-center text-gray-600 text-sm">
+                  แสดง {((pagination.page - 1) * pagination.limit) + 1} - {Math.min(pagination.page * pagination.limit, pagination.total)} จาก {pagination.total} รายการ
+                </div>
+              </>
+            )}
 
             {/* No Results */}
             {!loading && cars.length === 0 && (
