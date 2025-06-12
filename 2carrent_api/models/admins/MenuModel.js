@@ -14,4 +14,51 @@ MenuModel.getMenu = async (req, result) => {
     }
 };
 
+MenuModel.getMenuWithRolePermissions = async (req, result) => {
+    try {
+        const id = req.params.id;
+        const rows = await knex.knex("menus as m")
+            .leftJoin("role_menu_permissions as rmp", function () {
+                this.on("m.id", "=", "rmp.menu_id")
+                    .andOn("rmp.role_id", "=", knex.knex.raw("?", [id]));
+            })
+            .select(
+                "m.id as menu_id",
+                "m.name",
+                "m.href",
+                "m.icon",
+                "m.parent_id",
+                "m.sort",
+                "rmp.permission_id"
+            )
+            .orderBy("m.sort", "asc");
+
+        // ✅ แปลงข้อมูลเป็น array แบบรวม permission
+        const menus = [];
+        const menuMap = {}; // map เพื่อช่วยรวม
+
+        rows.forEach(row => {
+            if (!menuMap[row.menu_id]) {
+                menuMap[row.menu_id] = {
+                    menu_id: row.menu_id,
+                    name: row.name,
+                    href: row.href,
+                    icon: row.icon,
+                    parent_id: row.parent_id,
+                    sort: row.sort,
+                    permissions: [], // ✅ array
+                };
+                menus.push(menuMap[row.menu_id]);
+            }
+            if (row.permission_id && row.permission_id) {
+                menuMap[row.menu_id].permissions.push(row.permission_id);
+            }
+        });
+
+        result(null, menus);
+    } catch (error) {
+        result(error, null);
+    }
+};
+
 module.exports = MenuModel;

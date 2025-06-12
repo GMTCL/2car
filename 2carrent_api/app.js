@@ -55,6 +55,7 @@ var admin_hot_deal = require('./routes/admins/hotdeal');
 const rentalConditionRoutes = require('./routes/rentalCondition.routes');
 var admin_menu = require('./routes/admins/menu.routes')
 var admin_role = require('./routes/admins/role.routes')
+var admin_permission = require('./routes/admins/permission.routes')
 
 // Guest routes
 var guest_car = require('./routes/guest/car.routes');
