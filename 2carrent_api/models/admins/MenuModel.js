@@ -61,4 +61,35 @@ MenuModel.getMenuWithRolePermissions = async (req, result) => {
     }
 };
 
+MenuModel.addLocationMenu = async (req, result) => {
+    try {
+        // Check if location menu already exists
+        const existingMenu = await knex.knex("menus")
+            .where({ href: '/location' })
+            .first();
+
+        if (existingMenu) {
+            result(null, { message: "Location menu already exists" });
+            return;
+        }
+
+        // Get the highest sort value
+        const [{ maxSort }] = await knex.knex("menus")
+            .max('sort as maxSort');
+
+        // Insert new location menu
+        const [id] = await knex.knex("menus").insert({
+            name: "Location",
+            href: "/location",
+            icon: "BuildingStorefrontIcon",
+            parent_id: null,
+            sort: (maxSort || 0) + 1
+        });
+
+        result(null, { id, message: "Location menu added successfully" });
+    } catch (error) {
+        result(error, null);
+    }
+};
+
 module.exports = MenuModel;

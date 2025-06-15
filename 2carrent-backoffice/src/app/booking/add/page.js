@@ -111,14 +111,20 @@ export default function AvailableCarsPage() {
 
     const onGetCarModel = async (category_id) => {
         try {
+            setLoading(true);
             const responses = await serviceGetCarModelByCategory(category_id);
             console.log('show response', responses.data);
-            const { data, status } = responses.data
+            const { data, status } = responses.data;
             if (status) {
-                setCarModels(data)
+                setCarModels(data);
+            } else {
+                message.error('ไม่สามารถดึงข้อมูลรุ่นรถได้');
             }
         } catch (error) {
-            console.log(error);
+            console.error('Error getting car models:', error);
+            message.error('เกิดข้อผิดพลาดในการดึงข้อมูลรุ่นรถ');
+        } finally {
+            setLoading(false);
         }
     }
 

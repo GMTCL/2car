@@ -5,6 +5,7 @@ var controller = require("../../controllers/admins/MenuController.js");
 
 router
     .get("/", controller.getMenu)
-    .get("/:id", controller.getMenuWithRolePermissions);
+    .get("/:id", controller.getMenuWithRolePermissions)
+    .post("/add-location", controller.addLocationMenu);
 
 module.exports = router;

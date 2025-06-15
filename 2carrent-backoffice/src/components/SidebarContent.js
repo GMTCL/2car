@@ -112,6 +112,15 @@ export default function SidebarContent() {
                     }
                 });
 
+                // Add location menu item
+                tree.push({
+                    id: 'location',
+                    name: 'Location',
+                    href: '/location',
+                    icon: 'BuildingStorefrontIcon',
+                    children: []
+                });
+
                 setNavigation(tree);
                 setIsLoading(true);
             } catch (error) {

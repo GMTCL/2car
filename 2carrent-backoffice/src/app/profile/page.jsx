@@ -152,6 +152,7 @@ const ProfilePage = () => {
                                     onChange={handleChange}
                                     beforeUpload={() => false}
                                     className="upload-list-inline"
+                                    accept="image/*"
                                 >
                                     <Button 
                                         icon={<UploadOutlined />}

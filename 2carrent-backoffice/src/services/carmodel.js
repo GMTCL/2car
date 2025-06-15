@@ -65,10 +65,13 @@ export const serviceDeleteCarModel = async (car_model_id) => {
 
 export const serviceGetCarModelByCategory = async (category_id) => {
     try {
-        const response = await axios.get(`/car_model/category/${category_id}`);
+        const response = await axios.get(`/admins/car_model/category/${category_id}`);
+        if (response.data && response.data.status === false) {
+            throw new Error(response.data.msg || 'Failed to get car models');
+        }
         return response;
     } catch (error) {
-        console.error('Error sending slip:', error);
+        console.error('Error getting car models by category:', error);
         throw error;
     }
 }

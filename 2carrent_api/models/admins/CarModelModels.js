@@ -29,8 +29,7 @@ CarModelModel.getAll = async (req, result) => {
         let col = [
             "car_models.*",
             "categories.category_name",
-            knex.knex.raw(`IF(car_models.image_detail IS NOT NULL AND car_models.image_detail != '', CONCAT('${baseUrl}', car_models.image_detail), NULL) AS image_detail`),
-            knex.knex.raw(`IF(car_models.cover_image IS NOT NULL AND car_models.cover_image != '', CONCAT('${baseUrl}', car_models.cover_image), NULL) AS cover_image`),
+            knex.knex.raw(`IF(car_models.image_path IS NOT NULL AND car_models.image_path != '', CONCAT('${baseUrl}', car_models.image_path), NULL) AS image_path`),
             knex.knex.raw("COUNT(*) OVER() as total_records")
         ];
 
@@ -91,6 +90,7 @@ CarModelModel.getAll = async (req, result) => {
             }
         });
     } catch (error) {
+        console.error('Error in getAll:', error);
         result(error.message, null);
     }
 };
@@ -166,15 +166,18 @@ CarModelModel.getByCategory = async (req, result) => {
         const { category_id } = req.params;
         let col = [
             "car_models.*",
-            knex.knex.raw(`IF(image_detail IS NOT NULL AND image_detail != '', CONCAT('${baseUrl}', image_detail), NULL) AS image_detail`),
+            "categories.category_name",
+            knex.knex.raw(`IF(car_models.image_path IS NOT NULL AND car_models.image_path != '', CONCAT('${baseUrl}', car_models.image_path), NULL) AS image_path`),
         ];
         const car_models = await knex.knex(table)
             .select(col)
-            .where('is_deleted', 0)
-            .where('category_id', category_id)
-            .orderBy('created_at', 'desc');
+            .leftJoin('categories', 'car_models.category_id', 'categories.category_id')
+            .where('car_models.is_deleted', 0)
+            .where('car_models.category_id', category_id)
+            .orderBy('car_models.created_at', 'desc');
         result(null, car_models);
     } catch (error) {
+        console.error('Error in getByCategory:', error);
         result(error.message, null);
     }
 };
