@@ -51,6 +51,7 @@ const rentalConditionRoutes = require('./routes/rentalCondition.routes');
 var admin_menu = require('./routes/admins/menu.routes')
 var admin_role = require('./routes/admins/role.routes')
 var admin_permission = require('./routes/admins/permission.routes')
+var admin_profile = require('./routes/admins/profile.routes')
 
 // Guest routes
 var guest_car = require('./routes/guest/car.routes');
@@ -70,6 +71,7 @@ app.use('/api/v1/admins/categories', admin_categories);
 app.use('/api/v1/admins/car_model', admin_car_model);
 app.use('/api/v1/admin/menu', admin_menu)
 app.use('/api/v1/admin/role', admin_role)
+app.use('/api/v1/admins/profile', admin_profile)
 
 app.use('/api/v1/admins/car', admin_car);
 app.use('/api/v1/admins/hot-deals', admin_hot_deal);
@@ -95,8 +97,6 @@ app.use('/public', express.static(path.join(__dirname, 'public')));
 
 // package
 app.use('/api/v1/package', packageRoutes);
-
-
 
 // Error handling middleware
 app.use((err, req, res, next) => {
