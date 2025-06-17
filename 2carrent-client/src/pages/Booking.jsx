@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import {
   FaCar,
   FaCalendarAlt,
@@ -30,6 +31,7 @@ import {
 } from 'react-icons/fa';
 
 const Booking = () => {
+  const { t } = useTranslation();
   const { carId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -66,9 +68,9 @@ const Booking = () => {
   const addOnServices = [
     {
       id: 'childSeat',
-      name: 'เบาะนิรภัยสำหรับเด็ก',
+      name: t('booking.addOns.childSeat.name'),
       price: 0,
-      description: 'เบาะคุณภาพสูง ปลอดภัยมาตรฐาน สำหรับเด็ก 0-12 ปี (ฟรี)',
+      description: t('booking.addOns.childSeat.description'),
       icon: FaShieldAlt
     },
   ];
@@ -138,18 +140,18 @@ const Booking = () => {
     if (code === 'SAVE10') {
       const baseTotal = (carPrice * totalDays) + calculateAddOnTotal();
       setDiscount(baseTotal * 0.1);
-      setPromotionApplied('SAVE10 - ลด 10%');
+      setPromotionApplied(t('booking.promotion.codes.save10'));
     } else if (code === 'SAVE20') {
       const baseTotal = (carPrice * totalDays) + calculateAddOnTotal();
       setDiscount(baseTotal * 0.2);
-      setPromotionApplied('SAVE20 - ลด 20%');
+      setPromotionApplied(t('booking.promotion.codes.save20'));
     } else if (code === 'NEWUSER') {
       setDiscount(500);
-      setPromotionApplied('NEWUSER - ลด ฿500');
+      setPromotionApplied(t('booking.promotion.codes.newUser'));
     } else {
       setDiscount(0);
       setPromotionApplied('');
-      alert('รหัสโปรโมชั่นไม่ถูกต้อง หรือหมดอายุแล้ว');
+      alert(t('booking.promotion.invalidCode'));
     }
   };
 
@@ -169,43 +171,43 @@ const Booking = () => {
     const newErrors = {};
 
     // ตรวจสอบข้อมูลส่วนตัว
-    if (!formData.firstName.trim()) newErrors.firstName = 'กรุณากรอกชื่อ';
-    if (!formData.lastName.trim()) newErrors.lastName = 'กรุณากรอกนามสกุล';
+    if (!formData.firstName.trim()) newErrors.firstName = t('booking.personalInfo.errors.firstName');
+    if (!formData.lastName.trim()) newErrors.lastName = t('booking.personalInfo.errors.lastName');
     if (!formData.email.trim()) {
-      newErrors.email = 'กรุณากรอกอีเมล';
+      newErrors.email = t('booking.personalInfo.errors.email');
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'อีเมลไม่ถูกต้อง';
+      newErrors.email = t('booking.personalInfo.errors.emailInvalid');
     }
     if (!formData.phone.trim()) {
-      newErrors.phone = 'กรุณากรอกเบอร์โทรศัพท์';
+      newErrors.phone = t('booking.personalInfo.errors.phone');
     } else if (!/^\d{10}$/.test(formData.phone.replace(/[- ]/g, ''))) {
-      newErrors.phone = 'เบอร์โทรศัพท์ไม่ถูกต้อง';
+      newErrors.phone = t('booking.personalInfo.errors.phoneInvalid');
     }
-    if (!formData.idNumber.trim()) newErrors.idNumber = 'กรุณากรอกเลขบัตรประชาชน/พาสปอร์ต';
+    if (!formData.idNumber.trim()) newErrors.idNumber = t('booking.personalInfo.errors.idNumber');
 
     // ตรวจสอบข้อมูลบัตรเครดิต/เดบิต
     if (formData.paymentMethod === 'credit') {
       if (!formData.cardNumber.trim()) {
-        newErrors.cardNumber = 'กรุณากรอกหมายเลขบัตร';
+        newErrors.cardNumber = t('booking.payment.creditCard.errors.cardNumber');
       } else if (!/^\d{16}$/.test(formData.cardNumber.replace(/[- ]/g, ''))) {
-        newErrors.cardNumber = 'หมายเลขบัตรไม่ถูกต้อง';
+        newErrors.cardNumber = t('booking.payment.creditCard.errors.cardNumberInvalid');
       }
-      if (!formData.cardName.trim()) newErrors.cardName = 'กรุณากรอกชื่อบนบัตร';
+      if (!formData.cardName.trim()) newErrors.cardName = t('booking.payment.creditCard.errors.cardName');
       if (!formData.expiry.trim()) {
-        newErrors.expiry = 'กรุณากรอกวันหมดอายุ';
+        newErrors.expiry = t('booking.payment.creditCard.errors.expiry');
       } else if (!/^\d{2}\/\d{2}$/.test(formData.expiry)) {
-        newErrors.expiry = 'รูปแบบไม่ถูกต้อง (MM/YY)';
+        newErrors.expiry = t('booking.payment.creditCard.errors.expiryInvalid');
       }
       if (!formData.cvv.trim()) {
-        newErrors.cvv = 'กรุณากรอก CVV';
+        newErrors.cvv = t('booking.payment.creditCard.errors.cvv');
       } else if (!/^\d{3,4}$/.test(formData.cvv)) {
-        newErrors.cvv = 'CVV ไม่ถูกต้อง';
+        newErrors.cvv = t('booking.payment.creditCard.errors.cvvInvalid');
       }
     }
 
     // ตรวจสอบการยอมรับเงื่อนไข
     if (!formData.agreement) {
-      newErrors.agreement = 'กรุณายอมรับข้อตกลงและเงื่อนไข';
+      newErrors.agreement = t('booking.terms.error');
     }
 
     return newErrors;
@@ -271,14 +273,14 @@ const Booking = () => {
               <FaArrowLeft className="text-gray-600" />
             </motion.button>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">สรุปการจอง</h1>
-              <p className="text-gray-600 mt-1">กรอกข้อมูลเพื่อยืนยันการจองรถเช่า</p>
+              <h1 className="text-3xl font-bold text-gray-900">{t('booking.page.title')}</h1>
+              <p className="text-gray-600 mt-1">{t('booking.page.subtitle')}</p>
             </div>
           </div>
 
           <div className="flex items-center text-orange-600 bg-orange-50 px-4 py-2 rounded-xl">
             <FaHeadset className="mr-2" />
-            <span className="font-medium">ช่วยเหลือ: 02-123-4567</span>
+            <span className="font-medium">{t('booking.page.help')}</span>
           </div>
         </motion.div>
 
@@ -297,19 +299,19 @@ const Booking = () => {
                   <div className="bg-orange-100 p-3 rounded-full mr-4">
                     <FaUser className="text-orange-600 text-xl" />
                   </div>
-                  ข้อมูลผู้จอง
+                  {t('booking.personalInfo.title')}
                 </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-gray-700 mb-2 font-medium">ชื่อ</label>
+                    <label className="block text-gray-700 mb-2 font-medium">{t('booking.personalInfo.firstName')}</label>
                     <input
                       type="text"
                       name="firstName"
                       value={formData.firstName}
                       onChange={handleChange}
                       className={`w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${errors.firstName ? 'border-red-500' : ''}`}
-                      placeholder="กรอกชื่อของคุณ"
+                      placeholder={t('booking.personalInfo.placeholders.firstName')}
                     />
                     {errors.firstName && (
                       <motion.p
@@ -318,20 +320,20 @@ const Booking = () => {
                         animate={{ opacity: 1 }}
                       >
                         <FaTimesCircle className="mr-1" />
-                        {errors.firstName}
+                        {t('booking.personalInfo.errors.firstName')}
                       </motion.p>
                     )}
                   </div>
 
                   <div>
-                    <label className="block text-gray-700 mb-2 font-medium">นามสกุล</label>
+                    <label className="block text-gray-700 mb-2 font-medium">{t('booking.personalInfo.lastName')}</label>
                     <input
                       type="text"
                       name="lastName"
                       value={formData.lastName}
                       onChange={handleChange}
                       className={`w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${errors.lastName ? 'border-red-500' : ''}`}
-                      placeholder="กรอกนามสกุลของคุณ"
+                      placeholder={t('booking.personalInfo.placeholders.lastName')}
                     />
                     {errors.lastName && (
                       <motion.p
@@ -340,13 +342,13 @@ const Booking = () => {
                         animate={{ opacity: 1 }}
                       >
                         <FaTimesCircle className="mr-1" />
-                        {errors.lastName}
+                        {t('booking.personalInfo.errors.lastName')}
                       </motion.p>
                     )}
                   </div>
 
                   <div>
-                    <label className="block text-gray-700 mb-2 font-medium">อีเมล</label>
+                    <label className="block text-gray-700 mb-2 font-medium">{t('booking.personalInfo.email')}</label>
                     <div className="relative">
                       <input
                         type="email"
@@ -354,7 +356,7 @@ const Booking = () => {
                         value={formData.email}
                         onChange={handleChange}
                         className={`w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${errors.email ? 'border-red-500' : ''}`}
-                        placeholder="example@email.com"
+                        placeholder={t('booking.personalInfo.placeholders.email')}
                       />
                       <FaEnvelope className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
                     </div>
@@ -371,7 +373,7 @@ const Booking = () => {
                   </div>
 
                   <div>
-                    <label className="block text-gray-700 mb-2 font-medium">เบอร์โทรศัพท์</label>
+                    <label className="block text-gray-700 mb-2 font-medium">{t('booking.personalInfo.phone')}</label>
                     <div className="relative">
                       <input
                         type="tel"
@@ -379,7 +381,7 @@ const Booking = () => {
                         value={formData.phone}
                         onChange={handleChange}
                         className={`w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${errors.phone ? 'border-red-500' : ''}`}
-                        placeholder="08X-XXX-XXXX"
+                        placeholder={t('booking.personalInfo.placeholders.phone')}
                       />
                       <FaPhone className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
                     </div>
@@ -396,7 +398,7 @@ const Booking = () => {
                   </div>
 
                   <div className="md:col-span-2">
-                    <label className="block text-gray-700 mb-2 font-medium">เลขบัตรประชาชน/พาสปอร์ต</label>
+                    <label className="block text-gray-700 mb-2 font-medium">{t('booking.personalInfo.idNumber')}</label>
                     <div className="relative">
                       <input
                         type="text"
@@ -404,7 +406,7 @@ const Booking = () => {
                         value={formData.idNumber}
                         onChange={handleChange}
                         className={`w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${errors.idNumber ? 'border-red-500' : ''}`}
-                        placeholder="X-XXXX-XXXXX-XX-X"
+                        placeholder={t('booking.personalInfo.placeholders.idNumber')}
                       />
                       <FaIdCard className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
                     </div>
@@ -415,7 +417,7 @@ const Booking = () => {
                         animate={{ opacity: 1 }}
                       >
                         <FaTimesCircle className="mr-1" />
-                        {errors.idNumber}
+                        {t('booking.personalInfo.errors.idNumber')}
                       </motion.p>
                     )}
                   </div>
@@ -433,9 +435,9 @@ const Booking = () => {
                   <div className="bg-orange-100 p-3 rounded-full mr-4">
                     <FaGift className="text-orange-600 text-xl" />
                   </div>
-                  บริการเสริม (ไม่บังคับ)
+                  {t('booking.addOns.title')}
                   <span className="ml-3 bg-orange-100 text-orange-600 text-sm px-3 py-1 rounded-full">
-                    เสริมความสะดวก
+                    {t('booking.addOns.subtitle')}
                   </span>
                 </h2>
 
@@ -471,7 +473,7 @@ const Booking = () => {
                           <div className={`p-2 rounded-lg mr-3 ${formData.addOns[service.id] ? 'bg-orange-500' : 'bg-gray-200'}`}>
                             <service.icon className={`text-lg ${formData.addOns[service.id] ? 'text-white' : 'text-gray-600'}`} />
                           </div>
-                          <span className="font-semibold text-lg">{service.name}</span>
+                          <span className="font-semibold text-lg">{t(`booking.addOns.${service.id}.name`)}</span>
                         </div>
                         <input
                           type="checkbox"
@@ -482,14 +484,14 @@ const Booking = () => {
                         />
                       </div>
 
-                      <p className="text-sm text-gray-600 mb-3 leading-relaxed">{service.description}</p>
+                      <p className="text-sm text-gray-600 mb-3 leading-relaxed">{t(`booking.addOns.${service.id}.description`)}</p>
 
                       <div className="flex items-center justify-between">
                         <div className="text-orange-600 font-bold text-lg">
-                          +฿{service.price.toLocaleString()}/วัน
+                          {t(`booking.addOns.${service.id}.pricePerDay`, { price: service.price.toLocaleString() })}
                         </div>
                         <div className="text-sm text-gray-500">
-                          รวม ฿{(service.price * totalDays).toLocaleString()}
+                          {t(`booking.addOns.${service.id}.total`, { total: (service.price * totalDays).toLocaleString() })}
                         </div>
                       </div>
                     </motion.div>
@@ -509,7 +511,7 @@ const Booking = () => {
                     <div className="bg-orange-100 p-3 rounded-full mr-4">
                       <FaTags className="text-orange-600 text-xl" />
                     </div>
-                    รหัสโปรโมชั่น
+                    {t('booking.promotion.title')}
                   </h2>
                   <button
                     type="button"
@@ -517,7 +519,7 @@ const Booking = () => {
                     className="flex items-center text-orange-600 hover:text-orange-700 font-medium transition-colors duration-200"
                   >
                     <FaPercent className="mr-2" />
-                    {showPromotionCode ? 'ซ่อนรหัส' : 'ใส่รหัสส่วนลด'}
+                    {t(showPromotionCode ? 'booking.promotion.hideCode' : 'booking.promotion.showCode')}
                   </button>
                 </div>
 
@@ -530,14 +532,14 @@ const Booking = () => {
                   >
                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
                       <div className="sm:col-span-3">
-                        <label className="block text-gray-700 mb-2 font-medium">รหัสโปรโมชั่น</label>
+                        <label className="block text-gray-700 mb-2 font-medium">{t('booking.promotion.codeLabel')}</label>
                         <input
                           type="text"
                           name="promotionCode"
                           value={formData.promotionCode}
                           onChange={handleChange}
                           className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 uppercase"
-                          placeholder="กรอกรหัสโปรโมชั่น"
+                          placeholder={t('booking.promotion.codePlaceholder')}
                         />
                       </div>
                       <button
@@ -545,7 +547,7 @@ const Booking = () => {
                         onClick={applyPromotionCode}
                         className="bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 h-fit"
                       >
-                        ใช้รหัส
+                        {t('booking.promotion.applyButton')}
                       </button>
                     </div>
 
@@ -557,25 +559,25 @@ const Booking = () => {
                       >
                         <div className="flex items-center text-green-700">
                           <FaCheckCircle className="mr-2" />
-                          <span className="font-medium">ใช้รหัสโปรโมชั่นสำเร็จ: {promotionApplied}</span>
+                          <span className="font-medium">{t('booking.promotion.successMessage', { code: promotionApplied })}</span>
                         </div>
                         <p className="text-green-600 text-sm mt-1">
-                          ประหยัด ฿{discount.toLocaleString()}
+                          {t('booking.promotion.savings', { amount: discount.toLocaleString() })}
                         </p>
                       </motion.div>
                     )}
 
                     <div className="mt-4 bg-blue-50 border border-blue-200 rounded-xl p-4">
-                      <h4 className="font-medium text-blue-800 mb-2">รหัสโปรโมชั่นที่ใช้ได้:</h4>
+                      <h4 className="font-medium text-blue-800 mb-2">{t('booking.promotion.availableCodes')}</h4>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
                         <div className="bg-white p-2 rounded-lg border border-blue-100">
-                          <span className="font-mono font-bold">SAVE10</span> - ลด 10%
+                          <span className="font-mono font-bold">SAVE10</span> - {t('booking.promotion.codes.save10').replace('SAVE10 - ', '')}
                         </div>
                         <div className="bg-white p-2 rounded-lg border border-blue-100">
-                          <span className="font-mono font-bold">SAVE20</span> - ลด 20%
+                          <span className="font-mono font-bold">SAVE20</span> - {t('booking.promotion.codes.save20').replace('SAVE20 - ', '')}
                         </div>
                         <div className="bg-white p-2 rounded-lg border border-blue-100">
-                          <span className="font-mono font-bold">NEWUSER</span> - ลด ฿500
+                          <span className="font-mono font-bold">NEWUSER</span> - {t('booking.promotion.codes.newUser').replace('NEWUSER - ', '')}
                         </div>
                       </div>
                     </div>
@@ -594,10 +596,10 @@ const Booking = () => {
                   <div className="bg-orange-100 p-3 rounded-full mr-4">
                     <FaLock className="text-orange-600 text-xl" />
                   </div>
-                  ช่องทางการชำระเงิน
+                  {t('booking.payment.title')}
                   <div className="ml-4 flex items-center text-sm text-green-600 bg-green-50 px-3 py-1 rounded-full">
                     <FaShieldAlt className="mr-1" />
-                    ปลอดภัย 100%
+                    {t('booking.payment.securityBadge')}
                   </div>
                 </h2>
 
@@ -622,11 +624,11 @@ const Booking = () => {
                         <FaCreditCard className="text-blue-600 text-xl" />
                       </div>
                       <div className="flex-1">
-                        <span className="font-semibold text-lg">บัตรเครดิต/เดบิต</span>
+                        <span className="font-semibold text-lg">{t('booking.payment.creditCard.title')}</span>
                         <div className="flex items-center mt-1">
                           <FaCcVisa className="text-blue-700 text-2xl mr-1" />
                           <FaCcMastercard className="text-red-500 text-2xl mr-3" />
-                          <span className="text-sm text-gray-500">ปลอดภัยด้วย SSL 256-bit</span>
+                          <span className="text-sm text-gray-500">{t('booking.payment.creditCard.security')}</span>
                         </div>
                       </div>
                       {formData.paymentMethod === 'credit' && (
@@ -657,8 +659,8 @@ const Booking = () => {
                         <FaUniversity className="text-green-600 text-xl" />
                       </div>
                       <div className="flex-1">
-                        <span className="font-semibold text-lg">โอนเงินผ่านธนาคาร</span>
-                        <p className="text-sm text-gray-500 mt-1">ยืนยันการจองภายใน 24 ชั่วโมง</p>
+                        <span className="font-semibold text-lg">{t('booking.payment.bankTransfer.title')}</span>
+                        <p className="text-sm text-gray-500 mt-1">{t('booking.payment.bankTransfer.description')}</p>
                       </div>
                       {formData.paymentMethod === 'transfer' && (
                         <div className="text-green-600">
@@ -688,8 +690,8 @@ const Booking = () => {
                         <FaQrcode className="text-purple-600 text-xl" />
                       </div>
                       <div className="flex-1">
-                        <span className="font-semibold text-lg">PromptPay QR Code</span>
-                        <p className="text-sm text-gray-500 mt-1">สแกน QR เพื่อชำระเงินทันที</p>
+                        <span className="font-semibold text-lg">{t('booking.payment.promptpay.title')}</span>
+                        <p className="text-sm text-gray-500 mt-1">{t('booking.payment.promptpay.description')}</p>
                       </div>
                       {formData.paymentMethod === 'promptpay' && (
                         <div className="text-green-600">
@@ -711,20 +713,20 @@ const Booking = () => {
                     <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
                       <div className="flex items-center text-blue-700">
                         <FaLock className="mr-2" />
-                        <span className="font-medium">ข้อมูลบัตรของคุณจะถูกเข้ารหัสอย่างปลอดภัย</span>
+                        <span className="font-medium">{t('booking.payment.creditCard.secureMessage')}</span>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="md:col-span-2">
-                        <label className="block text-gray-700 mb-2 font-medium">หมายเลขบัตร</label>
+                        <label className="block text-gray-700 mb-2 font-medium">{t('booking.payment.creditCard.cardNumber')}</label>
                         <div className="relative">
                           <input
                             type="text"
                             name="cardNumber"
                             value={formData.cardNumber}
                             onChange={handleChange}
-                            placeholder="1234 5678 9012 3456"
+                            placeholder={t('booking.payment.creditCard.cardNumberPlaceholder')}
                             className={`w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${errors.cardNumber ? 'border-red-500' : ''}`}
                           />
                           <FaCreditCard className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
@@ -742,13 +744,13 @@ const Booking = () => {
                       </div>
 
                       <div className="md:col-span-2">
-                        <label className="block text-gray-700 mb-2 font-medium">ชื่อบนบัตร</label>
+                        <label className="block text-gray-700 mb-2 font-medium">{t('booking.payment.creditCard.cardName')}</label>
                         <input
                           type="text"
                           name="cardName"
                           value={formData.cardName}
                           onChange={handleChange}
-                          placeholder="JOHN DOE"
+                          placeholder={t('booking.payment.creditCard.cardNamePlaceholder')}
                           className={`w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 uppercase ${errors.cardName ? 'border-red-500' : ''}`}
                         />
                         {errors.cardName && (
@@ -764,14 +766,14 @@ const Booking = () => {
                       </div>
 
                       <div>
-                        <label className="block text-gray-700 mb-2 font-medium">วันหมดอายุ</label>
+                        <label className="block text-gray-700 mb-2 font-medium">{t('booking.payment.creditCard.expiry')}</label>
                         <div className="relative">
                           <input
                             type="text"
                             name="expiry"
                             value={formData.expiry}
                             onChange={handleChange}
-                            placeholder="MM/YY"
+                            placeholder={t('booking.payment.creditCard.expiryPlaceholder')}
                             className={`w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${errors.expiry ? 'border-red-500' : ''}`}
                           />
                           <FaCalendarAlt className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
@@ -789,14 +791,14 @@ const Booking = () => {
                       </div>
 
                       <div>
-                        <label className="block text-gray-700 mb-2 font-medium">CVV</label>
+                        <label className="block text-gray-700 mb-2 font-medium">{t('booking.payment.creditCard.cvv')}</label>
                         <div className="relative">
                           <input
                             type="text"
                             name="cvv"
                             value={formData.cvv}
                             onChange={handleChange}
-                            placeholder="123"
+                            placeholder={t('booking.payment.creditCard.cvvPlaceholder')}
                             className={`w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${errors.cvv ? 'border-red-500' : ''}`}
                           />
                           <FaEye className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
@@ -827,30 +829,30 @@ const Booking = () => {
                     <div className="bg-gradient-to-r from-blue-50 to-blue-100 p-6 rounded-xl border border-blue-200">
                       <h3 className="font-bold mb-4 flex items-center text-blue-800 text-lg">
                         <FaUniversity className="mr-2" />
-                        ข้อมูลบัญชีธนาคาร
+                        {t('booking.payment.bankTransfer.accountInfo')}
                       </h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="bg-white p-4 rounded-lg border border-blue-100">
-                          <h4 className="font-semibold text-gray-900 mb-2">ธนาคารกสิกรไทย</h4>
+                          <h4 className="font-semibold text-gray-900 mb-2">{t('booking.payment.bankTransfer.bankName')}</h4>
                           <div className="space-y-1 text-gray-700">
-                            <p><strong>ชื่อบัญชี:</strong> บริษัท 2คาร์เร็นท์ จำกัด</p>
-                            <p><strong>เลขที่บัญชี:</strong> 123-4-56789-0</p>
-                            <p><strong>ประเภทบัญชี:</strong> ออมทรัพย์</p>
+                            <p><strong>{t('booking.payment.bankTransfer.accountName')}:</strong> {t('booking.payment.bankTransfer.companyName')}</p>
+                            <p><strong>{t('booking.payment.bankTransfer.accountNumber')}:</strong> 123-4-56789-0</p>
+                            <p><strong>{t('booking.payment.bankTransfer.accountType')}:</strong> {t('booking.payment.bankTransfer.savings')}</p>
                           </div>
                         </div>
                         <div className="bg-white p-4 rounded-lg border border-blue-100">
-                          <h4 className="font-semibold text-gray-900 mb-2">วิธีการโอนเงิน</h4>
+                          <h4 className="font-semibold text-gray-900 mb-2">{t('booking.payment.bankTransfer.transferMethod')}</h4>
                           <div className="space-y-1 text-gray-700 text-sm">
-                            <p>1. โอนเงินตามจำนวนที่แสดง</p>
-                            <p>2. เก็บสลิปการโอนเงิน</p>
-                            <p>3. ส่งสลิปให้เราภายใน 24 ชั่วโมง</p>
+                            <p>1. {t('booking.payment.bankTransfer.step1')}</p>
+                            <p>2. {t('booking.payment.bankTransfer.step2')}</p>
+                            <p>3. {t('booking.payment.bankTransfer.step3')}</p>
                           </div>
                         </div>
                       </div>
                       <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
                         <p className="text-sm text-yellow-800 flex items-center">
                           <FaClock className="mr-2" />
-                          <strong>สำคัญ:</strong> กรุณาโอนเงินภายใน 24 ชั่วโมงหลังจากทำการจองเพื่อยืนยันการจอง
+                          <strong>{t('booking.payment.bankTransfer.important')}:</strong> {t('booking.payment.bankTransfer.timeLimit')}
                         </p>
                       </div>
                     </div>
@@ -868,20 +870,20 @@ const Booking = () => {
                     <div className="bg-gradient-to-r from-purple-50 to-purple-100 p-6 rounded-xl border border-purple-200 text-center">
                       <h3 className="font-bold mb-4 flex items-center justify-center text-purple-800 text-lg">
                         <FaQrcode className="mr-2" />
-                        สแกน QR Code เพื่อชำระเงิน
+                        {t('booking.payment.promptpay.scanTitle')}
                       </h3>
                       <div className="w-48 h-48 bg-white mx-auto rounded-lg border-2 border-purple-200 flex items-center justify-center mb-4 shadow-md">
                         <div className="text-center">
                           <FaQrcode className="text-6xl text-purple-400 mb-2" />
-                          <p className="text-purple-600 text-sm">QR Code จะแสดงหลังยืนยันข้อมูล</p>
+                          <p className="text-purple-600 text-sm">{t('booking.payment.promptpay.qrMessage')}</p>
                         </div>
                       </div>
                       <div className="bg-white p-4 rounded-lg border border-purple-100">
                         <p className="text-lg font-bold text-purple-700">
-                          ยอดชำระ: ฿{calculateTotal().toLocaleString()}
+                          {t('booking.payment.promptpay.amount', { amount: calculateTotal().toLocaleString() })}
                         </p>
                         <p className="text-sm text-purple-600 mt-1">
-                          สแกน QR Code ด้วยแอปธนาคารของคุณ
+                          {t('booking.payment.promptpay.scanInstruction')}
                         </p>
                       </div>
                     </div>
@@ -909,15 +911,15 @@ const Booking = () => {
                   </div>
                   <div className="ml-4">
                     <label htmlFor="agreement" className={`text-sm ${errors.agreement ? 'text-red-500' : 'text-gray-700'}`}>
-                      ฉันได้อ่านและยอมรับ{' '}
+                      {t('booking.terms.agreementText')}{' '}
                       <a href="#" className="text-orange-600 hover:text-orange-700 underline font-medium">
-                        ข้อกำหนดและเงื่อนไข
+                        {t('booking.terms.termsLink')}
                       </a>{' '}
-                      และ{' '}
+                      {t('booking.terms.and')}{' '}
                       <a href="#" className="text-orange-600 hover:text-orange-700 underline font-medium">
-                        นโยบายความเป็นส่วนตัว
+                        {t('booking.terms.privacyLink')}
                       </a>{' '}
-                      ของบริษัท รวมทั้งยอมรับเงื่อนไขการใช้บริการรถเช่า
+                      {t('booking.terms.companyText')}
                     </label>
                     {errors.agreement && (
                       <motion.p
@@ -926,7 +928,7 @@ const Booking = () => {
                         animate={{ opacity: 1 }}
                       >
                         <FaTimesCircle className="mr-1" />
-                        {errors.agreement}
+                        {t('booking.terms.error')}
                       </motion.p>
                     )}
                   </div>
@@ -942,12 +944,12 @@ const Booking = () => {
                   {isSubmitting ? (
                     <>
                       <FaSpinner className="animate-spin mr-3 text-xl" />
-                      กำลังดำเนินการ...
+                      {t('booking.submit.processing')}
                     </>
                   ) : (
                     <>
                       <FaLock className="mr-3 text-xl" />
-                      ชำระเงินและยืนยันการจอง
+                      {t('booking.submit.button')}
                     </>
                   )}
                 </motion.button>
@@ -955,7 +957,7 @@ const Booking = () => {
                 <div className="mt-4 text-center">
                   <p className="text-sm text-gray-500 flex items-center justify-center">
                     <FaShieldAlt className="mr-2 text-green-500" />
-                    การชำระเงินของคุณปลอดภัยด้วยการเข้ารหัส SSL
+                    {t('booking.submit.securityMessage')}
                   </p>
                 </div>
               </motion.div>
@@ -972,7 +974,7 @@ const Booking = () => {
             >
               <h2 className="text-2xl font-bold mb-6 flex items-center text-gray-900">
                 <FaInfoCircle className="mr-3 text-orange-600" />
-                สรุปรายการ
+                {t('booking.summary.title')}
               </h2>
 
               <div className="border-b border-gray-200 pb-6 mb-6">
@@ -982,7 +984,7 @@ const Booking = () => {
                   </div>
                   <div className="flex-1">
                     <h3 className="font-bold text-lg text-gray-900">{carName}</h3>
-                    <p className="text-gray-600">รถเช่า {totalDays} วัน</p>
+                    <p className="text-gray-600">{t('booking.summary.rentalDays', { days: totalDays })}</p>
                   </div>
                 </div>
 
@@ -991,7 +993,7 @@ const Booking = () => {
                     <FaCalendarAlt className="text-orange-500 mr-3" />
                     <div>
                       <p className="text-sm">
-                        <span className="font-medium">วันรับรถ:</span>{' '}
+                        <span className="font-medium">{t('booking.summary.pickupDate')}:</span>{' '}
                         {new Date(pickupDate).toLocaleDateString('th-TH', {
                           year: 'numeric',
                           month: 'long',
@@ -999,7 +1001,7 @@ const Booking = () => {
                         })}
                       </p>
                       <p className="text-sm">
-                        <span className="font-medium">วันคืนรถ:</span>{' '}
+                        <span className="font-medium">{t('booking.summary.returnDate')}:</span>{' '}
                         {new Date(returnDate).toLocaleDateString('th-TH', {
                           year: 'numeric',
                           month: 'long',
@@ -1013,19 +1015,19 @@ const Booking = () => {
 
               <div className="space-y-4 mb-6">
                 <div className="flex justify-between">
-                  <span className="text-gray-700">ค่าเช่ารถ ({totalDays} วัน)</span>
+                  <span className="text-gray-700">{t('booking.summary.carRental', { days: totalDays })}</span>
                   <span className="font-medium">฿{(carPrice * totalDays).toLocaleString()}</span>
                 </div>
 
                 {/* Add-ons */}
                 {Object.keys(formData.addOns).some(key => formData.addOns[key]) && (
                   <div className="space-y-2 border-t border-gray-200 pt-4">
-                    <h4 className="font-medium text-gray-900">บริการเสริม:</h4>
+                    <h4 className="font-medium text-gray-900">{t('booking.summary.addOns')}:</h4>
                     {addOnServices.map(service => {
                       if (formData.addOns[service.id]) {
                         return (
                           <div key={service.id} className="flex justify-between text-sm">
-                            <span className="text-gray-600">{service.name} ({totalDays} วัน)</span>
+                            <span className="text-gray-600">{t(`booking.addOns.${service.id}.name`)} ({totalDays} {t('booking.summary.days')})</span>
                             <span>฿{(service.price * totalDays).toLocaleString()}</span>
                           </div>
                         );
@@ -1036,13 +1038,13 @@ const Booking = () => {
                 )}
 
                 <div className="flex justify-between text-gray-600">
-                  <span>ประกันภัยพื้นฐาน</span>
-                  <span className="text-green-600 font-medium">รวมแล้ว</span>
+                  <span>{t('booking.summary.basicInsurance')}</span>
+                  <span className="text-green-600 font-medium">{t('booking.summary.included')}</span>
                 </div>
 
                 {discount > 0 && (
                   <div className="flex justify-between text-green-600">
-                    <span>ส่วนลด ({promotionApplied})</span>
+                    <span>{t('booking.summary.discount', { code: promotionApplied })}</span>
                     <span>-฿{discount.toLocaleString()}</span>
                   </div>
                 )}
@@ -1050,14 +1052,14 @@ const Booking = () => {
 
               <div className="border-t border-gray-200 pt-6">
                 <div className="flex justify-between items-center">
-                  <span className="text-xl font-bold text-gray-900">ยอดรวมทั้งสิ้น</span>
+                  <span className="text-xl font-bold text-gray-900">{t('booking.summary.total')}</span>
                   <span className="text-2xl font-bold text-orange-600">
                     ฿{calculateTotal().toLocaleString()}
                   </span>
                 </div>
                 {discount > 0 && (
                   <p className="text-sm text-green-600 text-right mt-1">
-                    ประหยัด ฿{discount.toLocaleString()}
+                    {t('booking.summary.savings', { amount: discount.toLocaleString() })}
                   </p>
                 )}
               </div>
@@ -1065,7 +1067,7 @@ const Booking = () => {
               <div className="mt-6 bg-gray-50 p-4 rounded-xl">
                 <div className="flex items-center text-gray-600 text-sm">
                   <FaInfoCircle className="mr-2" />
-                  <span>ราคารวม VAT แล้ว ไม่มีค่าใช้จ่ายเพิ่มเติม</span>
+                  <span>{t('booking.summary.vatIncluded')}</span>
                 </div>
               </div>
             </motion.div>
