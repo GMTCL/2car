@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { FaFire, FaClock, FaTags, FaCarSide, FaStar, FaArrowRight } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { getCarImage } from '../../data/mockImg';
 import { getCarSpecifications } from '../../data/CarDetail';
 
@@ -47,6 +48,7 @@ styleSheet.innerText = styles;
 document.head.appendChild(styleSheet);
 
 const HotDeals = () => {
+  const { t } = useTranslation();
   const [timeLeft, setTimeLeft] = useState({
     days: 3,
     hours: 8,
@@ -66,9 +68,9 @@ const HotDeals = () => {
       discount: 0,
       location: 'กรุงเทพมหานคร',
       rating: 4.7,
-      features: ['ระบบความปลอดภัยสูง', 'เบาะหนัง', 'กล้องถอยหลัง'],
-      type: 'รถครอสโอเวอร์',
-      transmission: 'อัตโนมัติ'
+      features: [t('hotDeals.features.safety'), t('hotDeals.features.leather'), t('hotDeals.features.camera')],
+      type: t('car.types.crossover'),
+      transmission: t('car.transmission.auto')
     }
   ];
 
@@ -123,7 +125,7 @@ const HotDeals = () => {
           transition={{ type: "spring", stiffness: 200, damping: 10 }}
         >
           <FaFire className="mr-2 text-lg" />
-          <span className="font-medium text-base">ดีลพิเศษ จำนวนจำกัด</span>
+          <span className="font-medium text-base">{t('hotDeals.limitedDeals')}</span>
         </motion.div>
 
         <motion.h2
@@ -133,11 +135,11 @@ const HotDeals = () => {
           viewport={{ once: true }}
         >
           <span className="text-gray-900">
-            รถเช่าราคาพิเศษ
+            {t('hotDeals.specialPriceCars')}
           </span>
           <br />
           <span className="text-orange-500">
-            ลด 30%
+            {t('hotDeals.discount30')}
           </span>
         </motion.h2>
 
@@ -148,7 +150,7 @@ const HotDeals = () => {
           viewport={{ once: true }}
           transition={{ delay: 0.1 }}
         >
-          จองด่วนก่อนหมดเวลา รถคุณภาพดีราคาพิเศษ มีจำนวนจำกัด
+          {t('hotDeals.description')}
         </motion.p>
 
         {/* Countdown Timer */}
@@ -163,10 +165,10 @@ const HotDeals = () => {
           <div className="absolute -top-10 left-1/2 transform -translate-x-1/2 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-30"></div>
 
           {[
-            { value: timeLeft.days, label: 'วัน' },
-            { value: timeLeft.hours, label: 'ชั่วโมง' },
-            { value: timeLeft.minutes, label: 'นาที' },
-            { value: timeLeft.seconds, label: 'วินาที' }
+            { value: timeLeft.days, label: t('hotDeals.countdown.days') },
+            { value: timeLeft.hours, label: t('hotDeals.countdown.hours') },
+            { value: timeLeft.minutes, label: t('hotDeals.countdown.minutes') },
+            { value: timeLeft.seconds, label: t('hotDeals.countdown.seconds') }
           ].map((item, index) => (
             <motion.div
               key={item.label}
@@ -245,7 +247,7 @@ const HotDeals = () => {
               <div className="mb-4">
                 <div className="flex items-center">
                   {/* <span className="text-gray-400 line-through mr-2">฿{car.originalPrice}/วัน</span> */}
-                  <span className="text-orange-500 font-semibold text-lg">฿{car.discountPrice}/วัน</span>
+                  <span className="text-orange-500 font-semibold text-lg">฿{car.discountPrice}/{t('car.perDay')}</span>
                 </div>
               </div>
 
@@ -266,7 +268,7 @@ const HotDeals = () => {
                 to={`/cars/${car.id}`}
                 className="block w-full bg-orange-500 hover:bg-orange-600 text-white text-center py-2.5 rounded-xl font-medium transition-colors duration-300"
               >
-                จองตอนนี้
+                {t('hotDeals.bookNow')}
               </Link>
             </div>
           </motion.div>
@@ -279,7 +281,7 @@ const HotDeals = () => {
           to="/cars"
           className="inline-flex items-center border border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-white px-6 py-2.5 rounded-xl font-medium transition-colors duration-300"
         >
-          ดูโปรโมชั่นทั้งหมด <FaArrowRight className="ml-2" />
+          {t('hotDeals.viewAllPromotions')} <FaArrowRight className="ml-2" />
         </Link>
       </div>
     </section>

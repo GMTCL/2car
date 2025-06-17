@@ -1,0 +1,106 @@
+{
+    "welcome": "欢迎",
+    "login": "登录",
+    "nav": {
+      "home": "首页",
+      "cars": "租车",
+      "corporate": "企业服务",
+      "about": "关于我们",
+      "contact": "联系我们",
+      "login": "登录",
+      "register": "注册",
+      "profile": "个人资料",
+      "logout": "退出登录"
+    },
+    "hero": {
+      "title": "泰国租车",
+      "specialPrice": "特价优惠",
+      "subtitle": "覆盖全国的优质租车服务，提供送车上门服务",
+      "searchTitle": "找到适合您的完美租车",
+      "selectLocation": "选择地点",
+      "pickupTime": "取车时间",
+      "returnTime": "还车时间",
+      "searchCars": "搜索车辆"
+    },
+    "hotDeals": {
+      "limitedDeals": "限时特价优惠",
+      "specialPriceCars": "特价租车",
+      "discount30": "7折优惠",
+      "description": "限时抢购，优质车辆特价出租，数量有限",
+      "countdown": {
+        "days": "天",
+        "hours": "小时",
+        "minutes": "分钟",
+        "seconds": "秒"
+      },
+      "features": {
+        "safety": "高安全系统",
+        "leather": "真皮座椅",
+        "camera": "倒车影像"
+      },
+      "bookNow": "立即预订",
+      "viewAllPromotions": "查看所有优惠"
+    },
+    "common": {
+      "language": "语言",
+      "loading": "加载中...",
+      "error": "错误",
+      "success": "成功",
+      "cancel": "取消",
+      "save": "保存",
+      "edit": "编辑",
+      "delete": "删除",
+      "back": "返回",
+      "next": "下一步",
+      "previous": "上一步",
+      "submit": "提交",
+      "close": "关闭"
+    },
+    "auth": {
+      "login": "登录",
+      "register": "注册",
+      "logout": "退出登录",
+      "email": "邮箱",
+      "password": "密码",
+      "confirmPassword": "确认密码",
+      "firstName": "名字",
+      "lastName": "姓氏",
+      "phone": "电话",
+      "forgotPassword": "忘记密码？",
+      "rememberMe": "记住我",
+      "alreadyHaveAccount": "已有账户？",
+      "dontHaveAccount": "没有账户？"
+    },
+    "booking": {
+      "bookNow": "立即预订",
+      "pickupDate": "取车日期",
+      "returnDate": "还车日期",
+      "pickupLocation": "取车地点",
+      "returnLocation": "还车地点",
+      "totalPrice": "总价",
+      "confirmBooking": "确认预订",
+      "bookingSuccess": "预订成功",
+      "bookingDetails": "预订详情"
+    },
+    "car": {
+      "pricePerDay": "每日价格",
+      "perDay": "天",
+      "transmission": "变速箱",
+      "transmission": {
+        "auto": "自动",
+        "manual": "手动"
+      },
+      "fuelType": "燃料类型",
+      "seats": "座位数",
+      "features": "功能",
+      "description": "描述",
+      "viewDetails": "查看详情",
+      "rentNow": "立即租用",
+      "types": {
+        "crossover": "跨界车",
+        "sedan": "轿车",
+        "suv": "SUV",
+        "hatchback": "掀背车"
+      }
+    }
+  }

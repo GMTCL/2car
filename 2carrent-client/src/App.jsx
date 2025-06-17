@@ -4,6 +4,7 @@ import AnimatedLayout from './layouts/MainLayout';
 import { lazy, Suspense } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import CarsPage from './pages/CarsPage';
+// import './i18n.js' // Import i18n configuration
 
 // Lazy-loaded components
 const Home = lazy(() => import('./pages/Home'));
