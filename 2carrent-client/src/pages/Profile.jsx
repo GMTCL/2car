@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   FaUserEdit,
   FaKey,
@@ -19,6 +20,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 
 const Profile = () => {
+  const { t } = useTranslation();
   const { currentUser, loading, updateProfile } = useAuth();
   const [activeTab, setActiveTab] = useState('profile');
   const [formData, setFormData] = useState({
@@ -92,7 +94,7 @@ const Profile = () => {
             <div className="w-20 h-20 rounded-full border-4 border-orange-200 border-t-orange-600 animate-spin mx-auto"></div>
             <div className="absolute inset-0 w-16 h-16 rounded-full border-2 border-orange-100 border-b-orange-400 animate-spin mx-auto mt-2 animation-delay-150"></div>
           </div>
-          <p className="mt-6 text-lg text-gray-600 font-medium">กำลังโหลดข้อมูล...</p>
+          <p className="mt-6 text-lg text-gray-600 font-medium">{t('profile.loading')}</p>
         </div>
       </div>
     );
@@ -134,24 +136,24 @@ const Profile = () => {
         email: formData.email,
         phone: formData.phone
       });
-      setMessage({ type: 'success', text: 'อัปเดตข้อมูลสำเร็จ' });
+      setMessage({ type: 'success', text: t('profile.messages.profileUpdateSuccess') });
       setIsEditing(false);
       setTimeout(() => setMessage({ type: '', text: '' }), 3000);
     } catch (error) {
-      setMessage({ type: 'error', text: 'เกิดข้อผิดพลาดในการอัปเดตข้อมูล' });
+      setMessage({ type: 'error', text: t('profile.messages.profileUpdateError') });
     }
   };
 
   const handlePasswordSubmit = async (e) => {
     e.preventDefault();
     if (passwordData.newPassword !== passwordData.confirmPassword) {
-      setMessage({ type: 'error', text: 'รหัสผ่านใหม่ไม่ตรงกัน' });
+      setMessage({ type: 'error', text: t('profile.messages.passwordMismatch') });
       return;
     }
 
     try {
       // Implement password change API call
-      setMessage({ type: 'success', text: 'เปลี่ยนรหัสผ่านสำเร็จ' });
+      setMessage({ type: 'success', text: t('profile.messages.passwordChangeSuccess') });
       setPasswordData({
         currentPassword: '',
         newPassword: '',
@@ -159,7 +161,7 @@ const Profile = () => {
       });
       setTimeout(() => setMessage({ type: '', text: '' }), 3000);
     } catch (error) {
-      setMessage({ type: 'error', text: 'เกิดข้อผิดพลาดในการเปลี่ยนรหัสผ่าน' });
+      setMessage({ type: 'error', text: t('profile.messages.passwordChangeError') });
     }
   };
 
@@ -169,21 +171,21 @@ const Profile = () => {
         return (
           <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
             <FaCheckCircle className="mr-1" />
-            เสร็จสิ้น
+            {t('profile.bookingStatus.completed')}
           </span>
         );
       case 'active':
         return (
           <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
             <FaCalendarAlt className="mr-1" />
-            กำลังใช้งาน
+            {t('profile.bookingStatus.active')}
           </span>
         );
       case 'cancelled':
         return (
           <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
             <FaTimesCircle className="mr-1" />
-            ยกเลิก
+            {t('profile.bookingStatus.cancelled')}
           </span>
         );
       default:
@@ -196,8 +198,8 @@ const Profile = () => {
       <div className="max-w-6xl mx-auto pt-8 pb-12 px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">โปรไฟล์ของฉัน</h1>
-          <p className="text-gray-600">จัดการข้อมูลส่วนตัวและดูประวัติการเช่ารถ</p>
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">{t('profile.title')}</h1>
+          <p className="text-gray-600">{t('profile.subtitle')}</p>
         </div>
 
         {/* Message Alert */}
@@ -246,7 +248,7 @@ const Profile = () => {
                       }`}
                   >
                     <FaUserEdit className="mr-3 text-lg" />
-                    <span>ข้อมูลส่วนตัว</span>
+                    <span>{t('profile.tabs.profile')}</span>
                   </button>
                   <button
                     onClick={() => setActiveTab('password')}
@@ -256,7 +258,7 @@ const Profile = () => {
                       }`}
                   >
                     <FaKey className="mr-3 text-lg" />
-                    <span>เปลี่ยนรหัสผ่าน</span>
+                    <span>{t('profile.tabs.password')}</span>
                   </button>
                   <button
                     onClick={() => setActiveTab('bookings')}
@@ -266,7 +268,7 @@ const Profile = () => {
                       }`}
                   >
                     <FaHistory className="mr-3 text-lg" />
-                    <span>ประวัติการเช่า</span>
+                    <span>{t('profile.tabs.bookings')}</span>
                   </button>
                 </div>
               </div>
@@ -281,8 +283,8 @@ const Profile = () => {
                 <div className="p-8">
                   <div className="flex justify-between items-center mb-8">
                     <div>
-                      <h2 className="text-2xl font-bold text-gray-900">ข้อมูลส่วนตัว</h2>
-                      <p className="text-gray-600 mt-1">จัดการข้อมูลบัญชีของคุณ</p>
+                      <h2 className="text-2xl font-bold text-gray-900">{t('profile.personalInfo.title')}</h2>
+                      <p className="text-gray-600 mt-1">{t('profile.personalInfo.subtitle')}</p>
                     </div>
                     <button
                       onClick={() => setIsEditing(!isEditing)}
@@ -291,7 +293,7 @@ const Profile = () => {
                           : 'bg-gradient-to-r from-orange-500 to-amber-500 text-white hover:from-orange-600 hover:to-amber-600 shadow-md hover:shadow-lg'
                         }`}
                     >
-                      {isEditing ? 'ยกเลิก' : 'แก้ไขข้อมูล'}
+                      {isEditing ? t('profile.personalInfo.cancelButton') : t('profile.personalInfo.editButton')}
                     </button>
                   </div>
 
@@ -300,7 +302,7 @@ const Profile = () => {
                       <div className="space-y-2">
                         <label className="flex items-center text-sm font-semibold text-gray-700">
                           <FaUser className="mr-2 text-orange-500" />
-                          ชื่อ
+                          {t('profile.personalInfo.firstName')}
                         </label>
                         <input
                           type="text"
@@ -318,7 +320,7 @@ const Profile = () => {
                       <div className="space-y-2">
                         <label className="flex items-center text-sm font-semibold text-gray-700">
                           <FaUser className="mr-2 text-orange-500" />
-                          นามสกุล
+                          {t('profile.personalInfo.lastName')}
                         </label>
                         <input
                           type="text"
@@ -337,7 +339,7 @@ const Profile = () => {
                     <div className="space-y-2">
                       <label className="flex items-center text-sm font-semibold text-gray-700">
                         <FaEnvelope className="mr-2 text-orange-500" />
-                        อีเมล
+                        {t('profile.personalInfo.email')}
                       </label>
                       <input
                         type="email"
@@ -355,7 +357,7 @@ const Profile = () => {
                     <div className="space-y-2">
                       <label className="flex items-center text-sm font-semibold text-gray-700">
                         <FaPhoneAlt className="mr-2 text-orange-500" />
-                        เบอร์โทรศัพท์
+                        {t('profile.personalInfo.phone')}
                       </label>
                       <input
                         type="tel"
@@ -376,7 +378,7 @@ const Profile = () => {
                           type="submit"
                           className="bg-gradient-to-r from-orange-500 to-amber-500 text-white px-8 py-3 rounded-lg font-medium hover:from-orange-600 hover:to-amber-600 transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105"
                         >
-                          บันทึกการเปลี่ยนแปลง
+                          {t('profile.personalInfo.saveButton')}
                         </button>
                       </div>
                     )}
@@ -388,15 +390,15 @@ const Profile = () => {
               {activeTab === 'password' && (
                 <div className="p-8">
                   <div className="mb-8">
-                    <h2 className="text-2xl font-bold text-gray-900">เปลี่ยนรหัสผ่าน</h2>
-                    <p className="text-gray-600 mt-1">อัปเดตรหัสผ่านเพื่อความปลอดภัยของบัญชี</p>
+                    <h2 className="text-2xl font-bold text-gray-900">{t('profile.passwordChange.title')}</h2>
+                    <p className="text-gray-600 mt-1">{t('profile.passwordChange.subtitle')}</p>
                   </div>
 
                   <form onSubmit={handlePasswordSubmit} className="space-y-6">
                     <div className="space-y-2">
                       <label className="flex items-center text-sm font-semibold text-gray-700">
                         <FaKey className="mr-2 text-orange-500" />
-                        รหัสผ่านปัจจุบัน
+                        {t('profile.passwordChange.currentPassword')}
                       </label>
                       <div className="relative">
                         <input
@@ -420,7 +422,7 @@ const Profile = () => {
                     <div className="space-y-2">
                       <label className="flex items-center text-sm font-semibold text-gray-700">
                         <FaKey className="mr-2 text-orange-500" />
-                        รหัสผ่านใหม่
+                        {t('profile.passwordChange.newPassword')}
                       </label>
                       <div className="relative">
                         <input
@@ -441,14 +443,14 @@ const Profile = () => {
                       </div>
                       <p className="text-xs text-gray-500 flex items-center">
                         <span className="w-2 h-2 bg-orange-400 rounded-full mr-2"></span>
-                        รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร
+                        {t('profile.passwordChange.passwordRequirement')}
                       </p>
                     </div>
 
                     <div className="space-y-2">
                       <label className="flex items-center text-sm font-semibold text-gray-700">
                         <FaKey className="mr-2 text-orange-500" />
-                        ยืนยันรหัสผ่านใหม่
+                        {t('profile.passwordChange.confirmPassword')}
                       </label>
                       <div className="relative">
                         <input
@@ -474,7 +476,7 @@ const Profile = () => {
                         type="submit"
                         className="bg-gradient-to-r from-orange-500 to-amber-500 text-white px-8 py-3 rounded-lg font-medium hover:from-orange-600 hover:to-amber-600 transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105"
                       >
-                        เปลี่ยนรหัสผ่าน
+                        {t('profile.passwordChange.changeButton')}
                       </button>
                     </div>
                   </form>
@@ -485,8 +487,8 @@ const Profile = () => {
               {activeTab === 'bookings' && (
                 <div className="p-8">
                   <div className="mb-8">
-                    <h2 className="text-2xl font-bold text-gray-900">ประวัติการเช่า</h2>
-                    <p className="text-gray-600 mt-1">ดูประวัติการเช่ารถทั้งหมดของคุณ</p>
+                    <h2 className="text-2xl font-bold text-gray-900">{t('profile.bookingHistory.title')}</h2>
+                    <p className="text-gray-600 mt-1">{t('profile.bookingHistory.subtitle')}</p>
                   </div>
 
                   {bookings.length > 0 ? (
@@ -521,11 +523,11 @@ const Profile = () => {
                               </span>
                             </div>
                             <div className="flex items-center text-gray-600">
-                              <span className="font-medium text-orange-600">ราคา:</span>
+                              <span className="font-medium text-orange-600">{t('profile.bookingHistory.price')}:</span>
                               <span className="ml-2 font-bold">฿{booking.totalAmount.toLocaleString()}</span>
                             </div>
                             <div className="flex items-center text-gray-600">
-                              <span className="font-medium text-orange-600">รหัสการจอง:</span>
+                              <span className="font-medium text-orange-600">{t('profile.bookingHistory.bookingCode')}:</span>
                               <span className="ml-2 font-mono">#{booking.id.toString().padStart(6, '0')}</span>
                             </div>
                           </div>
@@ -537,13 +539,13 @@ const Profile = () => {
                       <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
                         <FaCar className="text-gray-400 text-3xl" />
                       </div>
-                      <h3 className="text-xl font-medium text-gray-900 mb-2">ยังไม่มีประวัติการเช่า</h3>
-                      <p className="text-gray-600 mb-8">เริ่มต้นการเดินทางของคุณกับเรา</p>
+                      <h3 className="text-xl font-medium text-gray-900 mb-2">{t('profile.bookingHistory.noBookings')}</h3>
+                      <p className="text-gray-600 mb-8">{t('profile.bookingHistory.noBookingsDesc')}</p>
                       <button
                         onClick={() => window.location.href = '/cars'}
                         className="bg-gradient-to-r from-orange-500 to-amber-500 text-white px-8 py-3 rounded-lg font-medium hover:from-orange-600 hover:to-amber-600 transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105"
                       >
-                        เริ่มค้นหารถเช่า
+                        {t('profile.bookingHistory.startRenting')}
                       </button>
                     </div>
                   )}

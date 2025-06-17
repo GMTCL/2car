@@ -1,6 +1,55 @@
 {
     "welcome": "ยินดีต้อนรับ",
-    "login": "เข้าสู่ระบบ",
+    "login": {
+      "title": {
+        "login": "เข้าสู่ระบบ",
+        "register": "ลงทะเบียน"
+      },
+      "subtitle": {
+        "login": "เข้าสู่ระบบเพื่อจัดการการจองรถเช่าของคุณ",
+        "register": "ลงทะเบียนเพื่อเริ่มต้นใช้งานและรับสิทธิประโยชน์"
+      },
+      "tabs": {
+        "login": "เข้าสู่ระบบ",
+        "register": "ลงทะเบียน"
+      },
+      "socialLogin": {
+        "google": {
+          "login": "เข้าสู่ระบบด้วย Google",
+          "register": "ลงทะเบียนด้วย Google"
+        },
+        "facebook": {
+          "login": "เข้าสู่ระบบด้วย Facebook",
+          "register": "ลงทะเบียนด้วย Facebook"
+        }
+      },
+      "error": {
+        "title": "เกิดข้อผิดพลาด",
+        "googleNotLoaded": "Google Sign-In API ไม่ได้โหลด",
+        "googleAuthError": "เกิดข้อผิดพลาดในการเข้าสู่ระบบ",
+        "facebookNotReady": "Facebook login ยังไม่พร้อมใช้งาน",
+        "facebookAuthError": "เกิดข้อผิดพลาดในการเข้าสู่ระบบด้วย Facebook",
+        "generalAuthError": "เกิดข้อผิดพลาดในการเข้าสู่ระบบ"
+      },
+      "loading": "กำลังดำเนินการ...",
+      "security": {
+        "notice": "ข้อมูลของคุณปลอดภัยด้วยการเข้ารหัส SSL 256-bit"
+      },
+      "benefits": {
+        "title": "ประโยชน์ของการเป็นสมาชิก",
+        "items": [
+          "จองรถเช่าได้รวดเร็วและง่ายดาย",
+          "เก็บประวัติการจองและข้อมูลการใช้งาน",
+          "รับข่าวสารและโปรโมชั่นพิเศษ",
+          "สะสมคะแนนและรับสิทธิประโยชน์"
+        ]
+      }
+    },
+    "notFound": {
+      "title": "ไม่พบหน้าที่คุณค้นหา",
+      "subtitle": "หน้าที่คุณกำลังค้นหาอาจถูกลบ เปลี่ยนชื่อ หรือไม่มีอยู่ในระบบ",
+      "backToHome": "กลับไปยังหน้าหลัก"
+    },
     "nav": {
       "home": "หน้าหลัก",
       "cars": "รถเช่า",
@@ -131,11 +180,12 @@
       "next": "ถัดไป",
       "previous": "ก่อนหน้า",
       "submit": "ส่ง",
-      "close": "ปิด"
+      "close": "ปิด",
+      "linkCopied": "ลิงก์ถูกคัดลอกแล้ว!"
     },
     "auth": {
       "login": "เข้าสู่ระบบ",
-      "register": "สมัครสมาชิก",
+      "register": "ลงทะเบียน",
       "logout": "ออกจากระบบ",
       "email": "อีเมล",
       "password": "รหัสผ่าน",
@@ -158,6 +208,40 @@
       "confirmBooking": "ยืนยันการจอง",
       "bookingSuccess": "จองสำเร็จ",
       "bookingDetails": "รายละเอียดการจอง"
+    },
+    "contact": {
+      "title": "ติดต่อเรา",
+      "contactInfo": "ข้อมูลการติดต่อ",
+      "address": "ที่อยู่",
+      "addressValue": "ถ.เฉลิมพระเกียรติ ร.9 แขวงหนองบอน เขตประเวศ กรุงเทพมหานคร 10250 (Big c สวนหลวง ร9)",
+      "phone": "โทรศัพท์",
+      "phone1": "099-185-2000",
+      "phone2": "092-253-1507",
+      "email": "อีเมล",
+      "emailValue": "twocarrentalthailand@gmail.com",
+      "businessHours": "เวลาทำการ",
+      "weekdays": "จันทร์ - ศุกร์: 08:00 - 20:00 น.",
+      "weekends": "เสาร์ - อาทิตย์: 09:00 - 18:00 น.",
+      "sendMessage": "ส่งข้อความถึงเรา",
+      "form": {
+        "fullName": "ชื่อ-นามสกุล",
+        "fullNamePlaceholder": "กรุณากรอกชื่อ-นามสกุล",
+        "email": "อีเมล",
+        "emailPlaceholder": "กรุณากรอกอีเมล",
+        "subject": "หัวข้อ",
+        "subjectPlaceholder": "กรุณากรอกหัวข้อ",
+        "message": "ข้อความ",
+        "messagePlaceholder": "กรุณากรอกข้อความ",
+        "submit": "ส่งข้อความ"
+      },
+      "branches": {
+        "title": "สาขาของเรา",
+        "suanLuang": "สาขาสวนหลวง ร.9",
+        "hatYai": "สาขาหาดใหญ่",
+        "donMueang": "สาขาสนามบินดอนเมือง",
+        "openInMaps": "เปิดใน Google Maps"
+      },
+      "successMessage": "ขอบคุณสำหรับข้อความ เราจะติดต่อกลับโดยเร็วที่สุด"
     },
     "car": {
       "pricePerDay": "ราคาต่อวัน",
@@ -230,6 +314,278 @@
         "terms": "ข้อตกลง",
         "privacy": "ความเป็นส่วนตัว",
         "sitemap": "แผนที่เว็บไซต์"
+      }
+    },
+    "carListing": {
+      "hero": {
+        "badge": "เลือกรถเช่าที่ใช่ สำหรับคุณ",
+        "title": "คุณภาพสูง",
+        "titlePrefix": "รถเช่า",
+        "subtitle": "ค้นหารถเช่าที่เหมาะสมกับทุกการเดินทาง จากรถประหยัดจนถึงรถหรู พร้อมบริการมาตรฐานสากล",
+        "searchPlaceholder": "ค้นหารถที่คุณต้องการ..."
+      },
+      "filters": {
+        "title": "ตัวกรอง",
+        "carTypes": "ประเภทรถ",
+        "priceRange": "ช่วงราคา",
+        "minPrice": "ราคาต่ำสุด",
+        "maxPrice": "ราคาสูงสุด",
+        "pricePerDay": "ราคาต่อวัน (บาท)",
+        "clearAll": "ล้างตัวกรองทั้งหมด",
+        "filtered": "มีการกรองข้อมูล"
+      },
+      "sort": {
+        "title": "เรียงตาม:",
+        "recommended": "แนะนำ",
+        "priceAsc": "ราคา: ต่ำ-สูง",
+        "priceDesc": "ราคา: สูง-ต่ำ",
+        "name": "ชื่อรถ A-Z"
+      },
+      "view": {
+        "grid": "มุมมองตาราง",
+        "list": "มุมมองรายการ"
+      },
+      "results": {
+        "showing": "แสดง",
+        "items": "รายการ",
+        "noResults": "ไม่พบรถที่ตรงกับเงื่อนไข",
+        "noResultsDesc": "ลองปรับเปลี่ยนตัวกรองหรือคำค้นหาเพื่อดูรถยนต์ที่หลากหลายมากขึ้น",
+        "tryAgain": "ลองใหม่อีกครั้ง"
+      },
+      "pagination": {
+        "previous": "ก่อนหน้า",
+        "next": "ถัดไป",
+        "page": "หน้า",
+        "of": "จาก"
+      },
+      "error": {
+        "title": "เกิดข้อผิดพลาด",
+        "loadError": "ไม่สามารถโหลดข้อมูลรถได้",
+        "fetchError": "เกิดข้อผิดพลาดในการโหลดข้อมูลรถ"
+      }
+    },
+    "carCard": {
+      "defaultType": "รถยนต์",
+      "pricePerDay": "บาท/วัน",
+      "bookNow": "จองเลย"
+    },
+    "carDetails": {
+      "error": {
+        "title": "เกิดข้อผิดพลาด",
+        "carNotFound": "ไม่พบข้อมูลรถ",
+        "fetchError": "เกิดข้อผิดพลาดในการดึงข้อมูลรถ",
+        "backToList": "กลับไปหน้ารายการรถ"
+      },
+      "loading": {
+        "title": "กำลังโหลดข้อมูลรถ..."
+      },
+      "hero": {
+        "backToCars": "กลับไปหน้ารายการรถ",
+        "favorite": "เพิ่มในรายการโปรด",
+        "share": "แชร์",
+        "perDay": "ต่อวัน",
+        "discount": "ประหยัด"
+      },
+      "gallery": {
+        "fullscreen": "เต็มหน้าจอ",
+        "imageCounter": "จาก"
+      },
+      "specs": {
+        "title": "ข้อมูลรถ",
+        "fuel": "เชื้อเพลิง",
+        "seats": "ที่นั่ง",
+        "seatsCount": "ที่นั่ง",
+        "technicalDetails": "รายละเอียดเทคนิค"
+      },
+      "features": {
+        "title": "อุปกรณ์และฟีเจอร์"
+      },
+      "rentalPolicy": {
+        "title": "เงื่อนไขการเช่า",
+        "included": "รวมในราคาเช่า",
+        "notIncluded": "ไม่รวมในราคาเช่า"
+      },
+      "seller": {
+        "title": "ข้อมูลผู้ให้เช่า",
+        "verified": "ยืนยันแล้ว",
+        "responseTime": "ตอบกลับ",
+        "totalCars": "คันในระบบ",
+        "rating": "คะแนนร้านค้า",
+        "contactProvider": "ติดต่อผู้ให้เช่า",
+        "viewOtherCars": "ดูรถอื่นๆ"
+      },
+      "booking": {
+        "title": "จองรถคันนี้",
+        "priceSummary": {
+          "perDay": "ต่อวัน",
+          "save": "ประหยัด"
+        },
+        "form": {
+          "pickupBranch": "สาขาที่รับรถ",
+          "selectBranch": "เลือกสาขา",
+          "pickupDateTime": "วันที่และเวลารับรถ",
+          "returnDateTime": "วันที่และเวลาคืนรถ",
+          "priceBreakdown": "สรุปค่าใช้จ่าย",
+          "rentalFee": "ค่าเช่ารถ",
+          "days": "วัน",
+          "basicInsurance": "ประกันภัยพื้นฐาน",
+          "free": "ฟรี",
+          "delivery": "ส่งรถถึงที่",
+          "totalPrice": "ราคารวมทั้งสิ้น",
+          "bookNow": "จองเลย",
+          "noCharge": "ยังไม่มีการตัดเงินในขั้นตอนนี้",
+          "freeCancellation": "การจองสามารถยกเลิกได้ฟรีภายใน 24 ชั่วโมง"
+        },
+        "validation": {
+          "completeInfo": "กรุณากรอกข้อมูลให้ครบถ้วน"
+        }
+      },
+      "branches": {
+        "suvarnabhumi": "สาขาสุวรรณภูมิ",
+        "donmueang": "สาขาดอนเมือง",
+        "hatyai": "สาขาหาดใหญ่",
+        "suvarnabhumiAddress": "จ.สมุทรปราการ",
+        "donmueangAddress": "กรุงเทพฯ",
+        "hatyaiAddress": "จ.สงขลา"
+      },
+      "features": {
+        "audio": "เครื่องเสียง 9 ลำโพง JBL Premium",
+        "touchscreen": "จอทัชสกรีน 9 นิ้ว",
+        "camera": "กล้องมองหลัง 360 องศา",
+        "gps": "GPS Navigation",
+        "leather": "เบาะหนังเทียม",
+        "steering": "พวงมาลัยไฟฟ้า",
+        "brakes": "ระบบเบรก ABS, EBD, BA",
+        "airbags": "ถุงลมนิรภัย 7 จุด",
+        "vsc": "ระบบควบคุมการทรงตัว VSC",
+        "sensors": "เซ็นเซอร์จอดรถ 8 จุด",
+        "led": "ไฟ LED หน้า-หลัง",
+        "ac": "ปรับอากาศอัตโนมัติ 2 โซน",
+        "wifi": "WiFi Hotspot",
+        "bluetooth": "Bluetooth"
+      },
+      "specifications": {
+        "engine": "เครื่องยนต์",
+        "maxPower": "กำลังสูงสุด",
+        "maxTorque": "แรงบิดสูงสุด",
+        "drivetrain": "ระบบขับเคลื่อน",
+        "transmission": "เกียร์",
+        "fuelConsumption": "สิ้นเปลืองน้ำมัน",
+        "fuelTank": "ความจุถังน้ำมัน",
+        "weight": "น้ำหนักรถ",
+        "dimensions": "ขนาดรถ",
+        "batteryCapacity": "ความจุแบตเตอรี่",
+        "range": "ระยะทางวิ่ง",
+        "chargingTime": "เวลาในการชาร์จ"
+      }
+    },
+    "profile": {
+      "title": "โปรไฟล์ของฉัน",
+      "subtitle": "จัดการข้อมูลส่วนตัวและดูประวัติการเช่ารถ",
+      "loading": "กำลังโหลดข้อมูล...",
+      "tabs": {
+        "profile": "ข้อมูลส่วนตัว",
+        "password": "เปลี่ยนรหัสผ่าน",
+        "bookings": "ประวัติการเช่า"
+      },
+      "messages": {
+        "profileUpdateSuccess": "อัปเดตข้อมูลสำเร็จ",
+        "profileUpdateError": "เกิดข้อผิดพลาดในการอัปเดตข้อมูล",
+        "passwordChangeSuccess": "เปลี่ยนรหัสผ่านสำเร็จ",
+        "passwordChangeError": "เกิดข้อผิดพลาดในการเปลี่ยนรหัสผ่าน",
+        "passwordMismatch": "รหัสผ่านใหม่ไม่ตรงกัน"
+      },
+      "personalInfo": {
+        "title": "ข้อมูลส่วนตัว",
+        "subtitle": "จัดการข้อมูลบัญชีของคุณ",
+        "editButton": "แก้ไขข้อมูล",
+        "cancelButton": "ยกเลิก",
+        "saveButton": "บันทึกการเปลี่ยนแปลง",
+        "firstName": "ชื่อ",
+        "lastName": "นามสกุล",
+        "email": "อีเมล",
+        "phone": "เบอร์โทรศัพท์"
+      },
+      "passwordChange": {
+        "title": "เปลี่ยนรหัสผ่าน",
+        "subtitle": "อัปเดตรหัสผ่านเพื่อความปลอดภัยของบัญชี",
+        "currentPassword": "รหัสผ่านปัจจุบัน",
+        "newPassword": "รหัสผ่านใหม่",
+        "confirmPassword": "ยืนยันรหัสผ่านใหม่",
+        "passwordRequirement": "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร",
+        "changeButton": "เปลี่ยนรหัสผ่าน"
+      },
+      "bookingHistory": {
+        "title": "ประวัติการเช่า",
+        "subtitle": "ดูประวัติการเช่ารถทั้งหมดของคุณ",
+        "noBookings": "ยังไม่มีประวัติการเช่า",
+        "noBookingsDesc": "เริ่มต้นการเดินทางของคุณกับเรา",
+        "startRenting": "เริ่มค้นหารถเช่า",
+        "bookingCode": "รหัสการจอง",
+        "price": "ราคา"
+      },
+      "bookingStatus": {
+        "completed": "เสร็จสิ้น",
+        "active": "กำลังใช้งาน",
+        "cancelled": "ยกเลิก"
+      }
+    },
+    "howItWorks": {
+      "title": "ขั้นตอนการเช่ารถ",
+      "subtitle": "เช่ารถกับ",
+      "subtitleEnd": "สะดวก รวดเร็ว และง่ายดาย ด้วยขั้นตอนที่เรียบง่าย",
+      "brandName": "2CARRENT",
+      "steps": {
+        "step1": {
+          "title": "ค้นหาและเลือกรถ",
+          "description": "เลือกรถที่คุณต้องการเช่า พร้อมระบุวันที่ เวลา และสถานที่รับส่งรถตามความสะดวกของคุณ"
+        },
+        "step2": {
+          "title": "จองและชำระเงิน",
+          "description": "กรอกข้อมูลการจองและชำระเงินออนไลน์อย่างปลอดภัย ด้วยระบบชำระเงินที่เชื่อถือได้"
+        },
+        "step3": {
+          "title": "รับรถและเริ่มการเดินทาง",
+          "description": "รับรถได้ที่สาขาที่คุณเลือก หรือให้เราจัดส่งรถถึงสถานที่ที่คุณกำหนด เพื่อเริ่มต้นการเดินทางที่สมบูรณ์แบบ"
+        }
+      },
+      "cta": {
+        "title": "เริ่มต้นการเดินทางของคุณกับ 2CARRENT วันนี้",
+        "button": "เลือกรถของคุณ",
+        "note": "ไม่มีค่าธรรมเนียมในการจอง และยกเลิกฟรี"
+      }
+    },
+    "searchForm": {
+      "labels": {
+        "pickupLocation": "สถานที่รับรถ",
+        "pickupDate": "วันที่รับรถ",
+        "returnDate": "วันที่คืนรถ",
+        "carType": "ประเภทรถ",
+        "search": "ค้นหา"
+      },
+      "placeholders": {
+        "selectLocation": "เลือกสถานที่",
+        "selectCarType": "ประเภทรถ (ทั้งหมด)"
+      },
+      "buttons": {
+        "searchCars": "ค้นหารถเช่า",
+        "clearFilters": "ล้างตัวกรองทั้งหมด"
+      },
+      "carTypes": {
+        "all": "ประเภทรถ (ทั้งหมด)",
+        "sedan": "รถเก๋ง",
+        "suv": "SUV",
+        "van": "รถตู้",
+        "pickup": "รถกระบะ",
+        "luxury": "รถหรู"
+      },
+      "locations": {
+        "bkk": "กรุงเทพมหานคร",
+        "cnx": "เชียงใหม่",
+        "hkt": "ภูเก็ต",
+        "pty": "พัทยา",
+        "hhq": "หัวหิน",
+        "kbv": "กระบี่"
       }
     }
   }

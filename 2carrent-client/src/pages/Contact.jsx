@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 
 const fadeInUp = {
   initial: { opacity: 0, y: 30 },
@@ -20,21 +21,21 @@ const staggerContainer = {
 const branchLocations = [
   {
     id: 1,
-    name: "สาขาสวนหลวง ร.9",
+    nameKey: "branches.suanLuang",
     address: "ถ.เฉลิมพระเกียรติ ร.9 แขวงหนองบอน เขตประเวศ กรุงเทพมหานคร 10250 (Big c สวนหลวง ร9)",
     mapUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3876.52531014326!2d100.66350683569911!3d13.686603593515997!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x311d5f09b4f91763%3A0x87a3b1294c61317c!2zMiBDYXIgUmVudGFsIEJhbmdrb2sg4LiX4Li54LiE4Liy4Lij4LmM4Lij4LiW4LmA4LiK4LmI4Liy4LiB4Lij4Li44LiH4LmA4LiX4LieIOabvOiwt-enn-i7ig!5e0!3m2!1sth!2sth!4v1747644766811!5m2!1sth!2sth",
     link: "https://maps.app.goo.gl/rMNwvdyGpYX3VB33A"
   },
   {
     id: 2,
-    name: "สาขาหาดใหญ่",
+    nameKey: "branches.hatYai",
     address: "46/1 หมู่บ้าน หาดใหญ่ ตำบลควนลัง อำเภอ หาดใหญ่",
     mapUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d247.5096381469142!2d100.42033351820135!3d6.991110700229886!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x304d28f194c8a9b5%3A0x48c795c9077f9af1!2z4Lij4LiW4LmA4LiK4LmI4Liy4Lir4Liy4LiU4LmD4Lir4LiN4LmIIDIgQ2FyIFJlbnRhbA!5e0!3m2!1sth!2sth!4v1747726032358!5m2!1sth!2sth",
     link: "https://maps.app.goo.gl/m1WXajZERAdgtULo7"
   },
   {
     id: 3,
-    name: "สาขาสนามบินดอนเมือง",
+    nameKey: "branches.donMueang",
     address: "ถ.สนามบินดอนเมือง ตำบลหาดใหญ่ อำเภอหาดใหญ่ จังหวัดสงขลา 94140",
     mapUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3872.498567833812!2d100.5756711!3d13.9288935!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x30e2831893b69ff3%3A0x876a39bfb41f700c!2zMiBDYXIgUmVudCBEb25tdWVhbmcg4LiX4Li54LiE4Liy4Lij4LmM4LmA4Lij4LmJ4LiZIOC4lOC4reC4meC5gOC4oeC4t-C4reC4hyDmm7zosLfnp5_ovaY!5e0!3m2!1sth!2sth!4v1748680229878!5m2!1sth!2sth",
     link: "https://maps.app.goo.gl/q9BAYby5JX1e5DiY7"
@@ -42,6 +43,7 @@ const branchLocations = [
 ];
 
 const Contact = () => {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -68,7 +70,7 @@ const Contact = () => {
       subject: '',
       message: ''
     });
-    alert('ขอบคุณสำหรับข้อความ เราจะติดต่อกลับโดยเร็วที่สุด');
+    alert(t('contact.successMessage'));
   };
 
   return (
@@ -90,7 +92,7 @@ const Contact = () => {
           className="text-center mb-8 sm:mb-16"
         >
           <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-3 sm:mb-4 text-gray-900 tracking-tight">
-            ติดต่อเรา
+            {t('contact.title')}
           </h1>
           <div className="w-16 sm:w-24 h-1 bg-gradient-to-r from-orange-500 to-amber-500 mx-auto rounded-full"></div>
         </motion.div>
@@ -101,7 +103,7 @@ const Contact = () => {
             variants={fadeInUp}
             className="bg-white p-4 sm:p-6 md:p-8 lg:p-10 rounded-xl sm:rounded-2xl shadow-lg hover:shadow-xl transition-all duration-500 border border-gray-100"
           >
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold mb-6 sm:mb-8 md:mb-12 text-gray-900 tracking-tight">ข้อมูลการติดต่อ</h2>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold mb-6 sm:mb-8 md:mb-12 text-gray-900 tracking-tight">{t('contact.contactInfo')}</h2>
             <div className="space-y-6 sm:space-y-8 md:space-y-10">
               <motion.div
                 whileHover={{ scale: 1.02, x: 5 }}
@@ -114,8 +116,8 @@ const Contact = () => {
                   </svg>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-1 sm:mb-2">ที่อยู่</h3>
-                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed break-words">ถ.เฉลิมพระเกียรติ ร.9 แขวงหนองบอน เขตประเวศ กรุงเทพมหานคร 10250 (Big c สวนหลวง ร9)</p>
+                  <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-1 sm:mb-2">{t('contact.address')}</h3>
+                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed break-words">{t('contact.addressValue')}</p>
                 </div>
               </motion.div>
 
@@ -129,9 +131,9 @@ const Contact = () => {
                   </svg>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-1 sm:mb-2">โทรศัพท์</h3>
-                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed">099-185-2000</p>
-                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed">092-253-1507</p>
+                  <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-1 sm:mb-2">{t('contact.phone')}</h3>
+                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed">{t('contact.phone1')}</p>
+                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed">{t('contact.phone2')}</p>
                 </div>
               </motion.div>
 
@@ -145,8 +147,8 @@ const Contact = () => {
                   </svg>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-1 sm:mb-2">อีเมล</h3>
-                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed">twocarrentalthailand@gmail.com</p>
+                  <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-1 sm:mb-2">{t('contact.email')}</h3>
+                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed">{t('contact.emailValue')}</p>
                 </div>
               </motion.div>
 
@@ -160,9 +162,9 @@ const Contact = () => {
                   </svg>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-1 sm:mb-2">เวลาทำการ</h3>
-                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed">จันทร์ - ศุกร์: 08:00 - 20:00 น.</p>
-                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed">เสาร์ - อาทิตย์: 09:00 - 18:00 น.</p>
+                  <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-1 sm:mb-2">{t('contact.businessHours')}</h3>
+                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed">{t('contact.weekdays')}</p>
+                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed">{t('contact.weekends')}</p>
                 </div>
               </motion.div>
             </div>
@@ -173,14 +175,14 @@ const Contact = () => {
             variants={fadeInUp}
             className="bg-white p-4 sm:p-6 md:p-8 lg:p-10 rounded-xl sm:rounded-2xl shadow-lg hover:shadow-xl transition-all duration-500 border border-gray-100"
           >
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold mb-6 sm:mb-8 md:mb-12 text-gray-900 tracking-tight">ส่งข้อความถึงเรา</h2>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold mb-6 sm:mb-8 md:mb-12 text-gray-900 tracking-tight">{t('contact.sendMessage')}</h2>
             <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6 md:space-y-8">
               <motion.div
                 whileHover={{ scale: 1.01 }}
                 transition={{ type: "spring", stiffness: 300 }}
                 className="space-y-1 sm:space-y-2"
               >
-                <label htmlFor="name" className="block text-base sm:text-lg font-medium text-gray-900">ชื่อ-นามสกุล</label>
+                <label htmlFor="name" className="block text-base sm:text-lg font-medium text-gray-900">{t('contact.form.fullName')}</label>
                 <input
                   type="text"
                   id="name"
@@ -189,7 +191,7 @@ const Contact = () => {
                   onChange={handleChange}
                   required
                   className="mt-1 block w-full rounded-lg sm:rounded-xl border-gray-200 shadow-sm focus:border-orange-500 focus:ring-orange-500 transition-all duration-300 text-sm sm:text-base md:text-lg py-2 sm:py-3 px-3 sm:px-4"
-                  placeholder="กรุณากรอกชื่อ-นามสกุล"
+                  placeholder={t('contact.form.fullNamePlaceholder')}
                 />
               </motion.div>
 
@@ -198,7 +200,7 @@ const Contact = () => {
                 transition={{ type: "spring", stiffness: 300 }}
                 className="space-y-1 sm:space-y-2"
               >
-                <label htmlFor="email" className="block text-base sm:text-lg font-medium text-gray-900">อีเมล</label>
+                <label htmlFor="email" className="block text-base sm:text-lg font-medium text-gray-900">{t('contact.form.email')}</label>
                 <input
                   type="email"
                   id="email"
@@ -207,7 +209,7 @@ const Contact = () => {
                   onChange={handleChange}
                   required
                   className="mt-1 block w-full rounded-lg sm:rounded-xl border-gray-200 shadow-sm focus:border-orange-500 focus:ring-orange-500 transition-all duration-300 text-sm sm:text-base md:text-lg py-2 sm:py-3 px-3 sm:px-4"
-                  placeholder="กรุณากรอกอีเมล"
+                  placeholder={t('contact.form.emailPlaceholder')}
                 />
               </motion.div>
 
@@ -216,7 +218,7 @@ const Contact = () => {
                 transition={{ type: "spring", stiffness: 300 }}
                 className="space-y-1 sm:space-y-2"
               >
-                <label htmlFor="subject" className="block text-base sm:text-lg font-medium text-gray-900">หัวข้อ</label>
+                <label htmlFor="subject" className="block text-base sm:text-lg font-medium text-gray-900">{t('contact.form.subject')}</label>
                 <input
                   type="text"
                   id="subject"
@@ -225,7 +227,7 @@ const Contact = () => {
                   onChange={handleChange}
                   required
                   className="mt-1 block w-full rounded-lg sm:rounded-xl border-gray-200 shadow-sm focus:border-orange-500 focus:ring-orange-500 transition-all duration-300 text-sm sm:text-base md:text-lg py-2 sm:py-3 px-3 sm:px-4"
-                  placeholder="กรุณากรอกหัวข้อ"
+                  placeholder={t('contact.form.subjectPlaceholder')}
                 />
               </motion.div>
 
@@ -234,7 +236,7 @@ const Contact = () => {
                 transition={{ type: "spring", stiffness: 300 }}
                 className="space-y-1 sm:space-y-2"
               >
-                <label htmlFor="message" className="block text-base sm:text-lg font-medium text-gray-900">ข้อความ</label>
+                <label htmlFor="message" className="block text-base sm:text-lg font-medium text-gray-900">{t('contact.form.message')}</label>
                 <textarea
                   id="message"
                   name="message"
@@ -243,7 +245,7 @@ const Contact = () => {
                   required
                   rows="4"
                   className="mt-1 block w-full rounded-lg sm:rounded-xl border-gray-200 shadow-sm focus:border-orange-500 focus:ring-orange-500 transition-all duration-300 text-sm sm:text-base md:text-lg py-2 sm:py-3 px-3 sm:px-4"
-                  placeholder="กรุณากรอกข้อความ"
+                  placeholder={t('contact.form.messagePlaceholder')}
                 ></textarea>
               </motion.div>
 
@@ -253,7 +255,7 @@ const Contact = () => {
                 type="submit"
                 className="w-full bg-gradient-to-r from-orange-500 to-amber-500 text-white py-3 sm:py-4 px-6 sm:px-8 rounded-lg sm:rounded-xl hover:from-orange-600 hover:to-amber-600 transition-all duration-300 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl"
               >
-                ส่งข้อความ
+                {t('contact.form.submit')}
               </motion.button>
             </form>
           </motion.div>
@@ -265,7 +267,7 @@ const Contact = () => {
           className="mt-12 sm:mt-16 md:mt-20 lg:mt-24 space-y-8 sm:space-y-12"
         >
           <div className="text-center">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold text-gray-900 tracking-tight mb-3 sm:mb-4">สาขาของเรา</h2>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold text-gray-900 tracking-tight mb-3 sm:mb-4">{t('contact.branches.title')}</h2>
             <div className="w-16 sm:w-24 h-1 bg-gradient-to-r from-orange-500 to-amber-500 mx-auto rounded-full"></div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 md:gap-12">
@@ -275,7 +277,7 @@ const Contact = () => {
                 variants={fadeInUp}
                 className="bg-white p-4 sm:p-6 md:p-8 rounded-xl sm:rounded-2xl shadow-lg hover:shadow-xl transition-all duration-500 border border-gray-100 flex flex-col"
               >
-                <h3 className="text-xl sm:text-2xl font-semibold mb-4 sm:mb-6 text-gray-900">{branch.name}</h3>
+                <h3 className="text-xl sm:text-2xl font-semibold mb-4 sm:mb-6 text-gray-900">{t(`contact.${branch.nameKey}`)}</h3>
                 <p className="text-sm sm:text-base md:text-lg text-gray-600 mb-6 sm:mb-8 leading-relaxed">{branch.address}</p>
                 <motion.div
                   whileHover={{ scale: 1.02 }}
@@ -302,7 +304,7 @@ const Contact = () => {
                     rel="noopener noreferrer"
                     className="inline-block w-full px-4 sm:px-6 md:px-8 py-3 sm:py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-lg sm:rounded-xl hover:from-orange-600 hover:to-amber-600 transition-all duration-300 shadow-lg hover:shadow-xl text-sm sm:text-base md:text-lg font-semibold"
                   >
-                    เปิดใน Google Maps
+                    {t('contact.branches.openInMaps')}
                   </a>
                 </motion.div>
               </motion.div>

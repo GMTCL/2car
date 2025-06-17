@@ -1,7 +1,9 @@
 import { FaSearch, FaCreditCard, FaCar, FaLongArrowAltRight } from 'react-icons/fa';
 import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const HowItWorks = () => {
+  const { t } = useTranslation();
   const [activeStep, setActiveStep] = useState(1);
   const sectionRef = useRef(null);
   
@@ -34,20 +36,20 @@ const HowItWorks = () => {
   const steps = [
     {
       id: 1,
-      title: 'ค้นหาและเลือกรถ',
-      description: 'เลือกรถที่คุณต้องการเช่า พร้อมระบุวันที่ เวลา และสถานที่รับส่งรถตามความสะดวกของคุณ',
+      title: t('howItWorks.steps.step1.title'),
+      description: t('howItWorks.steps.step1.description'),
       icon: <FaSearch className="text-white text-2xl" />,
     },
     {
       id: 2,
-      title: 'จองและชำระเงิน',
-      description: 'กรอกข้อมูลการจองและชำระเงินออนไลน์อย่างปลอดภัย ด้วยระบบชำระเงินที่เชื่อถือได้',
+      title: t('howItWorks.steps.step2.title'),
+      description: t('howItWorks.steps.step2.description'),
       icon: <FaCreditCard className="text-white text-2xl" />,
     },
     {
       id: 3,
-      title: 'รับรถและเริ่มการเดินทาง',
-      description: 'รับรถได้ที่สาขาที่คุณเลือก หรือให้เราจัดส่งรถถึงสถานที่ที่คุณกำหนด เพื่อเริ่มต้นการเดินทางที่สมบูรณ์แบบ',
+      title: t('howItWorks.steps.step3.title'),
+      description: t('howItWorks.steps.step3.description'),
       icon: <FaCar className="text-white text-2xl" />,
     },
   ];
@@ -62,10 +64,10 @@ const HowItWorks = () => {
       <div className="max-w-7xl mx-auto relative">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-gray-800 via-gray-900 to-black">
-            ขั้นตอนการเช่ารถ
+            {t('howItWorks.title')}
           </h2>
           <p className="text-gray-600 max-w-2xl mx-auto text-lg">
-            เช่ารถกับ <span className="text-orange-600 font-medium">2CARRENT</span> สะดวก รวดเร็ว และง่ายดาย ด้วยขั้นตอนที่เรียบง่าย
+            {t('howItWorks.subtitle')} <span className="text-orange-600 font-medium">{t('howItWorks.brandName')}</span> {t('howItWorks.subtitleEnd')}
           </p>
           <div className="w-24 h-1 mx-auto mt-6 bg-gradient-to-r from-orange-300 to-orange-600 rounded-full"></div>
         </div>
@@ -114,17 +116,17 @@ const HowItWorks = () => {
 
         <div className="mt-16 text-center relative z-10">
           <p className="text-xl font-semibold text-gray-800 mb-6">
-            เริ่มต้นการเดินทางของคุณกับ 2CARRENT วันนี้
+            {t('howItWorks.cta.title')}
           </p>
           <a 
             href="/cars"
             className="inline-block bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-700 hover:to-orange-600 text-white px-10 py-4 rounded-lg font-medium transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-1"
           >
-            เลือกรถของคุณ
+            {t('howItWorks.cta.button')}
           </a>
           
           {/* Extra CTA text */}
-          <p className="mt-4 text-gray-500 italic">ไม่มีค่าธรรมเนียมในการจอง และยกเลิกฟรี</p>
+          <p className="mt-4 text-gray-500 italic">{t('howItWorks.cta.note')}</p>
         </div>
       </div>
     </section>

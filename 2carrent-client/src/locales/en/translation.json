@@ -180,7 +180,8 @@
     "next": "Next",
     "previous": "Previous",
     "submit": "Submit",
-    "close": "Close"
+    "close": "Close",
+    "linkCopied": "Link copied!"
   },
   "auth": {
     "login": "Login",
@@ -197,6 +198,56 @@
     "alreadyHaveAccount": "Already have an account?",
     "dontHaveAccount": "Don't have an account?"
   },
+  "login": {
+    "title": {
+      "login": "Sign In",
+      "register": "Sign Up"
+    },
+    "subtitle": {
+      "login": "Sign in to manage your car rental bookings",
+      "register": "Register to get started and receive benefits"
+    },
+    "tabs": {
+      "login": "Sign In",
+      "register": "Sign Up"
+    },
+    "socialLogin": {
+      "google": {
+        "login": "Sign in with Google",
+        "register": "Sign up with Google"
+      },
+      "facebook": {
+        "login": "Sign in with Facebook",
+        "register": "Sign up with Facebook"
+      }
+    },
+    "error": {
+      "title": "An error occurred",
+      "googleNotLoaded": "Google Sign-In API not loaded",
+      "googleAuthError": "Error occurred during Google authentication",
+      "facebookNotReady": "Facebook login is not ready yet",
+      "facebookAuthError": "Error occurred during Facebook authentication",
+      "generalAuthError": "Error occurred during authentication"
+    },
+    "loading": "Processing...",
+    "security": {
+      "notice": "Your data is secure with 256-bit SSL encryption"
+    },
+    "benefits": {
+      "title": "Member Benefits",
+      "items": [
+        "Quick and easy car rental booking",
+        "Save booking history and usage data",
+        "Receive news and special promotions",
+        "Earn points and receive benefits"
+      ]
+    }
+  },
+  "notFound": {
+    "title": "Page Not Found",
+    "subtitle": "The page you are looking for may have been deleted, renamed, or does not exist in the system",
+    "backToHome": "Back to Home"
+  },
   "booking": {
     "bookNow": "Book Now",
     "pickupDate": "Pickup Date",
@@ -205,7 +256,7 @@
     "returnLocation": "Return Location",
     "totalPrice": "Total Price",
     "confirmBooking": "Confirm Booking",
-    "bookingSuccess": "Booking Successful",
+    "bookingSuccess": "Booking Success",
     "bookingDetails": "Booking Details"
   },
   "car": {
@@ -228,6 +279,312 @@
       "suv": "SUV",
       "hatchback": "Hatchback",
       "electric": "Electric Car"
+    }
+  },
+  "contact": {
+    "title": "Contact Us",
+    "contactInfo": "Contact Information",
+    "address": "Address",
+    "addressValue": "Chaloem Phrakiat R.9 Road, Nong Bon Subdistrict, Prawet District, Bangkok 10250 (Big C Suan Luang R9)",
+    "phone": "Phone",
+    "phone1": "099-185-2000",
+    "phone2": "092-253-1507",
+    "email": "Email",
+    "emailValue": "twocarrentalthailand@gmail.com",
+    "businessHours": "Business Hours",
+    "weekdays": "Monday - Friday: 08:00 - 20:00",
+    "weekends": "Saturday - Sunday: 09:00 - 18:00",
+    "sendMessage": "Send Message to Us",
+    "form": {
+      "fullName": "Full Name",
+      "fullNamePlaceholder": "Please enter your full name",
+      "email": "Email",
+      "emailPlaceholder": "Please enter your email",
+      "subject": "Subject",
+      "subjectPlaceholder": "Please enter subject",
+      "message": "Message",
+      "messagePlaceholder": "Please enter your message",
+      "submit": "Send Message"
+    },
+    "branches": {
+      "title": "Our Branches",
+      "suanLuang": "Suan Luang R.9 Branch",
+      "hatYai": "Hat Yai Branch",
+      "donMueang": "Don Mueang Airport Branch",
+      "openInMaps": "Open in Google Maps"
+    },
+    "successMessage": "Thank you for your message. We will get back to you as soon as possible."
+  },
+  "carListing": {
+    "hero": {
+      "badge": "Choose the right rental car for you",
+      "title": "High Quality",
+      "titlePrefix": "Car Rental",
+      "subtitle": "Find the perfect rental car for every journey, from economy to luxury cars, with international standard service",
+      "searchPlaceholder": "Search for the car you want..."
+    },
+    "filters": {
+      "title": "Filters",
+      "carTypes": "Car Types",
+      "priceRange": "Price Range",
+      "minPrice": "Min Price",
+      "maxPrice": "Max Price",
+      "pricePerDay": "Price per day (Baht)",
+      "clearAll": "Clear All Filters",
+      "filtered": "Filtered"
+    },
+    "sort": {
+      "title": "Sort by:",
+      "recommended": "Recommended",
+      "priceAsc": "Price: Low-High",
+      "priceDesc": "Price: High-Low",
+      "name": "Car Name A-Z"
+    },
+    "view": {
+      "grid": "Grid View",
+      "list": "List View"
+    },
+    "results": {
+      "showing": "Showing",
+      "items": "items",
+      "noResults": "No cars found matching criteria",
+      "noResultsDesc": "Try adjusting filters or search terms to see more diverse cars",
+      "tryAgain": "Try Again"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page",
+      "of": "of"
+    },
+    "error": {
+      "title": "An error occurred",
+      "loadError": "Unable to load car data",
+      "fetchError": "Error occurred while loading car data"
+    }
+  },
+  "carCard": {
+    "defaultType": "Car",
+    "pricePerDay": "Baht/day",
+    "bookNow": "Book Now"
+  },
+  "carDetails": {
+    "error": {
+      "title": "An error occurred",
+      "carNotFound": "Car not found",
+      "fetchError": "Error occurred while fetching car data",
+      "backToList": "Back to Car List"
+    },
+    "loading": {
+      "title": "Loading car details..."
+    },
+    "hero": {
+      "backToCars": "Back to Cars",
+      "favorite": "Add to Favorites",
+      "share": "Share",
+      "perDay": "per day",
+      "discount": "Save"
+    },
+    "gallery": {
+      "fullscreen": "Fullscreen",
+      "imageCounter": "of"
+    },
+    "specs": {
+      "title": "Car Information",
+      "fuel": "Fuel",
+      "seats": "Seats",
+      "seatsCount": "seats",
+      "technicalDetails": "Technical Details"
+    },
+    "features": {
+      "title": "Equipment and Features"
+    },
+    "rentalPolicy": {
+      "title": "Rental Terms",
+      "included": "Included in rental price",
+      "notIncluded": "Not included in rental price"
+    },
+    "seller": {
+      "title": "Rental Provider Information",
+      "verified": "Verified",
+      "responseTime": "Response time",
+      "totalCars": "cars in system",
+      "rating": "Store rating",
+      "contactProvider": "Contact Provider",
+      "viewOtherCars": "View Other Cars"
+    },
+    "booking": {
+      "title": "Book This Car",
+      "priceSummary": {
+        "perDay": "per day",
+        "save": "Save"
+      },
+      "form": {
+        "pickupBranch": "Pickup Branch",
+        "selectBranch": "Select Branch",
+        "pickupDateTime": "Pickup Date and Time",
+        "returnDateTime": "Return Date and Time",
+        "priceBreakdown": "Cost Summary",
+        "rentalFee": "Rental fee",
+        "days": "days",
+        "basicInsurance": "Basic Insurance",
+        "free": "Free",
+        "delivery": "Car Delivery",
+        "totalPrice": "Total Price",
+        "bookNow": "Book Now",
+        "noCharge": "No charges at this step",
+        "freeCancellation": "Free cancellation within 24 hours"
+      },
+      "validation": {
+        "completeInfo": "Please fill in all required information"
+      }
+    },
+    "branches": {
+      "suvarnabhumi": "Suvarnabhumi Branch",
+      "donmueang": "Don Mueang Branch", 
+      "hatyai": "Hat Yai Branch",
+      "suvarnabhumiAddress": "Samut Prakan",
+      "donmueangAddress": "Bangkok",
+      "hatyaiAddress": "Songkhla"
+    },
+    "features": {
+      "audio": "9-speaker JBL Premium Audio",
+      "touchscreen": "9-inch Touchscreen",
+      "camera": "360° Rear Camera",
+      "gps": "GPS Navigation",
+      "leather": "Synthetic Leather Seats",
+      "steering": "Electric Power Steering",
+      "brakes": "ABS, EBD, BA Brake System",
+      "airbags": "7 Airbags",
+      "vsc": "Vehicle Stability Control",
+      "sensors": "8 Parking Sensors",
+      "led": "LED Headlights & Taillights",
+      "ac": "Dual Zone Automatic AC",
+      "wifi": "WiFi Hotspot",
+      "bluetooth": "Bluetooth"
+    },
+    "specifications": {
+      "engine": "Engine",
+      "maxPower": "Max Power",
+      "maxTorque": "Max Torque",
+      "drivetrain": "Drivetrain",
+      "transmission": "Transmission",
+      "fuelConsumption": "Fuel Consumption",
+      "fuelTank": "Fuel Tank Capacity",
+      "weight": "Vehicle Weight",
+      "dimensions": "Vehicle Dimensions",
+      "batteryCapacity": "Battery Capacity",
+      "range": "Range",
+      "chargingTime": "Charging Time"
+    }
+  },
+  "profile": {
+    "title": "My Profile",
+    "subtitle": "Manage your personal information and view car rental history",
+    "loading": "Loading data...",
+    "tabs": {
+      "profile": "Personal Information",
+      "password": "Change Password",
+      "bookings": "Rental History"
+    },
+    "messages": {
+      "profileUpdateSuccess": "Profile updated successfully",
+      "profileUpdateError": "Error occurred while updating profile",
+      "passwordChangeSuccess": "Password changed successfully",
+      "passwordChangeError": "Error occurred while changing password",
+      "passwordMismatch": "New passwords do not match"
+    },
+    "personalInfo": {
+      "title": "Personal Information",
+      "subtitle": "Manage your account information",
+      "editButton": "Edit Information",
+      "cancelButton": "Cancel",
+      "saveButton": "Save Changes",
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "email": "Email",
+      "phone": "Phone Number"
+    },
+    "passwordChange": {
+      "title": "Change Password",
+      "subtitle": "Update your password for account security",
+      "currentPassword": "Current Password",
+      "newPassword": "New Password",
+      "confirmPassword": "Confirm New Password",
+      "passwordRequirement": "Password must be at least 6 characters long",
+      "changeButton": "Change Password"
+    },
+    "bookingHistory": {
+      "title": "Rental History",
+      "subtitle": "View all your car rental history",
+      "noBookings": "No rental history yet",
+      "noBookingsDesc": "Start your journey with us",
+      "startRenting": "Start Searching for Rental Cars",
+      "bookingCode": "Booking Code",
+      "price": "Price"
+    },
+    "bookingStatus": {
+      "completed": "Completed",
+      "active": "Active",
+      "cancelled": "Cancelled"
+    }
+  },
+  "howItWorks": {
+    "title": "Car Rental Process",
+    "subtitle": "Renting a car with",
+    "subtitleEnd": "is convenient, fast, and easy with simple steps",
+    "brandName": "2CARRENT",
+    "steps": {
+      "step1": {
+        "title": "Search and Select Car",
+        "description": "Choose the car you want to rent, specify the date, time, and pickup/drop-off location according to your convenience"
+      },
+      "step2": {
+        "title": "Book and Pay",
+        "description": "Fill in booking information and pay securely online with a trusted payment system"
+      },
+      "step3": {
+        "title": "Receive Car and Start Journey",
+        "description": "Pick up the car at your chosen branch or let us deliver the car to your specified location to start your perfect journey"
+      }
+    },
+    "cta": {
+      "title": "Start your journey with 2CARRENT today",
+      "button": "Choose Your Car",
+      "note": "No booking fees and free cancellation"
+    }
+  },
+  "searchForm": {
+    "labels": {
+      "pickupLocation": "Pickup Location",
+      "pickupDate": "Pickup Date",
+      "returnDate": "Return Date",
+      "carType": "Car Type",
+      "search": "Search"
+    },
+    "placeholders": {
+      "selectLocation": "Select Location",
+      "selectCarType": "Car Type (All)"
+    },
+    "buttons": {
+      "searchCars": "Search Cars",
+      "clearFilters": "Clear All Filters"
+    },
+    "carTypes": {
+      "all": "Car Type (All)",
+      "sedan": "Sedan",
+      "suv": "SUV",
+      "van": "Van",
+      "pickup": "Pickup Truck",
+      "luxury": "Luxury Car"
+    },
+    "locations": {
+      "bkk": "Bangkok",
+      "cnx": "Chiang Mai",
+      "hkt": "Phuket",
+      "pty": "Pattaya",
+      "hhq": "Hua Hin",
+      "kbv": "Krabi"
     }
   }
 }

@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { FaGasPump, FaUsers, FaCog } from 'react-icons/fa';
 import { getCarImage } from '../../data/mockImg';
 
 const CarCard = ({ car, viewMode }) => {
+  const { t } = useTranslation();
+  
   // แปลงข้อมูลจาก API เป็นรูปแบบที่ใช้แสดงผล
   const carData = {
     id: car.car_model_id,
@@ -11,7 +14,7 @@ const CarCard = ({ car, viewMode }) => {
     // image: car.image_path || 'https://via.placeholder.com/300x200?text=No+Image',
     image: getCarImage(car.car_model_id),
     price: parseFloat(car.price_per_day),
-    type: car.category_name || 'รถยนต์',
+    type: car.category_name || t('carCard.defaultType'),
     is_active: car.is_active === 1,
   };
 
@@ -85,7 +88,7 @@ const CarCard = ({ car, viewMode }) => {
             transition={{ delay: 0.3 }}
           >
             <span className="text-xl font-bold text-orange-600">{carData.price.toLocaleString()}</span>
-            <span className="text-gray-600"> บาท/วัน</span>
+            <span className="text-gray-600"> {t('carCard.pricePerDay')}</span>
           </motion.div>
           <motion.div
             initial={{ opacity: 0, x: 10 }}
@@ -98,7 +101,7 @@ const CarCard = ({ car, viewMode }) => {
               to={`/cars/${carData.id}`}
               className="px-4 py-1.5 text-sm max-w-[100px] sm:px-6 sm:py-2 sm:text-base sm:max-w-none bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-semibold shadow-md transition-all duration-200"
             >
-              จองเลย
+              {t('carCard.bookNow')}
             </Link>
           </motion.div>
         </div>

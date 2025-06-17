@@ -22,7 +22,7 @@ import { useState, useEffect } from 'react';
 
 const Footer = () => {
   const { t } = useTranslation();
-  
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {

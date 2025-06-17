@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import CarCard from '../components/cars/CarCard';
 import { FaFilter, FaSortAmountDown, FaCheck, FaThLarge, FaList, FaSearch, FaCar, FaTag, FaSlidersH } from 'react-icons/fa';
 import { getGuestCars, getCategories } from '../services/api';
 
 const CarListing = () => {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const [cars, setCars] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -44,11 +46,11 @@ const CarListing = () => {
         setCars(response.data.response.data);
         setPagination(response.data.response.pagination);
       } else {
-        setError('ไม่สามารถโหลดข้อมูลรถได้');
+        setError(t('carListing.error.loadError'));
       }
     } catch (error) {
       console.error('Error fetching cars:', error);
-      setError(error.response?.data?.msg || 'เกิดข้อผิดพลาดในการโหลดข้อมูลรถ');
+      setError(error.response?.data?.msg || t('carListing.error.fetchError'));
     } finally {
       setLoading(false);
     }
@@ -111,14 +113,14 @@ const CarListing = () => {
           <div className="text-center max-w-4xl mx-auto">
             <div className="inline-flex items-center px-4 py-2 bg-orange-600/20 backdrop-blur-sm rounded-full border border-orange-500/30 mb-6">
               <FaCar className="text-orange-400 mr-2 text-sm" />
-              <span className="text-orange-200 text-sm font-medium">เลือกรถเช่าที่ใช่ สำหรับคุณ</span>
+              <span className="text-orange-200 text-sm font-medium">{t('carListing.hero.badge')}</span>
             </div>
 
             <h1 className="text-4xl md:text-6xl font-bold mb-6 leading-tight">
-              รถเช่า<span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">คุณภาพสูง</span>
+              {t('carListing.hero.titlePrefix')}<span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">{t('carListing.hero.title')}</span>
             </h1>
             <p className="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">
-              ค้นหารถเช่าที่เหมาะสมกับทุกการเดินทาง จากรถประหยัดจนถึงรถหรู พร้อมบริการมาตรฐานสากล
+              {t('carListing.hero.subtitle')}
             </p>
 
             {/* Search Bar */}
@@ -126,7 +128,7 @@ const CarListing = () => {
               <div className="relative">
                 <input
                   type="text"
-                  placeholder="ค้นหารถที่คุณต้องการ..."
+                  placeholder={t('carListing.hero.searchPlaceholder')}
                   value={filters.search}
                   onChange={(e) => handleFilterChange({ search: e.target.value })}
                   className="w-full pl-12 pr-4 py-4 text-gray-900 bg-white/95 backdrop-blur-sm rounded-2xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-orange-500 text-lg"
@@ -147,7 +149,7 @@ const CarListing = () => {
             onClick={() => setShowFilters(!showFilters)}
           >
             <FaSlidersH className="mr-2" />
-            ตัวกรอง
+            {t('carListing.filters.title')}
           </button>
 
           <div className="flex items-center gap-2">
@@ -156,10 +158,10 @@ const CarListing = () => {
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
             >
-              <option value="recommended">แนะนำ</option>
-              <option value="priceAsc">ราคา: ต่ำ-สูง</option>
-              <option value="priceDesc">ราคา: สูง-ต่ำ</option>
-              <option value="name">ชื่อรถ A-Z</option>
+              <option value="recommended">{t('carListing.sort.recommended')}</option>
+              <option value="priceAsc">{t('carListing.sort.priceAsc')}</option>
+              <option value="priceDesc">{t('carListing.sort.priceDesc')}</option>
+              <option value="name">{t('carListing.sort.name')}</option>
             </select>
 
             <div className="flex bg-white rounded-xl shadow-sm border border-gray-300">
@@ -185,7 +187,7 @@ const CarListing = () => {
             <div className="grid grid-cols-1 gap-6">
               {/* Categories */}
               <div>
-                <h3 className="font-bold text-lg mb-3 text-gray-900">ประเภทรถ</h3>
+                <h3 className="font-bold text-lg mb-3 text-gray-900">{t('carListing.filters.carTypes')}</h3>
                 <div className="grid grid-cols-2 gap-3">
                   {categories.map(category => (
                     <label key={category.category_id} className="flex items-center cursor-pointer p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
@@ -207,11 +209,11 @@ const CarListing = () => {
 
               {/* Price Range in Mobile View */}
               <div>
-                <h3 className="font-bold text-lg mb-3 text-gray-900">ช่วงราคา</h3>
+                <h3 className="font-bold text-lg mb-3 text-gray-900">{t('carListing.filters.priceRange')}</h3>
                 <div className="bg-gray-50 p-4 rounded-xl">
                   <div className="grid grid-cols-2 gap-4 mb-3">
                     <div>
-                      <label className="text-sm text-gray-600 mb-1 block">ราคาต่ำสุด</label>
+                      <label className="text-sm text-gray-600 mb-1 block">{t('carListing.filters.minPrice')}</label>
                       <div className="relative">
                         <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">฿</span>
                         <input
@@ -230,7 +232,7 @@ const CarListing = () => {
                       </div>
                     </div>
                     <div>
-                      <label className="text-sm text-gray-600 mb-1 block">ราคาสูงสุด</label>
+                      <label className="text-sm text-gray-600 mb-1 block">{t('carListing.filters.maxPrice')}</label>
                       <div className="relative">
                         <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">฿</span>
                         <input
@@ -258,7 +260,7 @@ const CarListing = () => {
                     onChange={(e) => handleFilterChange({ priceRange: [filters.priceRange[0], parseInt(e.target.value)] })}
                     className="w-full accent-orange-600"
                   />
-                  <p className="mt-2 text-center text-sm text-gray-500">ราคาต่อวัน (บาท)</p>
+                  <p className="mt-2 text-center text-sm text-gray-500">{t('carListing.filters.pricePerDay')}</p>
                 </div>
               </div>
             </div>
@@ -267,7 +269,7 @@ const CarListing = () => {
               onClick={clearAllFilters}
               className="mt-4 w-full bg-gray-200 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-300 transition-colors"
             >
-              ล้างตัวกรองทั้งหมด
+              {t('carListing.filters.clearAll')}
             </button>
           </div>
         )}
@@ -280,14 +282,14 @@ const CarListing = () => {
               <div className="p-6 bg-gradient-to-r from-orange-50 to-white border-b border-gray-200">
                 <h3 className="font-bold text-xl text-gray-900 flex items-center">
                   <FaSlidersH className="mr-3 text-orange-600" />
-                  ตัวกรอง
+                  {t('carListing.filters.title')}
                 </h3>
               </div>
 
               <div className="p-6 space-y-8">
                 {/* Categories */}
                 <div>
-                  <h4 className="font-semibold text-lg mb-4 text-gray-900">ประเภทรถ</h4>
+                  <h4 className="font-semibold text-lg mb-4 text-gray-900">{t('carListing.filters.carTypes')}</h4>
                   <div className="space-y-3">
                     {categories.map(category => (
                       <label key={category.category_id} className="flex items-center cursor-pointer p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-all duration-200 group">
@@ -309,11 +311,11 @@ const CarListing = () => {
 
                 {/* Price Range in Desktop View */}
                 <div>
-                  <h4 className="font-semibold text-lg mb-4 text-gray-900">ช่วงราคา</h4>
+                  <h4 className="font-semibold text-lg mb-4 text-gray-900">{t('carListing.filters.priceRange')}</h4>
                   <div className="bg-gradient-to-r from-gray-50 to-orange-50 p-5 rounded-xl">
                     <div className="grid grid-cols-2 gap-4 mb-4">
                       <div>
-                        <label className="text-sm font-medium text-gray-700 mb-1 block">ราคาต่ำสุด</label>
+                        <label className="text-sm font-medium text-gray-700 mb-1 block">{t('carListing.filters.minPrice')}</label>
                         <div className="relative">
                           <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">฿</span>
                           <input
@@ -332,7 +334,7 @@ const CarListing = () => {
                         </div>
                       </div>
                       <div>
-                        <label className="text-sm font-medium text-gray-700 mb-1 block">ราคาสูงสุด</label>
+                        <label className="text-sm font-medium text-gray-700 mb-1 block">{t('carListing.filters.maxPrice')}</label>
                         <div className="relative">
                           <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">฿</span>
                           <input
@@ -362,7 +364,7 @@ const CarListing = () => {
                       className="w-full accent-orange-600 h-2 rounded-lg"
                     />
                     <div className="mt-3 text-center">
-                      <span className="text-sm text-gray-600">ราคาต่อวัน (บาท)</span>
+                      <span className="text-sm text-gray-600">{t('carListing.filters.pricePerDay')}</span>
                     </div>
                   </div>
                 </div>
@@ -373,7 +375,7 @@ const CarListing = () => {
                   onClick={clearAllFilters}
                   className="w-full bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white py-3 rounded-xl font-medium transition-all duration-300 transform hover:scale-105"
                 >
-                  ล้างตัวกรองทั้งหมด
+                  {t('carListing.filters.clearAll')}
                 </button>
               </div>
             </div>
@@ -385,27 +387,27 @@ const CarListing = () => {
             <div className="hidden md:flex justify-between items-center mb-8 bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
               <div className="flex items-center gap-4">
                 <span className="text-gray-600 font-medium">
-                  แสดง <span className="font-bold text-orange-600">{filteredAndSortedCars.length}</span> รายการ
+                  {t('carListing.results.showing')} <span className="font-bold text-orange-600">{filteredAndSortedCars.length}</span> {t('carListing.results.items')}
                 </span>
                 {(filters.category_id || filters.search) && (
                   <span className="px-3 py-1 bg-orange-100 text-orange-600 rounded-full text-sm font-medium">
-                    มีการกรองข้อมูล
+                    {t('carListing.filters.filtered')}
                   </span>
                 )}
               </div>
 
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
-                  <span className="text-gray-600 font-medium">เรียงตาม:</span>
+                  <span className="text-gray-600 font-medium">{t('carListing.sort.title')}</span>
                   <select
                     className="border border-gray-300 rounded-xl px-4 py-2 bg-white shadow-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value)}
                   >
-                    <option value="recommended">แนะนำ</option>
-                    <option value="priceAsc">ราคา: ต่ำ-สูง</option>
-                    <option value="priceDesc">ราคา: สูง-ต่ำ</option>
-                    <option value="name">ชื่อรถ A-Z</option>
+                    <option value="recommended">{t('carListing.sort.recommended')}</option>
+                    <option value="priceAsc">{t('carListing.sort.priceAsc')}</option>
+                    <option value="priceDesc">{t('carListing.sort.priceDesc')}</option>
+                    <option value="name">{t('carListing.sort.name')}</option>
                   </select>
                 </div>
 
@@ -448,7 +450,7 @@ const CarListing = () => {
                 <div className="w-24 h-24 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
                   <FaCar className="text-4xl text-red-400" />
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-4">เกิดข้อผิดพลาด</h3>
+                <h3 className="text-2xl font-bold text-gray-900 mb-4">{t('carListing.error.title')}</h3>
                 <p className="text-gray-600 mb-8 max-w-md mx-auto">
                   {error}
                 </p>
@@ -456,7 +458,7 @@ const CarListing = () => {
                   onClick={fetchCars}
                   className="bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white px-8 py-4 rounded-2xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg"
                 >
-                  ลองใหม่อีกครั้ง
+                  {t('carListing.results.tryAgain')}
                 </button>
               </div>
             )}
@@ -481,17 +483,17 @@ const CarListing = () => {
                       disabled={pagination.page === 1}
                       className="px-4 py-2 bg-white border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
                     >
-                      ก่อนหน้า
+                      {t('carListing.pagination.previous')}
                     </button>
                     <span className="px-4 py-2 bg-orange-600 text-white rounded-lg">
-                      หน้า {pagination.page} จาก {pagination.total_pages}
+                      {t('carListing.pagination.page')} {pagination.page} {t('carListing.pagination.of')} {pagination.total_pages}
                     </span>
                     <button
                       onClick={() => fetchCars(pagination.page + 1)}
                       disabled={pagination.page === pagination.total_pages}
                       className="px-4 py-2 bg-white border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
                     >
-                      ถัดไป
+                      {t('carListing.pagination.next')}
                     </button>
                   </div>
                 )}
@@ -504,15 +506,15 @@ const CarListing = () => {
                 <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
                   <FaCar className="text-4xl text-gray-400" />
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-4">ไม่พบรถที่ตรงกับเงื่อนไข</h3>
+                <h3 className="text-2xl font-bold text-gray-900 mb-4">{t('carListing.results.noResults')}</h3>
                 <p className="text-gray-600 mb-8 max-w-md mx-auto">
-                  ลองปรับเปลี่ยนตัวกรองหรือคำค้นหาเพื่อดูรถยนต์ที่หลากหลายมากขึ้น
+                  {t('carListing.results.noResultsDesc')}
                 </p>
                 <button
                   onClick={clearAllFilters}
                   className="bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white px-8 py-4 rounded-2xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg"
                 >
-                  ล้างตัวกรองทั้งหมด
+                  {t('carListing.filters.clearAll')}
                 </button>
               </div>
             )}
