@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import {
   FaFacebookF,
   FaInstagram,
@@ -20,6 +21,8 @@ import {
 import { useState, useEffect } from 'react';
 
 const Footer = () => {
+  const { t } = useTranslation();
+  
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -56,17 +59,17 @@ const Footer = () => {
           >
             <div className="flex flex-col md:flex-row items-center justify-between">
               <div className="mb-6 md:mb-0 md:mr-8">
-                <h3 className="text-2xl md:text-3xl font-bold mb-2">รับข้อเสนอพิเศษ</h3>
-                <p className="text-orange-100 text-lg">สมัครรับข่าวสารและโปรโมชั่นเด็ดจากเรา</p>
+                <h3 className="text-2xl md:text-3xl font-bold mb-2">{t('footer.newsletter.title')}</h3>
+                <p className="text-orange-100 text-lg">{t('footer.newsletter.description')}</p>
               </div>
               <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
                 <input
                   type="email"
-                  placeholder="กรอกอีเมลของคุณ"
+                  placeholder={t('footer.newsletter.emailPlaceholder')}
                   className="bg-white px-6 py-3 rounded-2xl text-gray-900 border-0 focus:ring-2 focus:ring-white min-w-0 sm:min-w-64"
                 />
                 <button className="bg-white text-orange-600 hover:bg-gray-100 px-8 py-3 rounded-2xl font-semibold transition-all duration-300 hover:scale-105">
-                  สมัครเลย
+                  {t('footer.newsletter.subscribe')}
                 </button>
               </div>
             </div>
@@ -94,8 +97,7 @@ const Footer = () => {
               </h2>
             </div>
             <p className="text-gray-300 mb-6 leading-relaxed text-lg">
-              ผู้นำด้านบริการเช่ารถในประเทศไทย มุ่งมั่นมอบประสบการณ์การเดินทางที่ปลอดภัย
-              สะดวกสบาย และคุ้มค่า พร้อมบริการที่เหนือความคาดหมาย
+              {t('footer.company.description')}
             </p>
 
             {/* Key Features */}
@@ -105,15 +107,15 @@ const Footer = () => {
                   <FaHeadset className="text-white text-base" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-base font-medium text-orange-400">บริการ 24/7</span>
-                  <span className="text-xs text-gray-400">พร้อมให้บริการตลอด 24 ชั่วโมง</span>
+                  <span className="text-base font-medium text-orange-400">{t('footer.company.service24h')}</span>
+                  <span className="text-xs text-gray-400">{t('footer.company.service24hDesc')}</span>
                 </div>
               </div>
             </div>
 
             {/* Social Media */}
             <div>
-              <h4 className="text-lg font-semibold mb-4">ติดตามเรา</h4>
+              <h4 className="text-lg font-semibold mb-4">{t('footer.social.followUs')}</h4>
               <div className="flex space-x-3">
                 {[{ icon: FaFacebookF, href: 'https://www.facebook.com/profile.php?id=100083026577304&mibextid=LQQJ4d&rdid=PICeurYZye8x9srQ&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2FCLbhyFs7QC2aXkbw%2F%3Fmibextid%3DLQQJ4d#', label: 'Facebook' },
 
@@ -138,17 +140,17 @@ const Footer = () => {
           {/* Quick Links */}
           <motion.div variants={itemVariants}>
             <h3 className="text-xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">
-              เมนูหลัก
+              {t('footer.quickLinks.title')}
             </h3>
             <ul className="space-y-3">
               {[
-                { label: 'หน้าแรก', href: '/' },
-                { label: 'รถเช่าทั้งหมด', href: '/cars' },
-                { label: 'โปรโมชั่น', href: '/promotions' },
-                { label: 'เกี่ยวกับเรา', href: '/about' },
-                { label: 'ติดต่อเรา', href: '/contact' },
-                { label: 'ข้อตกลงการใช้งาน', href: '/terms' },
-                { label: 'นโยบายความเป็นส่วนตัว', href: '/privacy' }
+                { label: t('footer.quickLinks.home'), href: '/' },
+                { label: t('footer.quickLinks.allCars'), href: '/cars' },
+                { label: t('footer.quickLinks.promotions'), href: '/promotions' },
+                { label: t('footer.quickLinks.about'), href: '/about' },
+                { label: t('footer.quickLinks.contact'), href: '/contact' },
+                { label: t('footer.quickLinks.terms'), href: '/terms' },
+                { label: t('footer.quickLinks.privacy'), href: '/privacy' }
               ].map((link, index) => (
                 <li key={index}>
                   <Link
@@ -166,17 +168,17 @@ const Footer = () => {
           {/* Car Types */}
           <motion.div variants={itemVariants}>
             <h3 className="text-xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">
-              ประเภทรถเช่า
+              {t('footer.carTypes.title')}
             </h3>
             <ul className="space-y-3">
               {[
-                { label: 'Cap', href: '/cars?type=cap', desc: 'กระบะหัวเดี่ยว' },
-                { label: 'Minivan', href: '/cars?type=minivan', desc: 'รถครอบครัวขนาดใหญ่' },
-                { label: '7 Seat', href: '/cars?type=7seat', desc: 'รถ 7 ที่นั่ง' },
-                { label: 'Van', href: '/cars?type=van', desc: 'รถตู้' },
-                { label: 'Hatchback', href: '/cars?type=hatchback', desc: 'รถขนาดเล็ก' },
-                { label: 'SUV', href: '/cars?type=suv', desc: 'รถอเนกประสงค์' },
-                { label: 'Sedan', href: '/cars?type=sedan', desc: 'รถเก๋ง' }
+                { label: 'Cap', href: '/cars?type=cap', desc: t('footer.carTypes.cap') },
+                { label: 'Minivan', href: '/cars?type=minivan', desc: t('footer.carTypes.minivan') },
+                { label: '7 Seat', href: '/cars?type=7seat', desc: t('footer.carTypes.sevenSeat') },
+                { label: 'Van', href: '/cars?type=van', desc: t('footer.carTypes.van') },
+                { label: 'Hatchback', href: '/cars?type=hatchback', desc: t('footer.carTypes.hatchback') },
+                { label: 'SUV', href: '/cars?type=suv', desc: t('footer.carTypes.suv') },
+                { label: 'Sedan', href: '/cars?type=sedan', desc: t('footer.carTypes.sedan') }
               ].map((type, index) => (
                 <li key={index}>
                   <Link
@@ -199,7 +201,7 @@ const Footer = () => {
           {/* Contact Info */}
           <motion.div variants={itemVariants}>
             <h3 className="text-xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">
-              ติดต่อเรา
+              {t('footer.contact.title')}
             </h3>
             <ul className="space-y-4">
               <li className="flex items-start group">
@@ -207,7 +209,7 @@ const Footer = () => {
                   <FaPhoneAlt className="text-white text-sm" />
                 </div>
                 <div>
-                  <div className="font-medium">โทรศัพท์</div>
+                  <div className="font-medium">{t('footer.contact.phone')}</div>
                   <div className="text-gray-300">099-185-2000</div>
                   <div className="text-gray-300">092-253-1507</div>
                 </div>
@@ -217,7 +219,7 @@ const Footer = () => {
                   <FaEnvelope className="text-white text-sm" />
                 </div>
                 <div>
-                  <div className="font-medium">อีเมล</div>
+                  <div className="font-medium">{t('footer.contact.email')}</div>
                   <div className="text-gray-300">twocarrentalthailand@gmail.com</div>
                 </div>
               </li>
@@ -226,10 +228,9 @@ const Footer = () => {
                   <FaMapMarkerAlt className="text-white text-sm" />
                 </div>
                 <div>
-                  <div className="font-medium">สำนักงานใหญ่</div>
+                  <div className="font-medium">{t('footer.contact.headOffice')}</div>
                   <div className="text-gray-300 text-sm leading-relaxed">
-                    ถ.เฉลิมพระเกียรติ ร.9 แขวงหนองบอน เขตประเวศ กรุงเทพมหานคร 10250
-                    (Big c สวนหลวง ร9)
+                    {t('footer.contact.address')}
                   </div>
                 </div>
               </li>
@@ -253,10 +254,10 @@ const Footer = () => {
               viewport={{ once: true }}
             >
               <p className="text-gray-400 text-sm">
-                &copy; {new Date().getFullYear()} 2CARRENT. สงวนลิขสิทธิ์ทั้งหมด
+                &copy; {new Date().getFullYear()} 2CARRENT. {t('footer.bottom.copyright')}
               </p>
               <p className="text-gray-500 text-xs mt-1">
-                พัฒนาด้วย ❤️ เพื่อประสบการณ์การเช่ารถที่ดีที่สุด
+                {t('footer.bottom.developedWith')} ❤️ {t('footer.bottom.forBestExperience')}
               </p>
             </motion.div>
 
@@ -268,13 +269,13 @@ const Footer = () => {
               transition={{ delay: 0.1 }}
             >
               <Link to="/terms" className="text-gray-400 hover:text-orange-400 transition-colors duration-200">
-                ข้อตกลง
+                {t('footer.bottom.terms')}
               </Link>
               <Link to="/privacy" className="text-gray-400 hover:text-orange-400 transition-colors duration-200">
-                ความเป็นส่วนตัว
+                {t('footer.bottom.privacy')}
               </Link>
               <Link to="/sitemap" className="text-gray-400 hover:text-orange-400 transition-colors duration-200">
-                แผนที่เว็บไซต์
+                {t('footer.bottom.sitemap')}
               </Link>
             </motion.div>
           </div>

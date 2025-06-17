@@ -41,6 +41,83 @@
       "bookNow": "立即预订",
       "viewAllPromotions": "查看所有优惠"
     },
+    "home": {
+      "sections": {
+        "popularCars": {
+          "title": "热门车型",
+          "subtitle": "客户最喜爱的租车车型"
+        },
+        "whyChooseUs": {
+          "title": "为什么选择我们",
+          "subtitle": "国际标准，超越期望的服务"
+        },
+        "howItWorks": {
+          "title": "如何租车",
+          "subtitle": "仅需3个简单步骤，即可开始您的旅程"
+        },
+        "testimonials": {
+          "title": "客户评价",
+          "subtitle": "来自我们服务用户的印象和信任"
+        }
+      },
+      "features": {
+        "quality": {
+          "title": "高品质车辆",
+          "description": "所有车辆都经过质量检查，拥有严格的维护系统"
+        },
+        "price": {
+          "title": "透明定价",
+          "description": "具有竞争力的租车价格，无隐藏费用，提供特别优惠"
+        },
+        "insurance": {
+          "title": "全面保险",
+          "description": "全额保险覆盖，涵盖所有风险，让您安心驾驶"
+        },
+        "service": {
+          "title": "24/7服务",
+          "description": "我们的团队24小时随时为您提供帮助，全年无休"
+        }
+      },
+      "steps": {
+        "step1": {
+          "title": "选择车辆和日期",
+          "description": "从多种特性中选择您想要的车辆并指定租车日期"
+        },
+        "step2": {
+          "title": "确认预订",
+          "description": "填写个人信息并支付定金以确认预订"
+        },
+        "step3": {
+          "title": "取车并开始旅程",
+          "description": "在门店取车或让我们送车上门，立即开始您的旅程"
+        }
+      },
+      "testimonials": {
+        "role1": "本地向导",
+        "comment1": "好公司。车辆质量好且可靠。会再次光顾",
+        "comment2": "我租到的车很新，状况良好，气味清新，没有划痕，内部非常干净。和朋友一起开车去度假，整个旅程都很顺利。推荐这个地方。",
+        "comment3": "车辆干净，服务人员很好。在车里丢了钱包，工作人员协助寻找并归还。非常感动。推荐使用这项服务。",
+        "location": "谷歌评价"
+      },
+      "stats": {
+        "satisfiedCustomers": "满意客户",
+        "carsInService": "服务车辆",
+        "yearsExperience": "年经验",
+        "satisfactionRate": "满意度"
+      },
+      "promotion": {
+        "specialPromotion": "特别优惠",
+        "description": "提前7天预订，享受免费全额保险",
+        "bookNow": "立即预订",
+        "viewAllPromotions": "查看所有优惠"
+      },
+      "cta": {
+        "title": "准备开始了吗？",
+        "description": "与我们一起开始您的下一次旅程，体验最佳的租车服务",
+        "callNow": "立即致电",
+        "sendMessage": "发送消息给我们"
+      }
+    },
     "common": {
       "language": "语言",
       "loading": "加载中...",
@@ -100,7 +177,59 @@
         "crossover": "跨界车",
         "sedan": "轿车",
         "suv": "SUV",
-        "hatchback": "掀背车"
+        "hatchback": "掀背车",
+        "electric": "电动汽车"
+      }
+    },
+    "footer": {
+      "newsletter": {
+        "title": "获取特别优惠",
+        "description": "订阅以接收我们的新闻和特别优惠",
+        "emailPlaceholder": "输入您的邮箱",
+        "subscribe": "立即订阅"
+      },
+      "company": {
+        "description": "泰国领先的汽车租赁服务提供商，致力于为您带来安全、便捷、超值的出行体验，服务超越期望",
+        "service24h": "24/7服务",
+        "service24hDesc": "全天候为您服务"
+      },
+      "social": {
+        "followUs": "关注我们"
+      },
+      "quickLinks": {
+        "title": "主菜单",
+        "home": "首页",
+        "allCars": "全部车辆",
+        "promotions": "优惠活动",
+        "about": "关于我们",
+        "contact": "联系我们",
+        "terms": "服务条款",
+        "privacy": "隐私政策"
+      },
+      "carTypes": {
+        "title": "租车类型",
+        "cap": "单排皮卡",
+        "minivan": "大型家庭车",
+        "sevenSeat": "7座车",
+        "van": "面包车",
+        "hatchback": "小型车",
+        "suv": "多功能车",
+        "sedan": "轿车"
+      },
+      "contact": {
+        "title": "联系我们",
+        "phone": "电话",
+        "email": "邮箱",
+        "headOffice": "总部",
+        "address": "Chaloem Phrakiat R.9 Road, Nong Bon Subdistrict, Prawet District, Bangkok 10250 (Big C Suan Luang R9)"
+      },
+      "bottom": {
+        "copyright": "版权所有",
+        "developedWith": "开发于",
+        "forBestExperience": "为最佳租车体验",
+        "terms": "条款",
+        "privacy": "隐私",
+        "sitemap": "网站地图"
       }
     }
   }

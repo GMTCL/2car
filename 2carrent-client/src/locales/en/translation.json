@@ -39,6 +39,134 @@
     "bookNow": "Book Now",
     "viewAllPromotions": "View All Promotions"
   },
+  "home": {
+    "sections": {
+      "popularCars": {
+        "title": "Popular Cars",
+        "subtitle": "Most popular cars among our customers"
+      },
+      "whyChooseUs": {
+        "title": "Why Choose Us",
+        "subtitle": "International standards with service beyond expectations"
+      },
+      "howItWorks": {
+        "title": "How to Rent a Car",
+        "subtitle": "Just 3 simple steps and you're ready to travel"
+      },
+      "testimonials": {
+        "title": "Customer Voices",
+        "subtitle": "Impressions and trust from our service users"
+      }
+    },
+    "features": {
+      "quality": {
+        "title": "High Quality Cars",
+        "description": "All cars pass quality inspection with strict maintenance system"
+      },
+      "price": {
+        "title": "Transparent Pricing",
+        "description": "Competitive rental rates, no hidden costs, with special promotions"
+      },
+      "insurance": {
+        "title": "Comprehensive Insurance",
+        "description": "Full coverage insurance, covering all risks, drive with peace of mind"
+      },
+      "service": {
+        "title": "24/7 Service",
+        "description": "Our team is ready to help 24 hours a day, every day without holidays"
+      }
+    },
+    "steps": {
+      "step1": {
+        "title": "Choose Car and Date",
+        "description": "Choose the car you want and specify the rental date from various characteristics"
+      },
+      "step2": {
+        "title": "Confirm Booking",
+        "description": "Fill in personal information and pay deposit to confirm booking"
+      },
+      "step3": {
+        "title": "Receive Car and Travel",
+        "description": "Pick up the car at the branch or let us deliver it, ready to travel immediately"
+      }
+    },
+    "testimonials": {
+      "role1": "Local Guide",
+      "comment1": "Good company. Cars are good and reliable. Will come to you again",
+      "comment2": "The car I got was very new, in good condition, smelled nice, no scratches, very clean inside. Drove to stay with friends, smooth throughout the trip. Recommend this place.",
+      "comment3": "Clean car, good service staff. Lost wallet in car, staff cooperated in finding and returning it. Very impressed. Recommend using this service.",
+      "location": "Google Review"
+    },
+    "stats": {
+      "satisfiedCustomers": "Satisfied Customers",
+      "carsInService": "Cars in Service",
+      "yearsExperience": "Years Experience",
+      "satisfactionRate": "Satisfaction Rate"
+    },
+    "promotion": {
+      "specialPromotion": "Special Promotion",
+      "description": "For advance booking 7 days with free full coverage insurance",
+      "bookNow": "Book Now",
+      "viewAllPromotions": "View All Promotions"
+    },
+    "cta": {
+      "title": "Ready to Get Started?",
+      "description": "Start your next journey with us with the best car rental experience",
+      "callNow": "Call Now",
+      "sendMessage": "Send Message to Us"
+    }
+  },
+  "footer": {
+    "newsletter": {
+      "title": "Get Special Offers",
+      "description": "Subscribe to receive news and special promotions from us",
+      "emailPlaceholder": "Enter your email",
+      "subscribe": "Subscribe Now"
+    },
+    "company": {
+      "description": "Leading car rental service provider in Thailand, committed to delivering safe, convenient, and cost-effective travel experiences with service beyond expectations",
+      "service24h": "24/7 Service",
+      "service24hDesc": "Ready to serve 24 hours a day"
+    },
+    "social": {
+      "followUs": "Follow Us"
+    },
+    "quickLinks": {
+      "title": "Main Menu",
+      "home": "Home",
+      "allCars": "All Cars",
+      "promotions": "Promotions",
+      "about": "About Us",
+      "contact": "Contact Us",
+      "terms": "Terms of Service",
+      "privacy": "Privacy Policy"
+    },
+    "carTypes": {
+      "title": "Car Rental Types",
+      "cap": "Single Cab Pickup",
+      "minivan": "Large Family Car",
+      "sevenSeat": "7-Seater Car",
+      "van": "Van",
+      "hatchback": "Small Car",
+      "suv": "Multi-Purpose Vehicle",
+      "sedan": "Sedan"
+    },
+    "contact": {
+      "title": "Contact Us",
+      "phone": "Phone",
+      "email": "Email",
+      "headOffice": "Head Office",
+      "address": "Chaloem Phrakiat R.9 Road, Nong Bon Subdistrict, Prawet District, Bangkok 10250 (Big C Suan Luang R9)"
+    },
+    "bottom": {
+      "copyright": "All rights reserved",
+      "developedWith": "Developed with",
+      "forBestExperience": "for the best car rental experience",
+      "terms": "Terms",
+      "privacy": "Privacy",
+      "sitemap": "Sitemap"
+    }
+  },
   "common": {
     "language": "Language",
     "loading": "Loading...",
@@ -98,7 +226,8 @@
       "crossover": "Crossover",
       "sedan": "Sedan",
       "suv": "SUV",
-      "hatchback": "Hatchback"
+      "hatchback": "Hatchback",
+      "electric": "Electric Car"
     }
   }
 }
