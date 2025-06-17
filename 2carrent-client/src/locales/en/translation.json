@@ -1,0 +1,104 @@
+{
+  "nav": {
+    "home": "Home",
+    "cars": "Cars",
+    "corporate": "Corporate",
+    "about": "About",
+    "contact": "Contact",
+    "login": "Login",
+    "register": "Register",
+    "profile": "Profile",
+    "logout": "Logout"
+  },
+  "hero": {
+    "title": "Rent Cars Across Thailand",
+    "specialPrice": "Special Prices",
+    "subtitle": "Quality car rental service covering the entire country with delivery service",
+    "searchTitle": "Find the Perfect Rental Car for You",
+    "selectLocation": "Select Location",
+    "pickupTime": "Pickup Time",
+    "returnTime": "Return Time",
+    "searchCars": "Search Cars"
+  },
+  "hotDeals": {
+    "limitedDeals": "Limited Special Deals",
+    "specialPriceCars": "Special Price Cars",
+    "discount30": "30% OFF",
+    "description": "Book quickly before time runs out. Quality cars at special prices with limited availability",
+    "countdown": {
+      "days": "Days",
+      "hours": "Hours",
+      "minutes": "Minutes",
+      "seconds": "Seconds"
+    },
+    "features": {
+      "safety": "High Safety System",
+      "leather": "Leather Seats",
+      "camera": "Rear Camera"
+    },
+    "bookNow": "Book Now",
+    "viewAllPromotions": "View All Promotions"
+  },
+  "common": {
+    "language": "Language",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "cancel": "Cancel",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "submit": "Submit",
+    "close": "Close"
+  },
+  "auth": {
+    "login": "Login",
+    "register": "Register",
+    "logout": "Logout",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "phone": "Phone",
+    "forgotPassword": "Forgot Password?",
+    "rememberMe": "Remember Me",
+    "alreadyHaveAccount": "Already have an account?",
+    "dontHaveAccount": "Don't have an account?"
+  },
+  "booking": {
+    "bookNow": "Book Now",
+    "pickupDate": "Pickup Date",
+    "returnDate": "Return Date",
+    "pickupLocation": "Pickup Location",
+    "returnLocation": "Return Location",
+    "totalPrice": "Total Price",
+    "confirmBooking": "Confirm Booking",
+    "bookingSuccess": "Booking Successful",
+    "bookingDetails": "Booking Details"
+  },
+  "car": {
+    "pricePerDay": "Price per day",
+    "perDay": "day",
+    "transmission": "Transmission",
+    "transmission": {
+      "auto": "Automatic",
+      "manual": "Manual"
+    },
+    "fuelType": "Fuel Type",
+    "seats": "Seats",
+    "features": "Features",
+    "description": "Description",
+    "viewDetails": "View Details",
+    "rentNow": "Rent Now",
+    "types": {
+      "crossover": "Crossover",
+      "sedan": "Sedan",
+      "suv": "SUV",
+      "hatchback": "Hatchback"
+    }
+  }
+}

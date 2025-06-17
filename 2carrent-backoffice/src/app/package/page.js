@@ -3,7 +3,8 @@ import { useState, useEffect } from "react";
 import { Sidebar } from '@/components/Sidebar'
 import { Navigation } from '@/components/Navbar'
 import { Modal, Form, Input, InputNumber, message } from 'antd';
-const API_URL = process.env.NEXT_PUBLIC_API_URL || API_URL +'/api/v1';
+const API_URL = process.env.NEXT_PUBLIC_API_URL ;
+// const API_URL = process.env.NEXT_PUBLIC_API_URL || API_URL +'/api/v1';
 
 export default function PackagePage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);

@@ -2,6 +2,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { useEffect, useState } from 'react';
 import { Car, Calendar, RotateCcw, FolderTree, CarFront, FileText, BarChart3, Package, Tag, FileCheck, UserPlusIcon } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
 import {
     XMarkIcon,
     HomeIcon,
@@ -26,7 +27,8 @@ import {
     CalendarIcon,
     PrinterIcon,
     ArrowPathIcon,
-    ShieldCheckIcon
+    ShieldCheckIcon,
+    ArrowRightOnRectangleIcon
 } from '@heroicons/react/24/outline'
 
 export const iconsMap = {
@@ -65,12 +67,14 @@ export const iconsMap = {
     WrenchIcon,
     PrinterIcon,
     ArrowPathIcon,
-    ShieldCheckIcon
+    ShieldCheckIcon,
+    ArrowRightOnRectangleIcon
 };
 
 export default function SidebarContent() {
     const router = useRouter()
     const pathname = usePathname()
+    const { logout, user } = useAuth();
     const [navigation, setNavigation] = useState([])
     const [isLoading, setIsLoading] = useState(false)
     const [openSubMenu, setOpenSubMenu] = useState({});
@@ -84,6 +88,10 @@ export default function SidebarContent() {
         } else {
             setOpenSubMenu(prev => ({ ...prev, [id]: !prev[id] }));
         }
+    };
+
+    const handleLogout = () => {
+        logout();
     };
 
     function classNames(...classes) {
@@ -195,6 +203,15 @@ export default function SidebarContent() {
                                 <Cog6ToothIcon className="h-6 w-6 text-gray-400 group-hover:text-[#ff6f08]" />
                                 Settings
                             </a>
+                        </li>
+                        <li>
+                            <button
+                                onClick={handleLogout}
+                                className="group -mx-2 flex w-full gap-x-3 rounded-md p-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 hover:text-[#ff6f08]"
+                            >
+                                <ArrowRightOnRectangleIcon className="h-6 w-6 text-gray-400 group-hover:text-[#ff6f08]" />
+                                ออกจากระบบ
+                            </button>
                         </li>
                     </ul>
                 </nav>

@@ -1,12 +1,12 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import { Spin, message } from 'antd';
-import authService from '@/services/auth.service';
+import { useAuth } from '@/context/AuthContext';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 export default function LoginPage() {
-    const router = useRouter();
+    const { login, user, loading: authLoading } = useAuth();
     const [formData, setFormData] = useState({
         email: '',  
         password: ''
@@ -16,10 +16,10 @@ export default function LoginPage() {
 
     // ถ้า login แล้ว redirect ไป dashboard ทันที
     useEffect(() => {
-        if (authService.isAuthenticated()) {
-            router.replace('/booking');
+        if (user) {
+            // User is already authenticated, redirect will be handled by AuthProvider
         }
-    }, []);
+    }, [user]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -38,25 +38,27 @@ export default function LoginPage() {
             console.log('formData', formData);
             console.log('email', formData.email);
             console.log('password', formData.password);
-            const response = await authService.login(formData.email, formData.password);
             
-            if (response.success) {
+            const result = await login(formData.email, formData.password);
+            
+            if (result.success) {
                 message.success('เข้าสู่ระบบสำเร็จ');
-                router.push('/dashboard');
+                // Redirect will be handled by AuthProvider
             } else {
-                setError(response.message || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ');
+                setError(result.message || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ');
             }
         } catch (error) {
             setError(error.message || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ');
-            if (error.response) {
-                console.log("API error:", error.response.data);
-            } else {
-                console.log("Error:", error);
-            }
+            console.log("Error:", error);
         } finally {
             setLoading(false);
         }
     };
+
+    // Show loading spinner while checking authentication status
+    if (authLoading) {
+        return <LoadingSpinner message="กำลังตรวจสอบสถานะการเข้าสู่ระบบ..." />;
+    }
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-gray-100">

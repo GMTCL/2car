@@ -1,0 +1,106 @@
+{
+    "welcome": "ยินดีต้อนรับ",
+    "login": "เข้าสู่ระบบ",
+    "nav": {
+      "home": "หน้าหลัก",
+      "cars": "รถเช่า",
+      "corporate": "สำหรับนิติบุคคล",
+      "about": "เกี่ยวกับเรา",
+      "contact": "ติดต่อเรา",
+      "login": "เข้าสู่ระบบ",
+      "register": "สมัครสมาชิก",
+      "profile": "โปรไฟล์",
+      "logout": "ออกจากระบบ"
+    },
+    "hero": {
+      "title": "เช่ารถทั่วไทย",
+      "specialPrice": "ราคาพิเศษ",
+      "subtitle": "บริการเช่ารถคุณภาพครอบคลุมทั่วประเทศ พร้อมบริการจัดส่งถึงที่",
+      "searchTitle": "ค้นหารถเช่าที่เหมาะกับคุณ",
+      "selectLocation": "เลือกสถานที่",
+      "pickupTime": "เวลารับรถ",
+      "returnTime": "เวลาคืนรถ",
+      "searchCars": "ค้นหารถเช่า"
+    },
+    "hotDeals": {
+      "limitedDeals": "ดีลพิเศษ จำนวนจำกัด",
+      "specialPriceCars": "รถเช่าราคาพิเศษ",
+      "discount30": "ลด 30%",
+      "description": "จองด่วนก่อนหมดเวลา รถคุณภาพดีราคาพิเศษ มีจำนวนจำกัด",
+      "countdown": {
+        "days": "วัน",
+        "hours": "ชั่วโมง",
+        "minutes": "นาที",
+        "seconds": "วินาที"
+      },
+      "features": {
+        "safety": "ระบบความปลอดภัยสูง",
+        "leather": "เบาะหนัง",
+        "camera": "กล้องถอยหลัง"
+      },
+      "bookNow": "จองตอนนี้",
+      "viewAllPromotions": "ดูโปรโมชั่นทั้งหมด"
+    },
+    "common": {
+      "language": "ภาษา",
+      "loading": "กำลังโหลด...",
+      "error": "ข้อผิดพลาด",
+      "success": "สำเร็จ",
+      "cancel": "ยกเลิก",
+      "save": "บันทึก",
+      "edit": "แก้ไข",
+      "delete": "ลบ",
+      "back": "กลับ",
+      "next": "ถัดไป",
+      "previous": "ก่อนหน้า",
+      "submit": "ส่ง",
+      "close": "ปิด"
+    },
+    "auth": {
+      "login": "เข้าสู่ระบบ",
+      "register": "สมัครสมาชิก",
+      "logout": "ออกจากระบบ",
+      "email": "อีเมล",
+      "password": "รหัสผ่าน",
+      "confirmPassword": "ยืนยันรหัสผ่าน",
+      "firstName": "ชื่อ",
+      "lastName": "นามสกุล",
+      "phone": "เบอร์โทรศัพท์",
+      "forgotPassword": "ลืมรหัสผ่าน?",
+      "rememberMe": "จดจำฉัน",
+      "alreadyHaveAccount": "มีบัญชีอยู่แล้ว?",
+      "dontHaveAccount": "ยังไม่มีบัญชี?"
+    },
+    "booking": {
+      "bookNow": "จองเลย",
+      "pickupDate": "วันที่รับรถ",
+      "returnDate": "วันที่คืนรถ",
+      "pickupLocation": "สถานที่รับรถ",
+      "returnLocation": "สถานที่คืนรถ",
+      "totalPrice": "ราคารวม",
+      "confirmBooking": "ยืนยันการจอง",
+      "bookingSuccess": "จองสำเร็จ",
+      "bookingDetails": "รายละเอียดการจอง"
+    },
+    "car": {
+      "pricePerDay": "ราคาต่อวัน",
+      "perDay": "วัน",
+      "transmission": "ระบบเกียร์",
+      "transmission": {
+        "auto": "อัตโนมัติ",
+        "manual": "ธรรมดา"
+      },
+      "fuelType": "ประเภทเชื้อเพลิง",
+      "seats": "ที่นั่ง",
+      "features": "คุณสมบัติ",
+      "description": "รายละเอียด",
+      "viewDetails": "ดูรายละเอียด",
+      "rentNow": "เช่าตอนนี้",
+      "types": {
+        "crossover": "รถครอสโอเวอร์",
+        "sedan": "รถเก๋ง",
+        "suv": "รถเอสยูวี",
+        "hatchback": "รถแฮทช์แบ็ก"
+      }
+    }
+  }
