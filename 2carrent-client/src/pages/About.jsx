@@ -49,7 +49,7 @@ const About = () => {
             initial="hidden"
             animate="visible"
             variants={staggerContainer}
-            className="max-w-2xl"
+            className="max-w-4xl"
           >
             <motion.div
               variants={fadeInUp}
