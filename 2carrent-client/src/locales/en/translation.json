@@ -100,5 +100,239 @@
       "suv": "SUV",
       "hatchback": "Hatchback"
     }
+  },
+  "corporate": {
+    "hero": {
+      "tag": "For Corporate",
+      "title": "Corporate Car Rental Services to Match Every Business Need",
+      "description": "A full-service car rental solution for organizations of all sizes to reduce costs, increase efficiency, and boost flexibility.",
+      "contactButton": "Contact Corporate Team",
+      "viewPackages": "View Corporate Packages"
+    },
+    "form": {
+      "title": "Get Exclusive Corporate Offers",
+      "companyName": "Company Name",
+      "contactName": "Contact Name",
+      "position": "Position",
+      "email": "Email",
+      "phone": "Phone Number",
+      "carAmount": "Number of Vehicles Needed",
+      "selectCarAmount": "Select Number of Vehicles",
+      "carAmountOptions": {
+        "1-3": "1–3 cars",
+        "4-10": "4–10 cars",
+        "11-20": "11–20 cars",
+        "21+": "More than 20 cars"
+      },
+      "submitQuote": "Request a Quote"
+    },
+    "benefitsSection": {
+      "title": "Benefits of Corporate Car Rental",
+      "description": "Renting with us helps increase efficiency and reduce operating costs for your business.",
+      "items": [
+        {
+          "title": "Cost Saving",
+          "description": "Reduce the burden of new car purchases, maintenance, and depreciation."
+        },
+        {
+          "title": "Risk Reduction",
+          "description": "Avoid risk from car value depreciation and unexpected repairs."
+        },
+        {
+          "title": "Flexibility",
+          "description": "Easily scale fleet size to match your changing business needs."
+        },
+        {
+          "title": "Time Saving",
+          "description": "Let our team handle maintenance, tax renewals, and insurance."
+        }
+      ]
+    },
+    "fleetSection": {
+      "title": "Diverse Fleet Options",
+      "description": "We offer various car models tailored to your business needs.",
+      "exampleLabel": "Example cars in group:"
+    },
+    "fleet": {
+      "executive": {
+        "title": "Executive Sedans",
+        "description": "Premium executive vehicles focusing on luxury, comfort, and professional image."
+      },
+      "van": {
+        "title": "Passenger Vans",
+        "description": "Perfect for team travel, accommodating multiple passengers with cargo space."
+      },
+      "suv": {
+        "title": "Multi-Purpose SUVs",
+        "description": "Versatile vehicles for businesses requiring flexibility in various usage scenarios."
+      }
+    },
+    "packageSection": {
+      "title": "Corporate Packages",
+      "description": "Choose the package that fits your business size and needs.",
+      "recommended": "Recommended for Enterprises",
+      "contactUs": "Contact Us"
+    },
+    "packages": {
+      "basic": {
+        "title": "Basic Package",
+        "description": "Suitable for small businesses seeking flexibility.",
+        "price": "Starting from 18,000 THB/month",
+        "features": [
+          "Long-term rental 1-3 vehicles",
+          "Scheduled maintenance service",
+          "Class 1 insurance",
+          "Replacement vehicles during repairs"
+        ]
+      },
+      "professional": {
+        "title": "Professional Package",
+        "description": "For organizations requiring professional standards.",
+        "price": "Starting from 45,000 THB/month",
+        "features": [
+          "Long-term rental 3-10 vehicles",
+          "Diverse vehicle models to choose from",
+          "Driver service (additional)",
+          "GPS vehicle tracking system",
+          "Monthly usage reports",
+          "Premium Class 1 insurance"
+        ]
+      },
+      "enterprise": {
+        "title": "Enterprise Package",
+        "description": "Solution for large organizations.",
+        "price": "Contact for special pricing",
+        "features": [
+          "Rental of more than 10 vehicles",
+          "Customized packages based on requirements",
+          "Comprehensive fleet management service",
+          "Intelligent reporting system",
+          "Dedicated corporate customer care team"
+        ]
+      }
+    },
+    "featuresSection": {
+      "title": "Boost Your Business Operations",
+      "description": "We understand business needs and offer tailored rental services.",
+      "features": [
+        {
+          "title": "Flexible Contracts",
+          "description": "Choose contract lengths from 1 month to 5 years, tailored to your business."
+        },
+        {
+          "title": "Diverse Fleet",
+          "description": "Choose from executive sedans, vans, SUVs and more."
+        },
+        {
+          "title": "All-Inclusive Maintenance",
+          "description": "We handle all service, registration, and insurance for you."
+        },
+        {
+          "title": "Corporate Pricing",
+          "description": "Get special prices for long-term and multi-vehicle rentals."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Ready to elevate your vehicle management?",
+      "description": "Contact our experts today to receive consultation and custom offers for your business.",
+      "contact": "Contact Us",
+      "about": "Learn More About Us"
+    }
+  },
+  "about": {
+    "hero": {
+      "tag": "Leading Car Rental Service in Thailand",
+      "title": "About",
+      "titleHighlight": "2CARRENT",
+      "subtitle": "We are the leader in creating exceptional car rental experiences with cutting-edge technology, premium service, and commitment to delivering excellence for every journey.",
+      "stats": {
+        "experience": "Years Experience",
+        "vehicles": "Vehicles in Service",
+        "customers": "Satisfied Customers",
+        "service": "24/7 Service"
+      }
+    },
+    "story": {
+      "tag": "Our Story",
+      "title": "From the Beginning to",
+      "titleHighlight": "Excellence",
+      "paragraphs": [
+        "Founded in 2015 with a vision to revolutionize car rental services in Thailand, we started with the belief that car rental should be a simple, convenient, and impressive experience.",
+        "From starting with just 10 cars, we have grown into a network covering all of Thailand, with a diverse fleet of over 500 carefully selected vehicles.",
+        "Today, we remain committed to our original principles: providing service beyond expectations, building trust, and being a reliable partner for every journey."
+      ],
+      "features": {
+        "vehicles": "Vehicles",
+        "service": "Professional Service",
+        "pricing": "Transparent Pricing"
+      },
+      "commitment": {
+        "title": "Our Commitment",
+        "description": "We continuously develop and improve our services to provide the best experience for all customers."
+      }
+    },
+    "vision": {
+      "tag": "Vision and Values",
+      "title": "Foundation of",
+      "titleHighlight": "Excellence",
+      "subtitle": "We are committed to creating new industry standards for car rental by combining technology, innovation, and premium service.",
+      "cards": [
+        {
+          "title": "Unlimited Quality",
+          "content": "Every vehicle undergoes strict inspection with modern maintenance systems."
+        },
+        {
+          "title": "Service Beyond Expectations",
+          "content": "Professional team ready to provide consultation and care for all needs with heart."
+        },
+        {
+          "title": "Future Innovation",
+          "content": "We invest in the latest technology and continuously develop our systems."
+        }
+      ],
+      "learnMore": "Learn More"
+    },
+    "locations": {
+      "tag": "Nationwide Branches",
+      "title": "Network",
+      "titleHighlight": "Covering All of Thailand",
+      "subtitle": "Ready to serve in every major province with local teams who understand the specific needs of each area.",
+      "labels": {
+        "phone": "Phone:",
+        "openingHours": "Opening Hours:"
+      },
+      "branches": [
+        {
+          "title": "Suan Luang R.9 Branch",
+          "location": "Chaloem Phrakiat R.9 Road, Nong Bon, Prawet, Bangkok 10250 (Big C Suan Luang R9)",
+          "phone": "099-185-2000, 092-253-1507",
+          "hours": "08:00 - 20:00 Daily",
+          "tag": "Main Branch"
+        },
+        {
+          "title": "Don Mueang Airport Branch",
+          "location": "Don Mueang Airport Road, Hat Yai District, Songkhla 94140",
+          "phone": "099-185-2000, 092-253-1507",
+          "hours": "08:00 - 20:00 Daily",
+          "tag": "Popular"
+        },
+        {
+          "title": "Hat Yai Branch",
+          "location": "46/1 Hat Yai Village, Khuan Lang, Hat Yai District",
+          "phone": "099-185-2000, 092-253-1507",
+          "hours": "08:00 - 20:00 Daily",
+          "tag": "New"
+        }
+      ],
+      "viewAllBranches": "View All Branches",
+      "viewDetails": "View Details"
+    },
+    "cta": {
+      "title": "Ready to Experience the Difference?",
+      "subtitle": "Start your next journey with us and discover a new meaning of premium car rental.",
+      "bookNow": "Book Now",
+      "contactUs": "Contact Us"
+    }
   }
 }
