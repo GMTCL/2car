@@ -78,7 +78,145 @@
     "totalPrice": "Total Price",
     "confirmBooking": "Confirm Booking",
     "bookingSuccess": "Booking Successful",
-    "bookingDetails": "Booking Details"
+    "bookingDetails": "Booking Details",
+    "page": {
+      "title": "Booking Summary",
+      "subtitle": "Fill in your information to confirm your car rental booking",
+      "help": "Help: 02-123-4567",
+      "backToCarDetails": "Back to Car Details",
+      "incompleteData": "Incomplete Booking Data",
+      "incompleteDataMessage": "Please go back and select a car and dates again"
+    },
+    "personalInfo": {
+      "title": "Personal Information",
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "email": "Email",
+      "phone": "Phone Number",
+      "idNumber": "ID Card/Passport Number",
+      "placeholders": {
+        "firstName": "Enter your first name",
+        "lastName": "Enter your last name",
+        "email": "example@email.com",
+        "phone": "08X-XXX-XXXX",
+        "idNumber": "X-XXXX-XXXXX-XX-X"
+      },
+      "errors": {
+        "firstName": "Please enter your first name",
+        "lastName": "Please enter your last name",
+        "email": "Please enter your email",
+        "emailInvalid": "Invalid email format",
+        "phone": "Please enter your phone number",
+        "phoneInvalid": "Invalid phone number",
+        "idNumber": "Please enter your ID card or passport number"
+      }
+    },
+    "addOns": {
+      "title": "Additional Services (Optional)",
+      "subtitle": "Enhance Convenience",
+      "childSeat": {
+        "name": "Child Safety Seat",
+        "description": "High-quality, safety-standard seat for children 0-12 years (Free)",
+        "pricePerDay": "+฿{price}/day",
+        "total": "Total ฿{total}"
+      }
+    },
+    "promotion": {
+      "title": "Promotion Code",
+      "showCode": "Enter Discount Code",
+      "hideCode": "Hide Code",
+      "codeLabel": "Promotion Code",
+      "codePlaceholder": "Enter promotion code",
+      "applyButton": "Apply Code",
+      "successMessage": "Promotion code applied successfully: {code}",
+      "savings": "Save ฿{amount}",
+      "invalidCode": "Invalid or expired promotion code",
+      "availableCodes": "Available promotion codes:",
+      "codes": {
+        "save10": "SAVE10 - 10% off",
+        "save20": "SAVE20 - 20% off",
+        "newUser": "NEWUSER - ฿500 off"
+      }
+    },
+    "payment": {
+      "title": "Payment Method",
+      "securityBadge": "100% Secure",
+      "creditCard": {
+        "title": "Credit/Debit Card",
+        "security": "Secure with SSL 256-bit",
+        "secureMessage": "Your card information will be encrypted securely",
+        "cardNumber": "Card Number",
+        "cardName": "Name on Card",
+        "expiry": "Expiry Date",
+        "cvv": "CVV",
+        "cardNumberPlaceholder": "1234 5678 9012 3456",
+        "cardNamePlaceholder": "JOHN DOE",
+        "expiryPlaceholder": "MM/YY",
+        "cvvPlaceholder": "123",
+        "errors": {
+          "cardNumber": "Please enter card number",
+          "cardNumberInvalid": "Invalid card number",
+          "cardName": "Please enter name on card",
+          "expiry": "Please enter expiry date",
+          "expiryInvalid": "Invalid format (MM/YY)",
+          "cvv": "Please enter CVV",
+          "cvvInvalid": "Invalid CVV"
+        }
+      },
+      "bankTransfer": {
+        "title": "Bank Transfer",
+        "description": "Confirm booking within 24 hours",
+        "accountInfo": "Bank Account Information",
+        "bankName": "Kasikorn Bank",
+        "accountName": "Account Name",
+        "accountNumber": "Account Number",
+        "accountType": "Account Type",
+        "companyName": "2CARRENT Co., Ltd.",
+        "savings": "Savings",
+        "transferMethod": "Transfer Instructions",
+        "step1": "Transfer the amount shown",
+        "step2": "Keep the transfer slip",
+        "step3": "Send the slip to us within 24 hours",
+        "important": "Important",
+        "timeLimit": "Please transfer within 24 hours after booking to confirm your reservation"
+      },
+      "promptpay": {
+        "title": "PromptPay QR Code",
+        "description": "Scan QR to pay instantly",
+        "scanTitle": "Scan QR Code to Pay",
+        "qrMessage": "QR Code will appear after confirming information",
+        "amount": "Payment Amount: ฿{amount}",
+        "scanInstruction": "Scan QR Code with your bank app"
+      }
+    },
+    "terms": {
+      "agreementText": "I have read and agree to the",
+      "termsLink": "Terms and Conditions",
+      "and": "and",
+      "privacyLink": "Privacy Policy",
+      "companyText": "of the company and accept the car rental service terms",
+      "error": "Please accept the terms and conditions"
+    },
+    "submit": {
+      "processing": "Processing...",
+      "button": "Pay and Confirm Booking",
+      "securityMessage": "Your payment is secure with SSL encryption"
+    },
+    "summary": {
+      "title": "Order Summary",
+      "rentalDays": "Car rental for {days} days",
+      "pickupDate": "Pickup Date",
+      "returnDate": "Return Date",
+      "carRental": "Car rental fee ({days} days)",
+      "addOns": "Additional services",
+      "days": "days",
+      "basicInsurance": "Basic insurance",
+      "included": "Included",
+      "discount": "Discount ({code})",
+      "total": "Total Amount",
+      "savings": "Save ฿{amount}",
+      "vatIncluded": "Price includes VAT, no additional fees"
+    }
   },
   "car": {
     "pricePerDay": "Price per day",
@@ -333,6 +471,113 @@
       "subtitle": "Start your next journey with us and discover a new meaning of premium car rental.",
       "bookNow": "Book Now",
       "contactUs": "Contact Us"
+    }
+  },
+  "bookingSuccess": {
+    "page": {
+      "title": "Booking Completed!",
+      "subtitle": "Thank you for choosing 2CARRENT. We'll take care of your journey with the best service",
+      "bookingConfirmation": "Booking Confirmation",
+      "bookingDetails": "Your car rental details",
+      "bookingNumber": "Booking Number"
+    },
+    "customerInfo": {
+      "title": "Customer Information",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone"
+    },
+    "carInfo": {
+      "title": "Booked Car",
+      "rentalDays": "Car rental for {days} days"
+    },
+    "rentalDetails": {
+      "title": "Rental Details",
+      "pickupDate": "Pickup Date",
+      "returnDate": "Return Date",
+      "pickupTime": "Time: 09:00 AM",
+      "returnTime": "Time: 06:00 PM",
+      "location": {
+        "title": "Pickup/Return Location",
+        "branch": "2CARRENT Main Branch",
+        "address": "123 Petchkasem Road, Nong Khang Phlu, Nong Khaem, Bangkok"
+      }
+    },
+    "paymentSummary": {
+      "title": "Payment Summary",
+      "carRental": "Car rental fee ({days} days)",
+      "addOns": "Additional services:",
+      "addOnDays": "({days} days)",
+      "discount": "Discount {code}",
+      "total": "Total Payment"
+    },
+    "nextSteps": {
+      "title": "Next Steps",
+      "step1": {
+        "title": "1. Booking Confirmation",
+        "description": "You will receive a confirmation email with complete booking details"
+      },
+      "step2": {
+        "title": "2. Prepare Documents",
+        "description": "Bring your ID card/passport and driver's license on pickup day"
+      },
+      "step3": {
+        "title": "3. Receive Contact",
+        "description": "Our staff will contact you to confirm pickup time and location in advance"
+      }
+    },
+    "importantNotes": {
+      "title": "Important Notes",
+      "cancellation": {
+        "title": "Booking Cancellation:",
+        "description": "Free cancellation within 24 hours after booking. After that, fees apply according to terms"
+      },
+      "changes": {
+        "title": "Booking Changes:",
+        "description": "Date or time changes must be notified at least 24 hours in advance"
+      }
+    },
+    "actions": {
+      "backToHome": "Back to Home",
+      "bookMore": "Book More Cars",
+      "printConfirmation": "Print Confirmation",
+      "downloadReceipt": "Download Receipt",
+      "shareBooking": "Share Booking Info"
+    },
+    "share": {
+      "title": "Share via",
+      "whatsapp": "Share via WhatsApp",
+      "messenger": "Share via Messenger",
+      "email": "Share via Email"
+    },
+    "review": {
+      "title": "Share Your Experience",
+      "description": "After using our service, don't forget to share your experience and leave a review to help other customers",
+      "button": "Review and Get Discount Coupon"
+    },
+    "addOnServices": {
+      "insurance": "Additional Insurance",
+      "gps": "GPS Device",
+      "childSeat": "Child Safety Seat",
+      "driver": "Professional Driver"
+    },
+    "receipt": {
+      "title": "2CARRENT Car Rental Booking",
+      "bookingNumber": "Booking Number",
+      "customerName": "Customer Name",
+      "bookedCar": "Booked Car",
+      "rentalDate": "Rental Date",
+      "totalPayment": "Total Payment"
+    },
+    "share": {
+      "title": "Share via",
+      "whatsapp": "Share via WhatsApp",
+      "messenger": "Share via Messenger",
+      "email": "Share via Email",
+      "shareTitle": "2CARRENT Car Rental Booking",
+      "shareText": "I have successfully booked a car rental {carName} with 2CARRENT! Booking number: {bookingRef}",
+      "emailSubject": "2CARRENT Car Rental Booking",
+      "emailBody": "I have successfully booked a car rental {carName} with 2CARRENT! Booking number: {bookingRef}"
     }
   }
 }
