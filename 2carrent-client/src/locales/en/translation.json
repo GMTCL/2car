@@ -256,8 +256,148 @@
     "returnLocation": "Return Location",
     "totalPrice": "Total Price",
     "confirmBooking": "Confirm Booking",
-    "bookingSuccess": "Booking Success",
-    "bookingDetails": "Booking Details"
+
+    "bookingSuccess": "Booking Successful",
+    "bookingDetails": "Booking Details",
+    "page": {
+      "title": "Booking Summary",
+      "subtitle": "Fill in your information to confirm your car rental booking",
+      "help": "Help: 02-123-4567",
+      "backToCarDetails": "Back to Car Details",
+      "incompleteData": "Incomplete Booking Data",
+      "incompleteDataMessage": "Please go back and select a car and dates again"
+    },
+    "personalInfo": {
+      "title": "Personal Information",
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "email": "Email",
+      "phone": "Phone Number",
+      "idNumber": "ID Card/Passport Number",
+      "placeholders": {
+        "firstName": "Enter your first name",
+        "lastName": "Enter your last name",
+        "email": "example@email.com",
+        "phone": "08X-XXX-XXXX",
+        "idNumber": "X-XXXX-XXXXX-XX-X"
+      },
+      "errors": {
+        "firstName": "Please enter your first name",
+        "lastName": "Please enter your last name",
+        "email": "Please enter your email",
+        "emailInvalid": "Invalid email format",
+        "phone": "Please enter your phone number",
+        "phoneInvalid": "Invalid phone number",
+        "idNumber": "Please enter your ID card or passport number"
+      }
+    },
+    "addOns": {
+      "title": "Additional Services (Optional)",
+      "subtitle": "Enhance Convenience",
+      "childSeat": {
+        "name": "Child Safety Seat",
+        "description": "High-quality, safety-standard seat for children 0-12 years (Free)",
+        "pricePerDay": "+฿{price}/day",
+        "total": "Total ฿{total}"
+      }
+    },
+    "promotion": {
+      "title": "Promotion Code",
+      "showCode": "Enter Discount Code",
+      "hideCode": "Hide Code",
+      "codeLabel": "Promotion Code",
+      "codePlaceholder": "Enter promotion code",
+      "applyButton": "Apply Code",
+      "successMessage": "Promotion code applied successfully: {code}",
+      "savings": "Save ฿{amount}",
+      "invalidCode": "Invalid or expired promotion code",
+      "availableCodes": "Available promotion codes:",
+      "codes": {
+        "save10": "SAVE10 - 10% off",
+        "save20": "SAVE20 - 20% off",
+        "newUser": "NEWUSER - ฿500 off"
+      }
+    },
+    "payment": {
+      "title": "Payment Method",
+      "securityBadge": "100% Secure",
+      "creditCard": {
+        "title": "Credit/Debit Card",
+        "security": "Secure with SSL 256-bit",
+        "secureMessage": "Your card information will be encrypted securely",
+        "cardNumber": "Card Number",
+        "cardName": "Name on Card",
+        "expiry": "Expiry Date",
+        "cvv": "CVV",
+        "cardNumberPlaceholder": "1234 5678 9012 3456",
+        "cardNamePlaceholder": "JOHN DOE",
+        "expiryPlaceholder": "MM/YY",
+        "cvvPlaceholder": "123",
+        "errors": {
+          "cardNumber": "Please enter card number",
+          "cardNumberInvalid": "Invalid card number",
+          "cardName": "Please enter name on card",
+          "expiry": "Please enter expiry date",
+          "expiryInvalid": "Invalid format (MM/YY)",
+          "cvv": "Please enter CVV",
+          "cvvInvalid": "Invalid CVV"
+        }
+      },
+      "bankTransfer": {
+        "title": "Bank Transfer",
+        "description": "Confirm booking within 24 hours",
+        "accountInfo": "Bank Account Information",
+        "bankName": "Kasikorn Bank",
+        "accountName": "Account Name",
+        "accountNumber": "Account Number",
+        "accountType": "Account Type",
+        "companyName": "2CARRENT Co., Ltd.",
+        "savings": "Savings",
+        "transferMethod": "Transfer Instructions",
+        "step1": "Transfer the amount shown",
+        "step2": "Keep the transfer slip",
+        "step3": "Send the slip to us within 24 hours",
+        "important": "Important",
+        "timeLimit": "Please transfer within 24 hours after booking to confirm your reservation"
+      },
+      "promptpay": {
+        "title": "PromptPay QR Code",
+        "description": "Scan QR to pay instantly",
+        "scanTitle": "Scan QR Code to Pay",
+        "qrMessage": "QR Code will appear after confirming information",
+        "amount": "Payment Amount: ฿{amount}",
+        "scanInstruction": "Scan QR Code with your bank app"
+      }
+    },
+    "terms": {
+      "agreementText": "I have read and agree to the",
+      "termsLink": "Terms and Conditions",
+      "and": "and",
+      "privacyLink": "Privacy Policy",
+      "companyText": "of the company and accept the car rental service terms",
+      "error": "Please accept the terms and conditions"
+    },
+    "submit": {
+      "processing": "Processing...",
+      "button": "Pay and Confirm Booking",
+      "securityMessage": "Your payment is secure with SSL encryption"
+    },
+    "summary": {
+      "title": "Order Summary",
+      "rentalDays": "Car rental for {days} days",
+      "pickupDate": "Pickup Date",
+      "returnDate": "Return Date",
+      "carRental": "Car rental fee ({days} days)",
+      "addOns": "Additional services",
+      "days": "days",
+      "basicInsurance": "Basic insurance",
+      "included": "Included",
+      "discount": "Discount ({code})",
+      "total": "Total Amount",
+      "savings": "Save ฿{amount}",
+      "vatIncluded": "Price includes VAT, no additional fees"
+    }
+
   },
   "car": {
     "pricePerDay": "Price per day",
@@ -585,6 +725,347 @@
       "pty": "Pattaya",
       "hhq": "Hua Hin",
       "kbv": "Krabi"
+    }
+  },
+  "corporate": {
+    "hero": {
+      "tag": "For Corporate",
+      "title": "Corporate Car Rental Services to Match Every Business Need",
+      "description": "A full-service car rental solution for organizations of all sizes to reduce costs, increase efficiency, and boost flexibility.",
+      "contactButton": "Contact Corporate Team",
+      "viewPackages": "View Corporate Packages"
+    },
+    "form": {
+      "title": "Get Exclusive Corporate Offers",
+      "companyName": "Company Name",
+      "contactName": "Contact Name",
+      "position": "Position",
+      "email": "Email",
+      "phone": "Phone Number",
+      "carAmount": "Number of Vehicles Needed",
+      "selectCarAmount": "Select Number of Vehicles",
+      "carAmountOptions": {
+        "1-3": "1–3 cars",
+        "4-10": "4–10 cars",
+        "11-20": "11–20 cars",
+        "21+": "More than 20 cars"
+      },
+      "submitQuote": "Request a Quote"
+    },
+    "benefitsSection": {
+      "title": "Benefits of Corporate Car Rental",
+      "description": "Renting with us helps increase efficiency and reduce operating costs for your business.",
+      "items": [
+        {
+          "title": "Cost Saving",
+          "description": "Reduce the burden of new car purchases, maintenance, and depreciation."
+        },
+        {
+          "title": "Risk Reduction",
+          "description": "Avoid risk from car value depreciation and unexpected repairs."
+        },
+        {
+          "title": "Flexibility",
+          "description": "Easily scale fleet size to match your changing business needs."
+        },
+        {
+          "title": "Time Saving",
+          "description": "Let our team handle maintenance, tax renewals, and insurance."
+        }
+      ]
+    },
+    "fleetSection": {
+      "title": "Diverse Fleet Options",
+      "description": "We offer various car models tailored to your business needs.",
+      "exampleLabel": "Example cars in group:"
+    },
+    "fleet": {
+      "executive": {
+        "title": "Executive Sedans",
+        "description": "Premium executive vehicles focusing on luxury, comfort, and professional image."
+      },
+      "van": {
+        "title": "Passenger Vans",
+        "description": "Perfect for team travel, accommodating multiple passengers with cargo space."
+      },
+      "suv": {
+        "title": "Multi-Purpose SUVs",
+        "description": "Versatile vehicles for businesses requiring flexibility in various usage scenarios."
+      }
+    },
+    "packageSection": {
+      "title": "Corporate Packages",
+      "description": "Choose the package that fits your business size and needs.",
+      "recommended": "Recommended for Enterprises",
+      "contactUs": "Contact Us"
+    },
+    "packages": {
+      "basic": {
+        "title": "Basic Package",
+        "description": "Suitable for small businesses seeking flexibility.",
+        "price": "Starting from 18,000 THB/month",
+        "features": [
+          "Long-term rental 1-3 vehicles",
+          "Scheduled maintenance service",
+          "Class 1 insurance",
+          "Replacement vehicles during repairs"
+        ]
+      },
+      "professional": {
+        "title": "Professional Package",
+        "description": "For organizations requiring professional standards.",
+        "price": "Starting from 45,000 THB/month",
+        "features": [
+          "Long-term rental 3-10 vehicles",
+          "Diverse vehicle models to choose from",
+          "Driver service (additional)",
+          "GPS vehicle tracking system",
+          "Monthly usage reports",
+          "Premium Class 1 insurance"
+        ]
+      },
+      "enterprise": {
+        "title": "Enterprise Package",
+        "description": "Solution for large organizations.",
+        "price": "Contact for special pricing",
+        "features": [
+          "Rental of more than 10 vehicles",
+          "Customized packages based on requirements",
+          "Comprehensive fleet management service",
+          "Intelligent reporting system",
+          "Dedicated corporate customer care team"
+        ]
+      }
+    },
+    "featuresSection": {
+      "title": "Boost Your Business Operations",
+      "description": "We understand business needs and offer tailored rental services.",
+      "features": [
+        {
+          "title": "Flexible Contracts",
+          "description": "Choose contract lengths from 1 month to 5 years, tailored to your business."
+        },
+        {
+          "title": "Diverse Fleet",
+          "description": "Choose from executive sedans, vans, SUVs and more."
+        },
+        {
+          "title": "All-Inclusive Maintenance",
+          "description": "We handle all service, registration, and insurance for you."
+        },
+        {
+          "title": "Corporate Pricing",
+          "description": "Get special prices for long-term and multi-vehicle rentals."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Ready to elevate your vehicle management?",
+      "description": "Contact our experts today to receive consultation and custom offers for your business.",
+      "contact": "Contact Us",
+      "about": "Learn More About Us"
+    }
+  },
+  "about": {
+    "hero": {
+      "tag": "Leading Car Rental Service in Thailand",
+      "title": "About",
+      "titleHighlight": "2CARRENT",
+      "subtitle": "We are the leader in creating exceptional car rental experiences with cutting-edge technology, premium service, and commitment to delivering excellence for every journey.",
+      "stats": {
+        "experience": "Years Experience",
+        "vehicles": "Vehicles in Service",
+        "customers": "Satisfied Customers",
+        "service": "24/7 Service"
+      }
+    },
+    "story": {
+      "tag": "Our Story",
+      "title": "From the Beginning to",
+      "titleHighlight": "Excellence",
+      "paragraphs": [
+        "Founded in 2015 with a vision to revolutionize car rental services in Thailand, we started with the belief that car rental should be a simple, convenient, and impressive experience.",
+        "From starting with just 10 cars, we have grown into a network covering all of Thailand, with a diverse fleet of over 500 carefully selected vehicles.",
+        "Today, we remain committed to our original principles: providing service beyond expectations, building trust, and being a reliable partner for every journey."
+      ],
+      "features": {
+        "vehicles": "Vehicles",
+        "service": "Professional Service",
+        "pricing": "Transparent Pricing"
+      },
+      "commitment": {
+        "title": "Our Commitment",
+        "description": "We continuously develop and improve our services to provide the best experience for all customers."
+      }
+    },
+    "vision": {
+      "tag": "Vision and Values",
+      "title": "Foundation of",
+      "titleHighlight": "Excellence",
+      "subtitle": "We are committed to creating new industry standards for car rental by combining technology, innovation, and premium service.",
+      "cards": [
+        {
+          "title": "Unlimited Quality",
+          "content": "Every vehicle undergoes strict inspection with modern maintenance systems."
+        },
+        {
+          "title": "Service Beyond Expectations",
+          "content": "Professional team ready to provide consultation and care for all needs with heart."
+        },
+        {
+          "title": "Future Innovation",
+          "content": "We invest in the latest technology and continuously develop our systems."
+        }
+      ],
+      "learnMore": "Learn More"
+    },
+    "locations": {
+      "tag": "Nationwide Branches",
+      "title": "Network",
+      "titleHighlight": "Covering All of Thailand",
+      "subtitle": "Ready to serve in every major province with local teams who understand the specific needs of each area.",
+      "labels": {
+        "phone": "Phone:",
+        "openingHours": "Opening Hours:"
+      },
+      "branches": [
+        {
+          "title": "Suan Luang R.9 Branch",
+          "location": "Chaloem Phrakiat R.9 Road, Nong Bon, Prawet, Bangkok 10250 (Big C Suan Luang R9)",
+          "phone": "099-185-2000, 092-253-1507",
+          "hours": "08:00 - 20:00 Daily",
+          "tag": "Main Branch"
+        },
+        {
+          "title": "Don Mueang Airport Branch",
+          "location": "Don Mueang Airport Road, Hat Yai District, Songkhla 94140",
+          "phone": "099-185-2000, 092-253-1507",
+          "hours": "08:00 - 20:00 Daily",
+          "tag": "Popular"
+        },
+        {
+          "title": "Hat Yai Branch",
+          "location": "46/1 Hat Yai Village, Khuan Lang, Hat Yai District",
+          "phone": "099-185-2000, 092-253-1507",
+          "hours": "08:00 - 20:00 Daily",
+          "tag": "New"
+        }
+      ],
+      "viewAllBranches": "View All Branches",
+      "viewDetails": "View Details"
+    },
+    "cta": {
+      "title": "Ready to Experience the Difference?",
+      "subtitle": "Start your next journey with us and discover a new meaning of premium car rental.",
+      "bookNow": "Book Now",
+      "contactUs": "Contact Us"
+    }
+  },
+  "bookingSuccess": {
+    "page": {
+      "title": "Booking Completed!",
+      "subtitle": "Thank you for choosing 2CARRENT. We'll take care of your journey with the best service",
+      "bookingConfirmation": "Booking Confirmation",
+      "bookingDetails": "Your car rental details",
+      "bookingNumber": "Booking Number"
+    },
+    "customerInfo": {
+      "title": "Customer Information",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone"
+    },
+    "carInfo": {
+      "title": "Booked Car",
+      "rentalDays": "Car rental for {days} days"
+    },
+    "rentalDetails": {
+      "title": "Rental Details",
+      "pickupDate": "Pickup Date",
+      "returnDate": "Return Date",
+      "pickupTime": "Time: 09:00 AM",
+      "returnTime": "Time: 06:00 PM",
+      "location": {
+        "title": "Pickup/Return Location",
+        "branch": "2CARRENT Main Branch",
+        "address": "123 Petchkasem Road, Nong Khang Phlu, Nong Khaem, Bangkok"
+      }
+    },
+    "paymentSummary": {
+      "title": "Payment Summary",
+      "carRental": "Car rental fee ({days} days)",
+      "addOns": "Additional services:",
+      "addOnDays": "({days} days)",
+      "discount": "Discount {code}",
+      "total": "Total Payment"
+    },
+    "nextSteps": {
+      "title": "Next Steps",
+      "step1": {
+        "title": "1. Booking Confirmation",
+        "description": "You will receive a confirmation email with complete booking details"
+      },
+      "step2": {
+        "title": "2. Prepare Documents",
+        "description": "Bring your ID card/passport and driver's license on pickup day"
+      },
+      "step3": {
+        "title": "3. Receive Contact",
+        "description": "Our staff will contact you to confirm pickup time and location in advance"
+      }
+    },
+    "importantNotes": {
+      "title": "Important Notes",
+      "cancellation": {
+        "title": "Booking Cancellation:",
+        "description": "Free cancellation within 24 hours after booking. After that, fees apply according to terms"
+      },
+      "changes": {
+        "title": "Booking Changes:",
+        "description": "Date or time changes must be notified at least 24 hours in advance"
+      }
+    },
+    "actions": {
+      "backToHome": "Back to Home",
+      "bookMore": "Book More Cars",
+      "printConfirmation": "Print Confirmation",
+      "downloadReceipt": "Download Receipt",
+      "shareBooking": "Share Booking Info"
+    },
+    "share": {
+      "title": "Share via",
+      "whatsapp": "Share via WhatsApp",
+      "messenger": "Share via Messenger",
+      "email": "Share via Email"
+    },
+    "review": {
+      "title": "Share Your Experience",
+      "description": "After using our service, don't forget to share your experience and leave a review to help other customers",
+      "button": "Review and Get Discount Coupon"
+    },
+    "addOnServices": {
+      "insurance": "Additional Insurance",
+      "gps": "GPS Device",
+      "childSeat": "Child Safety Seat",
+      "driver": "Professional Driver"
+    },
+    "receipt": {
+      "title": "2CARRENT Car Rental Booking",
+      "bookingNumber": "Booking Number",
+      "customerName": "Customer Name",
+      "bookedCar": "Booked Car",
+      "rentalDate": "Rental Date",
+      "totalPayment": "Total Payment"
+    },
+    "share": {
+      "title": "Share via",
+      "whatsapp": "Share via WhatsApp",
+      "messenger": "Share via Messenger",
+      "email": "Share via Email",
+      "shareTitle": "2CARRENT Car Rental Booking",
+      "shareText": "I have successfully booked a car rental {carName} with 2CARRENT! Booking number: {bookingRef}",
+      "emailSubject": "2CARRENT Car Rental Booking",
+      "emailBody": "I have successfully booked a car rental {carName} with 2CARRENT! Booking number: {bookingRef}"
     }
   }
 }

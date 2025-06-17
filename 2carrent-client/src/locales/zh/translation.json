@@ -465,6 +465,7 @@
       "viewOtherCars": "查看其他车辆"
     },
     "booking": {
+
       "title": "预订此车",
       "priceSummary": {
         "perDay": "每天",
@@ -519,6 +520,159 @@
       "maxPower": "最大功率",
       "maxTorque": "最大扭矩",
       "drivetrain": "传动系统",
+
+      "bookNow": "立即预订",
+      "pickupDate": "取车日期",
+      "returnDate": "还车日期",
+      "pickupLocation": "取车地点",
+      "returnLocation": "还车地点",
+      "totalPrice": "总价",
+      "confirmBooking": "确认预订",
+      "bookingSuccess": "预订成功",
+      "bookingDetails": "预订详情",
+      "page": {
+        "title": "预订摘要",
+        "subtitle": "填写您的信息以确认租车预订",
+        "help": "帮助: 02-123-4567",
+        "backToCarDetails": "返回车辆详情",
+        "incompleteData": "预订数据不完整",
+        "incompleteDataMessage": "请返回重新选择车辆和日期"
+      },
+      "personalInfo": {
+        "title": "个人信息",
+        "firstName": "名字",
+        "lastName": "姓氏",
+        "email": "邮箱",
+        "phone": "电话号码",
+        "idNumber": "身份证/护照号码",
+        "placeholders": {
+          "firstName": "输入您的名字",
+          "lastName": "输入您的姓氏",
+          "email": "example@email.com",
+          "phone": "08X-XXX-XXXX",
+          "idNumber": "X-XXXX-XXXXX-XX-X"
+        },
+        "errors": {
+          "firstName": "请输入您的名字",
+          "lastName": "请输入您的姓氏",
+          "email": "请输入您的邮箱",
+          "emailInvalid": "邮箱格式不正确",
+          "phone": "请输入您的电话号码",
+          "phoneInvalid": "电话号码不正确",
+          "idNumber": "请输入您的身份证或护照号码"
+        }
+      },
+      "addOns": {
+        "title": "附加服务（可选）",
+        "subtitle": "提升便利性",
+        "childSeat": {
+          "name": "儿童安全座椅",
+          "description": "高品质、安全标准的座椅，适用于0-12岁儿童（免费）",
+          "pricePerDay": "+฿{price}/天",
+          "total": "总计 ฿{total}"
+        }
+      },
+      "promotion": {
+        "title": "促销代码",
+        "showCode": "输入折扣代码",
+        "hideCode": "隐藏代码",
+        "codeLabel": "促销代码",
+        "codePlaceholder": "输入促销代码",
+        "applyButton": "使用代码",
+        "successMessage": "促销代码应用成功: {code}",
+        "savings": "节省 ฿{amount}",
+        "invalidCode": "促销代码无效或已过期",
+        "availableCodes": "可用的促销代码:",
+        "codes": {
+          "save10": "SAVE10 - 9折优惠",
+          "save20": "SAVE20 - 8折优惠",
+          "newUser": "NEWUSER - 减฿500"
+        }
+      },
+      "payment": {
+        "title": "支付方式",
+        "securityBadge": "100%安全",
+        "creditCard": {
+          "title": "信用卡/借记卡",
+          "security": "SSL 256位加密安全",
+          "secureMessage": "您的卡片信息将被安全加密",
+          "cardNumber": "卡号",
+          "cardName": "持卡人姓名",
+          "expiry": "有效期",
+          "cvv": "CVV",
+          "cardNumberPlaceholder": "1234 5678 9012 3456",
+          "cardNamePlaceholder": "JOHN DOE",
+          "expiryPlaceholder": "MM/YY",
+          "cvvPlaceholder": "123",
+          "errors": {
+            "cardNumber": "请输入卡号",
+            "cardNumberInvalid": "卡号不正确",
+            "cardName": "请输入持卡人姓名",
+            "expiry": "请输入有效期",
+            "expiryInvalid": "格式不正确 (MM/YY)",
+            "cvv": "请输入CVV",
+            "cvvInvalid": "CVV不正确"
+          }
+        },
+        "bankTransfer": {
+          "title": "银行转账",
+          "description": "24小时内确认预订",
+          "accountInfo": "银行账户信息",
+          "bankName": "开泰银行",
+          "accountName": "账户名称",
+          "accountNumber": "账号",
+          "accountType": "账户类型",
+          "companyName": "2CARRENT有限公司",
+          "savings": "储蓄账户",
+          "transferMethod": "转账说明",
+          "step1": "按显示金额转账",
+          "step2": "保留转账凭证",
+          "step3": "24小时内将凭证发送给我们",
+          "important": "重要",
+          "timeLimit": "请在预订后24小时内转账以确认您的预订"
+        },
+        "promptpay": {
+          "title": "PromptPay二维码",
+          "description": "扫描二维码即时支付",
+          "scanTitle": "扫描二维码支付",
+          "qrMessage": "确认信息后显示二维码",
+          "amount": "支付金额: ฿{amount}",
+          "scanInstruction": "使用银行应用扫描二维码"
+        }
+      },
+      "terms": {
+        "agreementText": "我已阅读并同意",
+        "termsLink": "条款和条件",
+        "and": "和",
+        "privacyLink": "隐私政策",
+        "companyText": "公司的条款，并接受租车服务条款",
+        "error": "请接受条款和条件"
+      },
+      "submit": {
+        "processing": "处理中...",
+        "button": "支付并确认预订",
+        "securityMessage": "您的支付通过SSL加密保护"
+      },
+      "summary": {
+        "title": "订单摘要",
+        "rentalDays": "租车{days}天",
+        "pickupDate": "取车日期",
+        "returnDate": "还车日期",
+        "carRental": "租车费用({days}天)",
+        "addOns": "附加服务",
+        "days": "天",
+        "basicInsurance": "基本保险",
+        "included": "已包含",
+        "discount": "折扣({code})",
+        "total": "总金额",
+        "savings": "节省 ฿{amount}",
+        "vatIncluded": "价格包含增值税，无额外费用"
+      }
+    },
+    "car": {
+      "pricePerDay": "每日价格",
+      "perDay": "天",
+
       "transmission": "变速箱",
       "fuelConsumption": "燃油消耗",
       "fuelTank": "油箱容量",
@@ -547,6 +701,7 @@
         "title": "取车并开始旅程",
         "description": "在您选择的分店取车或让我们将车送到您指定的地点，开始您的完美旅程"
       }
+
     },
     "cta": {
       "title": "今天就与2CARRENT开始您的旅程",
@@ -585,6 +740,349 @@
       "pty": "芭堤雅",
       "hhq": "华欣",
       "kbv": "甲米"
+
+      
+    },
+    "corporate": {
+      "hero": {
+        "tag": "企业专属",
+        "title": "企业汽车租赁服务 满足所有商业需求",
+        "description": "为各类企业提供一站式汽车租赁方案，降低成本、提高效率、增强灵活性。",
+        "contactButton": "联系企业客户专员",
+        "viewPackages": "查看企业套餐"
+      },
+      "form": {
+        "title": "获取企业专属优惠",
+        "companyName": "公司名称",
+        "contactName": "联系人姓名",
+        "position": "职位",
+        "email": "电子邮箱",
+        "phone": "电话号码",
+        "carAmount": "所需车辆数量",
+        "selectCarAmount": "选择车辆数量",
+        "carAmountOptions": {
+          "1-3": "1–3 辆",
+          "4-10": "4–10 辆",
+          "11-20": "11–20 辆",
+          "21+": "超过 20 辆"
+        },
+        "submitQuote": "获取报价"
+      },
+      "benefitsSection": {
+        "title": "企业租车优势",
+        "description": "租车帮助企业提升效率并降低运营成本。",
+        "items": [
+          {
+            "title": "节省成本",
+            "description": "减少购车、维护和车辆折旧的负担。"
+          },
+          {
+            "title": "降低风险",
+            "description": "避免车辆贬值和意外维修带来的风险。"
+          },
+          {
+            "title": "高度灵活",
+            "description": "根据业务变化灵活调整车队规模。"
+          },
+          {
+            "title": "节省时间",
+            "description": "我们的团队为您处理所有保养、年检和保险事务。"
+          }
+        ]
+      },
+      "fleetSection": {
+        "title": "多样化车型选择",
+        "description": "我们提供多种车型以满足不同企业的需求。",
+        "exampleLabel": "车型示例："
+      },
+      "fleet": {
+        "executive": {
+          "title": "行政轿车",
+          "description": "高端行政车辆，注重豪华、舒适和专业形象。"
+        },
+        "van": {
+          "title": "商务客车",
+          "description": "适合团队出行，可容纳多名乘客并提供行李空间。"
+        },
+        "suv": {
+          "title": "多功能SUV",
+          "description": "适用于需要灵活使用场景的企业。"
+        }
+      },
+      "packageSection": {
+        "title": "企业租车套餐",
+        "description": "选择最适合贵公司规模与需求的套餐。",
+        "recommended": "推荐套餐",
+        "contactUs": "联系我们"
+      },
+      "packages": {
+        "basic": {
+          "title": "基础套餐",
+          "description": "适合寻求灵活性的小型企业。",
+          "price": "起价 18,000 泰铢/月",
+          "features": [
+            "长期租赁 1-3 辆",
+            "定期保养服务",
+            "一级保险",
+            "维修期间提供替代车辆"
+          ]
+        },
+        "professional": {
+          "title": "专业套餐",
+          "description": "适合需要专业标准的组织。",
+          "price": "起价 45,000 泰铢/月",
+          "features": [
+            "长期租赁 3-10 辆",
+            "多种车型选择",
+            "司机服务（额外收费）",
+            "GPS车辆跟踪系统",
+            "月度使用报告",
+            "高级一级保险"
+          ]
+        },
+        "enterprise": {
+          "title": "企业套餐",
+          "description": "大型企业解决方案。",
+          "price": "联系获取特殊价格",
+          "features": [
+            "租赁超过 10 辆车辆",
+            "根据需求定制套餐",
+            "全方位车队管理服务",
+            "智能报告系统",
+            "专属企业客户服务团队"
+          ]
+        }
+      },
+      "featuresSection": {
+        "title": "优化您的业务运营",
+        "description": "我们了解企业需求，提供量身定制的租赁服务。",
+        "features": [
+          {
+            "title": "灵活合同",
+            "description": "提供 1 个月至 5 年的租期选择，满足不同企业需求。"
+          },
+          {
+            "title": "多样车型",
+            "description": "包括行政轿车、商务车、SUV 等多种车型可选。"
+          },
+          {
+            "title": "全方位维护服务",
+            "description": "我们提供维修、年检、保险等一站式服务。"
+          },
+          {
+            "title": "企业专属价格",
+            "description": "享受长期及多辆租赁的专属优惠价格。"
+          }
+        ]
+      },
+      "cta": {
+        "title": "准备好提升您的车辆管理水平了吗？",
+        "description": "立即联系专业团队，获取专属方案与咨询服务。",
+        "contact": "立即联系",
+        "about": "了解更多关于我们"
+      }
+    },
+    "about": {
+      "hero": {
+        "tag": "泰国租车服务领导者",
+        "title": "关于",
+        "titleHighlight": "2CARRENT",
+        "subtitle": "我们是创造卓越租车体验的领导者，拥有尖端技术、优质服务和为每次旅程提供卓越体验的承诺。",
+        "stats": {
+          "experience": "年经验",
+          "vehicles": "服务车辆",
+          "customers": "满意客户",
+          "service": "24/7服务"
+        }
+      },
+      "story": {
+        "tag": "我们的故事",
+        "title": "从开始到",
+        "titleHighlight": "卓越",
+        "paragraphs": [
+          "成立于2015年，我们怀着革新泰国租车服务的愿景，相信租车应该是一种简单、便捷且令人印象深刻的体验。",
+          "从仅有的10辆车开始，我们已经发展成为覆盖整个泰国的网络，拥有超过500辆精心挑选的多样化车队。",
+          "今天，我们仍然坚持我们的原始原则：提供超出期望的服务，建立信任，成为每次旅程的可靠合作伙伴。"
+        ],
+        "features": {
+          "vehicles": "车辆",
+          "service": "专业服务",
+          "pricing": "透明定价"
+        },
+        "commitment": {
+          "title": "我们的承诺",
+          "description": "我们持续发展和改进服务，为所有客户提供最佳体验。"
+        }
+      },
+      "vision": {
+        "tag": "愿景和价值观",
+        "title": "卓越的",
+        "titleHighlight": "基础",
+        "subtitle": "我们致力于通过结合技术、创新和优质服务来创建租车行业的新标准。",
+        "cards": [
+          {
+            "title": "无限品质",
+            "content": "每辆车都经过严格检查，配备现代化维护系统。"
+          },
+          {
+            "title": "超越期望的服务",
+            "content": "专业团队随时准备提供咨询和贴心服务。"
+          },
+          {
+            "title": "未来创新",
+            "content": "我们投资最新技术并持续开发系统。"
+          }
+        ],
+        "learnMore": "了解更多"
+      },
+      "locations": {
+        "tag": "全国分支机构",
+        "title": "网络",
+        "titleHighlight": "覆盖全泰国",
+        "subtitle": "准备在各省份提供服务，拥有了解每个地区特定需求的本地团队。",
+        "labels": {
+          "phone": "电话:",
+          "openingHours": "营业时间:"
+        },
+        "branches": [
+          {
+            "title": "素安朗R.9分行",
+            "location": "查隆帕拉吉特R.9路，农本，帕威特，曼谷10250（Big C素安朗R9）",
+            "phone": "099-185-2000, 092-253-1507",
+            "hours": "每日08:00-20:00",
+            "tag": "主分行"
+          },
+          {
+            "title": "廊曼机场分行",
+            "location": "廊曼机场路，合艾区，宋卡94140",
+            "phone": "099-185-2000, 092-253-1507",
+            "hours": "每日08:00-20:00",
+            "tag": "热门"
+          },
+          {
+            "title": "合艾分行",
+            "location": "合艾村46/1，宽朗，合艾区",
+            "phone": "099-185-2000, 092-253-1507",
+            "hours": "每日08:00-20:00",
+            "tag": "新开"
+          }
+        ],
+        "viewAllBranches": "查看所有分行",
+        "viewDetails": "查看详情"
+      },
+      "cta": {
+        "title": "准备好体验不同了吗？",
+        "subtitle": "与我们开始您的下一次旅程，发现优质租车的新含义。",
+        "bookNow": "立即预订",
+        "contactUs": "联系我们"
+      }
+    },
+    "bookingSuccess": {
+      "page": {
+        "title": "预订完成！",
+        "subtitle": "感谢您选择2CARRENT。我们将以最优质的服务照顾您的旅程",
+        "bookingConfirmation": "预订确认",
+        "bookingDetails": "您的租车详情",
+        "bookingNumber": "预订编号"
+      },
+      "customerInfo": {
+        "title": "客户信息",
+        "name": "姓名",
+        "email": "邮箱",
+        "phone": "电话"
+      },
+      "carInfo": {
+        "title": "预订车辆",
+        "rentalDays": "租车 {days} 天"
+      },
+      "rentalDetails": {
+        "title": "租车详情",
+        "pickupDate": "取车日期",
+        "returnDate": "还车日期",
+        "pickupTime": "时间：上午09:00",
+        "returnTime": "时间：下午06:00",
+        "location": {
+          "title": "取车/还车地点",
+          "branch": "2CARRENT主店",
+          "address": "曼谷农堪区农康普路123号"
+        }
+      },
+      "paymentSummary": {
+        "title": "付款摘要",
+        "carRental": "租车费用（{days}天）",
+        "addOns": "附加服务：",
+        "addOnDays": "（{days}天）",
+        "discount": "折扣 {code}",
+        "total": "总付款"
+      },
+      "nextSteps": {
+        "title": "后续步骤",
+        "step1": {
+          "title": "1. 预订确认",
+          "description": "您将收到包含完整预订详情的确认邮件"
+        },
+        "step2": {
+          "title": "2. 准备文件",
+          "description": "取车当天请携带身份证/护照和驾驶证"
+        },
+        "step3": {
+          "title": "3. 接收联系",
+          "description": "我们的工作人员将提前联系您确认取车时间和地点"
+        }
+      },
+      "importantNotes": {
+        "title": "重要提示",
+        "cancellation": {
+          "title": "预订取消：",
+          "description": "预订后24小时内可免费取消。之后将按条款收取费用"
+        },
+        "changes": {
+          "title": "预订变更：",
+          "description": "日期或时间变更必须至少提前24小时通知"
+        }
+      },
+      "actions": {
+        "backToHome": "返回首页",
+        "bookMore": "预订更多车辆",
+        "printConfirmation": "打印确认单",
+        "downloadReceipt": "下载收据",
+        "shareBooking": "分享预订信息"
+      },
+      "share": {
+        "title": "通过以下方式分享",
+        "whatsapp": "通过WhatsApp分享",
+        "messenger": "通过Messenger分享",
+        "email": "通过邮件分享"
+      },
+      "review": {
+        "title": "分享您的体验",
+        "description": "使用我们的服务后，别忘了分享您的体验并留下评论来帮助其他客户",
+        "button": "评论并获得折扣券"
+      },
+      "addOnServices": {
+        "insurance": "附加保险",
+        "gps": "GPS设备",
+        "childSeat": "儿童安全座椅",
+        "driver": "专业司机"
+      },
+      "receipt": {
+        "title": "2CARRENT租车预订",
+        "bookingNumber": "预订编号",
+        "customerName": "客户姓名",
+        "bookedCar": "预订车辆",
+        "rentalDate": "租车日期",
+        "totalPayment": "总付款"
+      },
+      "share": {
+        "title": "通过以下方式分享",
+        "whatsapp": "通过WhatsApp分享",
+        "messenger": "通过Messenger分享",
+        "email": "通过邮件分享",
+        "shareTitle": "2CARRENT租车预订",
+        "shareText": "我已经成功预订了{carName}与2CARRENT！预订编号：{bookingRef}",
+        "emailSubject": "2CARRENT租车预订",
+        "emailBody": "我已经成功预订了{carName}与2CARRENT！预订编号：{bookingRef}"
+
     }
   }
 }
