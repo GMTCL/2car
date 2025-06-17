@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import {
   getCarModelById,
   getConditionsIncluded,
@@ -38,6 +39,7 @@ import {
 } from "react-icons/fa";
 
 const CarDetail = () => {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const [car, setCar] = useState(null);
@@ -59,18 +61,18 @@ const CarDetail = () => {
   const branches = [
     {
       id: "suvarnabhumi",
-      name: "สาขาสุวรรณภูมิ",
-      address: "จ.สมุทรปราการ",
+      name: t("carDetails.branches.suvarnabhumi"),
+      address: t("carDetails.branches.suvarnabhumiAddress"),
     },
     {
       id: "donmueang",
-      name: "สาขาดอนเมือง",
-      address: "กรุงเทพฯ",
+      name: t("carDetails.branches.donmueang"),
+      address: t("carDetails.branches.donmueangAddress"),
     },
     {
       id: "hatyai",
-      name: "สาขาหาดใหญ่",
-      address: "จ.สงขลา",
+      name: t("carDetails.branches.hatyai"),
+      address: t("carDetails.branches.hatyaiAddress"),
     },
   ];
 
@@ -217,12 +219,12 @@ const CarDetail = () => {
           };
           setCar(formattedCar);
         } else {
-          setError("ไม่พบข้อมูลรถ");
+          setError(t("carDetails.error.carNotFound"));
         }
       } catch (err) {
         console.error("Error fetching car details:", err);
         setError(
-          err.response?.data?.message || "เกิดข้อผิดพลาดในการดึงข้อมูลรถ"
+          err.response?.data?.message || t("carDetails.error.fetchError")
         );
       } finally {
         setLoading(false);
@@ -230,7 +232,7 @@ const CarDetail = () => {
     };
 
     fetchCarDetails();
-  }, [id]);
+  }, [id, t]);
 
   useEffect(() => {
     // คำนวณจำนวนวันเมื่อวันที่หรือเวลาเปลี่ยน
@@ -277,7 +279,7 @@ const CarDetail = () => {
       !returnTime ||
       !selectedBranch
     ) {
-      alert("กรุณากรอกข้อมูลให้ครบถ้วน");
+      alert(t("carDetails.booking.validation.completeInfo"));
       return;
     }
 
@@ -308,7 +310,7 @@ const CarDetail = () => {
       });
     } else {
       navigator.clipboard.writeText(window.location.href);
-      alert("ลิงก์ถูกคัดลอกแล้ว!");
+      alert(t("common.linkCopied"));
     }
   };
 
@@ -360,7 +362,7 @@ const CarDetail = () => {
             <FaCar className="text-4xl text-red-500" />
           </div>
           <h1 className="text-3xl font-bold mb-4 text-gray-900">
-            เกิดข้อผิดพลาด
+            {t("carDetails.error.title")}
           </h1>
           <p className="mb-8 text-gray-600 leading-relaxed">{error}</p>
           <motion.button
@@ -369,7 +371,7 @@ const CarDetail = () => {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
-            กลับไปหน้ารายการรถ
+            {t("carDetails.error.backToList")}
           </motion.button>
         </motion.div>
       </div>
@@ -480,7 +482,7 @@ const CarDetail = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header with Navigation */}
+        {/* Header */}
         <motion.div
           className="flex items-center justify-between mb-8"
           initial={{ opacity: 0, y: -20 }}
@@ -488,122 +490,90 @@ const CarDetail = () => {
           transition={{ duration: 0.5 }}
         >
           <motion.button
-            onClick={() => navigate(-1)}
-            className="flex items-center text-gray-600 hover:text-gray-900 transition-colors duration-200 bg-white px-4 py-2 rounded-xl shadow-lg hover:shadow-xl"
-            whileHover={{ scale: 1.05, x: -5 }}
+            onClick={() => navigate("/cars")}
+            className="flex items-center text-gray-600 hover:text-orange-600 transition-colors duration-200"
+            whileHover={{ x: -5 }}
             whileTap={{ scale: 0.95 }}
           >
             <FaArrowLeft className="mr-2" />
-            <span className="font-medium">กลับ</span>
+            {t("carDetails.hero.backToCars")}
           </motion.button>
 
           <div className="flex items-center gap-3">
             <motion.button
-              onClick={shareItem}
-              className="p-3 bg-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 group"
-              whileHover={{ scale: 1.05, y: -2 }}
-              whileTap={{ scale: 0.95 }}
+              onClick={toggleFavorite}
+              className={`p-3 rounded-full transition-all duration-300 ${
+                isFavorite
+                  ? "bg-red-500 text-white shadow-lg"
+                  : "bg-white text-gray-600 hover:text-red-500 shadow-md hover:shadow-lg"
+              }`}
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              title={t("carDetails.hero.favorite")}
             >
-              <FaShare className="text-gray-600 group-hover:text-orange-500 transition-colors duration-200" />
+              <FaHeart className="text-xl" />
             </motion.button>
             <motion.button
-              onClick={toggleFavorite}
-              className={`p-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 ${
-                isFavorite
-                  ? "bg-red-500 text-white"
-                  : "bg-white text-gray-600 hover:text-red-500"
-              }`}
-              whileHover={{ scale: 1.05, y: -2 }}
-              whileTap={{ scale: 0.95 }}
+              onClick={shareItem}
+              className="p-3 bg-white text-gray-600 hover:text-orange-600 rounded-full shadow-md hover:shadow-lg transition-all duration-300"
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              title={t("carDetails.hero.share")}
             >
-              <FaHeart />
+              <FaShare className="text-xl" />
             </motion.button>
           </div>
         </motion.div>
 
-        {/* Car Title and Info */}
+        {/* Title and Price */}
         <motion.div
           className="mb-8"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1 }}
         >
-          <div className="bg-white rounded-3xl shadow-lg border border-gray-100 p-8">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
-              <div className="mb-6 lg:mb-0">
-                <div className="flex items-center flex-wrap gap-3 mb-4">
-                  <h1 className="text-3xl lg:text-4xl font-bold text-gray-900">
-                    {car.name}
-                  </h1>
-                  <span className="bg-gradient-to-r from-orange-500 to-orange-600 text-white text-sm px-4 py-2 rounded-full font-medium">
-                    {car.type}
-                  </span>
-                  {car.seller.verified && (
-                    <span className="bg-green-100 text-green-600 text-sm px-3 py-1 rounded-full font-medium flex items-center">
-                      <FaShieldAlt className="mr-1 text-xs" />
-                      ยืนยันแล้ว
-                    </span>
-                  )}
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+            <div className="mb-6 lg:mb-0">
+              <h1 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
+                {car.name}
+              </h1>
+              <p className="text-xl text-gray-600 mb-4">{car.description}</p>
+              <div className="flex items-center gap-6 text-gray-600">
+                <div className="flex items-center">
+                  <FaMapMarkerAlt className="mr-2 text-orange-500" />
+                  <span>{car.location}</span>
                 </div>
-
-                <div className="flex items-center flex-wrap gap-6 mb-4">
-                  <div className="flex items-center">
-                    <div className="flex items-center mr-3">
-                      {[...Array(5)].map((_, i) => (
-                        <FaStar
-                          key={i}
-                          className={`text-lg ${
-                            i < Math.floor(car.rating)
-                              ? "text-yellow-400"
-                              : "text-gray-300"
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <span className="text-gray-600 font-medium">
-                      ({car.rating}) • {car.reviewCount} รีวิว
-                    </span>
-                  </div>
-                  <div className="flex items-center text-gray-600">
-                    <FaMapMarkerAlt className="mr-2 text-orange-500" />
-                    <span>{car.location}</span>
-                  </div>
+                <div className="flex items-center">
+                  <FaStar className="mr-2 text-yellow-400" />
+                  <span>{car.rating} ({car.reviewCount} reviews)</span>
                 </div>
-
-                <p className="text-lg text-gray-600 leading-relaxed max-w-4xl">
-                  {car.description}
-                </p>
               </div>
+            </div>
 
-              {/* Price Display */}
-              <div className="text-right bg-gradient-to-br from-orange-50 to-orange-100 p-6 rounded-2xl">
-                {car.discount ? (
-                  <div>
-                    <div className="flex items-center justify-end mb-2">
-                      <span className="text-xl text-gray-400 line-through mr-3">
-                        ฿{car.price.toLocaleString()}
-                      </span>
-                      <span className="bg-red-500 text-white text-sm px-3 py-1 rounded-full font-semibold">
-                        -{car.discountPercent}%
-                      </span>
-                    </div>
-                    <div className="text-4xl font-bold text-orange-600 mb-1">
-                      ฿{car.discount.toLocaleString()}
-                    </div>
-                    <div className="text-gray-500">ต่อวัน</div>
-                    <div className="text-sm text-green-600 font-medium mt-2">
-                      ประหยัด ฿{(car.price - car.discount).toLocaleString()}
-                    </div>
-                  </div>
-                ) : (
-                  <div>
-                    <div className="text-4xl font-bold text-orange-600 mb-1">
+            <div className="text-right">
+              {car.discount ? (
+                <div>
+                  <div className="flex items-center justify-end mb-2">
+                    <span className="text-2xl text-gray-500 line-through mr-3">
                       ฿{car.price.toLocaleString()}
-                    </div>
-                    <div className="text-gray-500">ต่อวัน</div>
+                    </span>
+                    <span className="bg-red-500 text-white text-sm px-3 py-1 rounded-full font-semibold">
+                      {t("carDetails.hero.discount")} ฿{(car.price - car.discount).toLocaleString()}
+                    </span>
                   </div>
-                )}
-              </div>
+                  <div className="text-4xl font-bold text-orange-600 mb-1">
+                    ฿{car.discount.toLocaleString()}
+                  </div>
+                  <div className="text-gray-500">{t("carDetails.hero.perDay")}</div>
+                </div>
+              ) : (
+                <div>
+                  <div className="text-4xl font-bold text-orange-600 mb-1">
+                    ฿{car.price.toLocaleString()}
+                  </div>
+                  <div className="text-gray-500">{t("carDetails.hero.perDay")}</div>
+                </div>
+              )}
             </div>
           </div>
         </motion.div>
@@ -654,6 +624,7 @@ const CarDetail = () => {
                   <button
                     onClick={() => setShowImageModal(true)}
                     className="absolute top-6 right-6 bg-black/70 text-white p-3 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-black hover:scale-110 backdrop-blur-sm"
+                    title={t("carDetails.gallery.fullscreen")}
                   >
                     <FaEye className="text-xl" />
                   </button>
@@ -709,19 +680,19 @@ const CarDetail = () => {
             >
               <h2 className="text-2xl font-bold mb-6 text-gray-900 flex items-center">
                 <FaCog className="mr-3 text-orange-500" />
-                ข้อมูลรถ
+                {t("carDetails.specs.title")}
               </h2>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
                 <div className="text-center p-4 bg-gradient-to-br from-gray-50 to-white rounded-xl border border-gray-100 hover:shadow-lg transition-shadow duration-300">
                   <FaGasPump className="text-orange-500 text-2xl mb-3 mx-auto" />
-                  <div className="text-sm text-gray-500 mb-1">เชื้อเพลิง</div>
+                  <div className="text-sm text-gray-500 mb-1">{t("carDetails.specs.fuel")}</div>
                   <div className="font-semibold text-gray-900">{car.fuel}</div>
                 </div>
                 <div className="text-center p-4 bg-gradient-to-br from-gray-50 to-white rounded-xl border border-gray-100 hover:shadow-lg transition-shadow duration-300">
                   <FaUsers className="text-orange-500 text-2xl mb-3 mx-auto" />
-                  <div className="text-sm text-gray-500 mb-1">ที่นั่ง</div>
+                  <div className="text-sm text-gray-500 mb-1">{t("carDetails.specs.seats")}</div>
                   <div className="font-semibold text-gray-900">
-                    {car.seats} ที่นั่ง
+                    {car.seats} {t("carDetails.specs.seatsCount")}
                   </div>
                 </div>
               </div>
@@ -729,7 +700,7 @@ const CarDetail = () => {
               {/* Detailed Specifications */}
               <div className="border-t border-gray-200 pt-6">
                 <h3 className="text-lg font-semibold mb-4 text-gray-900">
-                  รายละเอียดเทคนิค
+                  {t("carDetails.specs.technicalDetails")}
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {Object.entries(car.specifications).map(
@@ -758,7 +729,7 @@ const CarDetail = () => {
             >
               <h2 className="text-2xl font-bold mb-6 text-gray-900 flex items-center">
                 <FaCheck className="mr-3 text-green-500" />
-                อุปกรณ์และฟีเจอร์
+                {t("carDetails.features.title")}
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {car.features.map((feature, index) => (
@@ -789,12 +760,12 @@ const CarDetail = () => {
             >
               <h2 className="text-2xl font-bold mb-6 text-gray-900 flex items-center">
                 <FaShieldAlt className="mr-3 text-blue-500" />
-                เงื่อนไขการเช่า
+                {t("carDetails.rentalPolicy.title")}
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl">
                   <h3 className="font-bold text-green-700 mb-4 flex items-center text-lg">
-                    <FaCheck className="mr-2" /> รวมในราคาเช่า
+                    <FaCheck className="mr-2" /> {t("carDetails.rentalPolicy.included")}
                   </h3>
                   <div className="space-y-3">
                     {includedConditions.length > 0 ? (
@@ -819,7 +790,7 @@ const CarDetail = () => {
                 </div>
                 <div className="bg-gradient-to-br from-red-50 to-red-100 p-6 rounded-xl">
                   <h3 className="font-bold text-red-700 mb-4 flex items-center text-lg">
-                    <FaTimes className="mr-2" /> ไม่รวมในราคาเช่า
+                    <FaTimes className="mr-2" /> {t("carDetails.rentalPolicy.notIncluded")}
                   </h3>
                   <div className="space-y-3">
                     {notIncludedConditions.length > 0 ? (
@@ -854,7 +825,7 @@ const CarDetail = () => {
             >
               <h2 className="text-2xl font-bold mb-6 text-gray-900 flex items-center">
                 <FaCar className="mr-3 text-purple-500" />
-                ข้อมูลผู้ให้เช่า
+                {t("carDetails.seller.title")}
               </h2>
               <div className="bg-gradient-to-r from-purple-50 to-blue-50 p-6 rounded-xl">
                 <div className="flex items-center justify-between mb-6">
@@ -866,7 +837,7 @@ const CarDetail = () => {
                       {car.seller.verified && (
                         <div className="flex items-center bg-green-100 text-green-600 px-3 py-1 rounded-full text-sm font-medium">
                           <FaShieldAlt className="mr-1" />
-                          ยืนยันแล้ว
+                          {t("carDetails.seller.verified")}
                         </div>
                       )}
                     </div>
@@ -881,11 +852,11 @@ const CarDetail = () => {
                       </div>
                       <div className="flex items-center">
                         <FaClock className="mr-2 text-orange-500" />
-                        <span>ตอบกลับ {car.seller.responseTime}</span>
+                        <span>{t("carDetails.seller.responseTime")} {car.seller.responseTime}</span>
                       </div>
                       <div className="flex items-center">
                         <FaCar className="mr-2 text-orange-500" />
-                        <span>{car.seller.totalCars} คันในระบบ</span>
+                        <span>{car.seller.totalCars} {t("carDetails.seller.totalCars")}</span>
                       </div>
                     </div>
                   </div>
@@ -906,7 +877,7 @@ const CarDetail = () => {
                     <div className="text-2xl font-bold text-gray-900">
                       {car.seller.rating}
                     </div>
-                    <div className="text-sm text-gray-600">คะแนนร้านค้า</div>
+                    <div className="text-sm text-gray-600">{t("carDetails.seller.rating")}</div>
                   </div>
                 </div>
 
@@ -917,14 +888,14 @@ const CarDetail = () => {
                     whileTap={{ scale: 0.98 }}
                   >
                     <FaPhone className="mr-2" />
-                    ติดต่อผู้ให้เช่า
+                    {t("carDetails.seller.contactProvider")}
                   </motion.button>
                   <motion.button
                     className="flex-1 border-2 border-orange-600 text-orange-600 px-6 py-3 rounded-xl font-semibold hover:bg-orange-600 hover:text-white transition-all duration-300"
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                   >
-                    ดูรถอื่นๆ
+                    {t("carDetails.seller.viewOtherCars")}
                   </motion.button>
                 </div>
               </div>
@@ -941,7 +912,7 @@ const CarDetail = () => {
             >
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-bold text-gray-900">
-                  จองรถคันนี้
+                  {t("carDetails.booking.title")}
                 </h2>
                 <FaClock className="text-orange-500 text-xl" />
               </div>
@@ -955,20 +926,20 @@ const CarDetail = () => {
                         ฿{car.price.toLocaleString()}
                       </span>
                       <span className="bg-red-500 text-white text-sm px-3 py-1 rounded-full font-semibold">
-                        ประหยัด ฿{(car.price - car.discount).toLocaleString()}
+                        {t("carDetails.booking.priceSummary.save")} ฿{(car.price - car.discount).toLocaleString()}
                       </span>
                     </div>
                     <div className="text-3xl font-bold text-orange-600 mb-1">
                       ฿{car.discount.toLocaleString()}
                     </div>
-                    <div className="text-gray-600">ต่อวัน</div>
+                    <div className="text-gray-600">{t("carDetails.booking.priceSummary.perDay")}</div>
                   </div>
                 ) : (
                   <div>
                     <div className="text-3xl font-bold text-orange-600 mb-1">
                       ฿{car.price.toLocaleString()}
                     </div>
-                    <div className="text-gray-600">ต่อวัน</div>
+                    <div className="text-gray-600">{t("carDetails.booking.priceSummary.perDay")}</div>
                   </div>
                 )}
               </div>
@@ -977,7 +948,7 @@ const CarDetail = () => {
               <form className="space-y-6">
                 <div>
                   <label className="block text-gray-700 mb-2 font-medium">
-                    สาขาที่รับรถ
+                    {t("carDetails.booking.form.pickupBranch")}
                   </label>
                   <div className="relative">
                     <select
@@ -986,7 +957,7 @@ const CarDetail = () => {
                       className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 appearance-none"
                       required
                     >
-                      <option value="">เลือกสาขา</option>
+                      <option value="">{t("carDetails.booking.form.selectBranch")}</option>
                       {branches.map((branch) => (
                         <option key={branch.id} value={branch.id}>
                           {branch.name} - {branch.address}
@@ -999,7 +970,7 @@ const CarDetail = () => {
 
                 <div>
                   <label className="block text-gray-700 mb-2 font-medium">
-                    วันที่และเวลารับรถ
+                    {t("carDetails.booking.form.pickupDateTime")}
                   </label>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="relative">
@@ -1028,7 +999,7 @@ const CarDetail = () => {
 
                 <div>
                   <label className="block text-gray-700 mb-2 font-medium">
-                    วันที่และเวลาคืนรถ
+                    {t("carDetails.booking.form.returnDateTime")}
                   </label>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="relative">
@@ -1070,12 +1041,12 @@ const CarDetail = () => {
                       transition={{ duration: 0.3 }}
                     >
                       <h3 className="font-semibold mb-4 text-gray-900">
-                        สรุปค่าใช้จ่าย
+                        {t("carDetails.booking.form.priceBreakdown")}
                       </h3>
                       <div className="space-y-3">
                         <div className="flex justify-between">
                           <span className="text-gray-600">
-                            ค่าเช่ารถ {totalDays} วัน
+                            {t("carDetails.booking.form.rentalFee")} {totalDays} {t("carDetails.booking.form.days")}
                           </span>
                           <span className="font-medium">
                             ฿
@@ -1086,22 +1057,22 @@ const CarDetail = () => {
                         </div>
                         <div className="flex justify-between">
                           <span className="text-gray-600">
-                            ประกันภัยพื้นฐาน
+                            {t("carDetails.booking.form.basicInsurance")}
                           </span>
                           <span className="text-green-600 font-medium">
-                            ฟรี
+                            {t("carDetails.booking.form.free")}
                           </span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-gray-600">ส่งรถถึงที่</span>
+                          <span className="text-gray-600">{t("carDetails.booking.form.delivery")}</span>
                           <span className="text-green-600 font-medium">
-                            ฟรี
+                            {t("carDetails.booking.form.free")}
                           </span>
                         </div>
                         <div className="border-t border-gray-300 pt-3">
                           <div className="flex justify-between items-center">
                             <span className="text-lg font-bold text-gray-900">
-                              ราคารวมทั้งสิ้น
+                              {t("carDetails.booking.form.totalPrice")}
                             </span>
                             <span className="text-2xl font-bold text-orange-600">
                               ฿
@@ -1129,15 +1100,15 @@ const CarDetail = () => {
                     !selectedBranch
                   }
                 >
-                  จองเลย
+                  {t("carDetails.booking.form.bookNow")}
                 </motion.button>
 
                 <div className="text-center">
                   <p className="text-sm text-gray-500">
-                    ยังไม่มีการตัดเงินในขั้นตอนนี้
+                    {t("carDetails.booking.form.noCharge")}
                   </p>
                   <p className="text-xs text-gray-400 mt-1">
-                    การจองสามารถยกเลิกได้ฟรีภายใน 24 ชั่วโมง
+                    {t("carDetails.booking.form.freeCancellation")}
                   </p>
                 </div>
               </form>

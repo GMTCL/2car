@@ -1,77 +1,526 @@
 {
-    "welcome": "欢迎",
-    "login": "登录",
-    "nav": {
-      "home": "首页",
-      "cars": "租车",
-      "corporate": "企业服务",
-      "about": "关于我们",
-      "contact": "联系我们",
+  "welcome": "欢迎",
+  "login": {
+    "title": {
       "login": "登录",
-      "register": "注册",
-      "profile": "个人资料",
-      "logout": "退出登录"
+      "register": "注册"
     },
-    "hero": {
-      "title": "泰国租车",
-      "specialPrice": "特价优惠",
-      "subtitle": "覆盖全国的优质租车服务，提供送车上门服务",
-      "searchTitle": "找到适合您的完美租车",
-      "selectLocation": "选择地点",
-      "pickupTime": "取车时间",
-      "returnTime": "还车时间",
-      "searchCars": "搜索车辆"
+    "subtitle": {
+      "login": "登录以管理您的租车预订",
+      "register": "注册开始使用并获得优惠"
     },
-    "hotDeals": {
-      "limitedDeals": "限时特价优惠",
-      "specialPriceCars": "特价租车",
-      "discount30": "7折优惠",
-      "description": "限时抢购，优质车辆特价出租，数量有限",
-      "countdown": {
-        "days": "天",
-        "hours": "小时",
-        "minutes": "分钟",
-        "seconds": "秒"
+    "tabs": {
+      "login": "登录",
+      "register": "注册"
+    },
+    "socialLogin": {
+      "google": {
+        "login": "使用Google登录",
+        "register": "使用Google注册"
       },
-      "features": {
-        "safety": "高安全系统",
-        "leather": "真皮座椅",
-        "camera": "倒车影像"
+      "facebook": {
+        "login": "使用Facebook登录",
+        "register": "使用Facebook注册"
+      }
+    },
+    "error": {
+      "title": "发生错误",
+      "googleNotLoaded": "Google登录API未加载",
+      "googleAuthError": "Google认证过程中发生错误",
+      "facebookNotReady": "Facebook登录尚未准备就绪",
+      "facebookAuthError": "Facebook认证过程中发生错误",
+      "generalAuthError": "认证过程中发生错误"
+    },
+    "loading": "处理中...",
+    "security": {
+      "notice": "您的数据通过256位SSL加密保护"
+    },
+    "benefits": {
+      "title": "会员福利",
+      "items": [
+        "快速便捷的租车预订",
+        "保存预订历史和使用数据",
+        "接收新闻和特别优惠",
+        "累积积分并获得福利"
+      ]
+    }
+  },
+  "notFound": {
+    "title": "页面未找到",
+    "subtitle": "您正在查找的页面可能已被删除、重命名或不存在于系统中",
+    "backToHome": "返回首页"
+  },
+  "profile": {
+    "title": "我的个人资料",
+    "subtitle": "管理您的个人信息并查看租车历史",
+    "loading": "正在加载数据...",
+    "tabs": {
+      "profile": "个人信息",
+      "password": "修改密码",
+      "bookings": "租车历史"
+    },
+    "messages": {
+      "profileUpdateSuccess": "个人资料更新成功",
+      "profileUpdateError": "更新个人资料时发生错误",
+      "passwordChangeSuccess": "密码修改成功",
+      "passwordChangeError": "修改密码时发生错误",
+      "passwordMismatch": "新密码不匹配"
+    },
+    "personalInfo": {
+      "title": "个人信息",
+      "subtitle": "管理您的账户信息",
+      "editButton": "编辑信息",
+      "cancelButton": "取消",
+      "saveButton": "保存更改",
+      "firstName": "名字",
+      "lastName": "姓氏",
+      "email": "邮箱",
+      "phone": "电话号码"
+    },
+    "passwordChange": {
+      "title": "修改密码",
+      "subtitle": "更新密码以确保账户安全",
+      "currentPassword": "当前密码",
+      "newPassword": "新密码",
+      "confirmPassword": "确认新密码",
+      "passwordRequirement": "密码至少需要6个字符",
+      "changeButton": "修改密码"
+    },
+    "bookingHistory": {
+      "title": "租车历史",
+      "subtitle": "查看您的所有租车历史",
+      "noBookings": "暂无租车历史",
+      "noBookingsDesc": "与我们开始您的旅程",
+      "startRenting": "开始搜索租车",
+      "bookingCode": "预订代码",
+      "price": "价格"
+    },
+    "bookingStatus": {
+      "completed": "已完成",
+      "active": "进行中",
+      "cancelled": "已取消"
+    }
+  },
+  "nav": {
+    "home": "首页",
+    "cars": "租车",
+    "corporate": "企业服务",
+    "about": "关于我们",
+    "contact": "联系我们",
+    "login": "登录",
+    "register": "注册",
+    "profile": "个人资料",
+    "logout": "退出登录"
+  },
+  "hero": {
+    "title": "泰国租车",
+    "specialPrice": "特价优惠",
+    "subtitle": "覆盖全国的优质租车服务，提供送车上门服务",
+    "searchTitle": "找到适合您的完美租车",
+    "selectLocation": "选择地点",
+    "pickupTime": "取车时间",
+    "returnTime": "还车时间",
+    "searchCars": "搜索车辆"
+  },
+  "hotDeals": {
+    "limitedDeals": "限时特价优惠",
+    "specialPriceCars": "特价租车",
+    "discount30": "7折优惠",
+    "description": "限时抢购，优质车辆特价出租，数量有限",
+    "countdown": {
+      "days": "天",
+      "hours": "小时",
+      "minutes": "分钟",
+      "seconds": "秒"
+    },
+    "features": {
+      "safety": "高安全系统",
+      "leather": "真皮座椅",
+      "camera": "倒车影像"
+    },
+    "bookNow": "立即预订",
+    "viewAllPromotions": "查看所有优惠"
+  },
+  "home": {
+    "sections": {
+      "popularCars": {
+        "title": "热门车型",
+        "subtitle": "客户最喜爱的租车车型"
       },
+      "whyChooseUs": {
+        "title": "为什么选择我们",
+        "subtitle": "国际标准，超越期望的服务"
+      },
+      "howItWorks": {
+        "title": "如何租车",
+        "subtitle": "仅需3个简单步骤，即可开始您的旅程"
+      },
+      "testimonials": {
+        "title": "客户评价",
+        "subtitle": "来自我们服务用户的印象和信任"
+      }
+    },
+    "features": {
+      "quality": {
+        "title": "高品质车辆",
+        "description": "所有车辆都经过质量检查，拥有严格的维护系统"
+      },
+      "price": {
+        "title": "透明定价",
+        "description": "具有竞争力的租车价格，无隐藏费用，提供特别优惠"
+      },
+      "insurance": {
+        "title": "全面保险",
+        "description": "全额保险覆盖，涵盖所有风险，让您安心驾驶"
+      },
+      "service": {
+        "title": "24/7服务",
+        "description": "我们的团队24小时随时为您提供帮助，全年无休"
+      }
+    },
+    "steps": {
+      "step1": {
+        "title": "选择车辆和日期",
+        "description": "从多种特性中选择您想要的车辆并指定租车日期"
+      },
+      "step2": {
+        "title": "确认预订",
+        "description": "填写个人信息并支付定金以确认预订"
+      },
+      "step3": {
+        "title": "取车并开始旅程",
+        "description": "在门店取车或让我们送车上门，立即开始您的旅程"
+      }
+    },
+    "testimonials": {
+      "role1": "本地向导",
+      "comment1": "好公司。车辆质量好且可靠。会再次光顾",
+      "comment2": "我租到的车很新，状况良好，气味清新，没有划痕，内部非常干净。和朋友一起开车去度假，整个旅程都很顺利。推荐这个地方。",
+      "comment3": "车辆干净，服务人员很好。在车里丢了钱包，工作人员协助寻找并归还。非常感动。推荐使用这项服务。",
+      "location": "谷歌评价"
+    },
+    "stats": {
+      "satisfiedCustomers": "满意客户",
+      "carsInService": "服务车辆",
+      "yearsExperience": "年经验",
+      "satisfactionRate": "满意度"
+    },
+    "promotion": {
+      "specialPromotion": "特别优惠",
+      "description": "提前7天预订，享受免费全额保险",
       "bookNow": "立即预订",
       "viewAllPromotions": "查看所有优惠"
     },
-    "common": {
-      "language": "语言",
-      "loading": "加载中...",
-      "error": "错误",
-      "success": "成功",
-      "cancel": "取消",
-      "save": "保存",
-      "edit": "编辑",
-      "delete": "删除",
-      "back": "返回",
-      "next": "下一步",
-      "previous": "上一步",
-      "submit": "提交",
-      "close": "关闭"
-    },
-    "auth": {
-      "login": "登录",
-      "register": "注册",
-      "logout": "退出登录",
+    "cta": {
+      "title": "今天就与2CARRENT开始您的旅程",
+      "button": "选择您的车辆",
+      "note": "无预订费用，免费取消"
+    }
+  },
+  "common": {
+    "language": "语言",
+    "loading": "加载中...",
+    "error": "错误",
+    "success": "成功",
+    "cancel": "取消",
+    "save": "保存",
+    "edit": "编辑",
+    "delete": "删除",
+    "back": "返回",
+    "next": "下一步",
+    "previous": "上一步",
+    "submit": "提交",
+    "close": "关闭",
+    "linkCopied": "链接已复制！"
+  },
+  "auth": {
+    "login": "登录",
+    "register": "注册",
+    "logout": "退出登录",
+    "email": "邮箱",
+    "password": "密码",
+    "confirmPassword": "确认密码",
+    "firstName": "名字",
+    "lastName": "姓氏",
+    "phone": "电话",
+    "forgotPassword": "忘记密码？",
+    "rememberMe": "记住我",
+    "alreadyHaveAccount": "已有账户？",
+    "dontHaveAccount": "没有账户？"
+  },
+  "booking": {
+    "bookNow": "立即预订",
+    "pickupDate": "取车日期",
+    "returnDate": "还车日期",
+    "pickupLocation": "取车地点",
+    "returnLocation": "还车地点",
+    "totalPrice": "总价",
+    "confirmBooking": "确认预订",
+    "bookingSuccess": "预订成功",
+    "bookingDetails": "预订详情"
+  },
+  "contact": {
+    "title": "联系我们",
+    "contactInfo": "联系信息",
+    "address": "地址",
+    "addressValue": "Chaloem Phrakiat R.9 Road, Nong Bon Subdistrict, Prawet District, Bangkok 10250 (Big C Suan Luang R9)",
+    "phone": "电话",
+    "phone1": "099-185-2000",
+    "phone2": "092-253-1507",
+    "email": "邮箱",
+    "emailValue": "twocarrentalthailand@gmail.com",
+    "businessHours": "营业时间",
+    "weekdays": "周一 - 周五: 08:00 - 20:00",
+    "weekends": "周六 - 周日: 09:00 - 18:00",
+    "sendMessage": "发送消息给我们",
+    "form": {
+      "fullName": "姓名",
+      "fullNamePlaceholder": "请输入您的姓名",
       "email": "邮箱",
-      "password": "密码",
-      "confirmPassword": "确认密码",
-      "firstName": "名字",
-      "lastName": "姓氏",
+      "emailPlaceholder": "请输入您的邮箱",
+      "subject": "主题",
+      "subjectPlaceholder": "请输入主题",
+      "message": "消息",
+      "messagePlaceholder": "请输入您的消息",
+      "submit": "发送消息"
+    },
+    "branches": {
+      "title": "我们的分店",
+      "suanLuang": "素安朗R.9分店",
+      "hatYai": "合艾分店",
+      "donMueang": "廊曼机场分店",
+      "openInMaps": "在谷歌地图中打开"
+    },
+    "successMessage": "感谢您的留言。我们会尽快回复您。"
+  },
+  "car": {
+    "pricePerDay": "每日价格",
+    "perDay": "天",
+    "transmission": "变速箱",
+    "transmission": {
+      "auto": "自动",
+      "manual": "手动"
+    },
+    "fuelType": "燃料类型",
+    "seats": "座位数",
+    "features": "功能",
+    "description": "描述",
+    "viewDetails": "查看详情",
+    "rentNow": "立即租用",
+    "types": {
+      "crossover": "跨界车",
+      "sedan": "轿车",
+      "suv": "SUV",
+      "hatchback": "掀背车",
+      "electric": "电动汽车"
+    }
+  },
+  "footer": {
+    "newsletter": {
+      "title": "获取特别优惠",
+      "description": "订阅以接收我们的新闻和特别优惠",
+      "emailPlaceholder": "输入您的邮箱",
+      "subscribe": "立即订阅"
+    },
+    "company": {
+      "description": "泰国领先的汽车租赁服务提供商，致力于为您带来安全、便捷、超值的出行体验，服务超越期望",
+      "service24h": "24/7服务",
+      "service24hDesc": "全天候为您服务"
+    },
+    "social": {
+      "followUs": "关注我们"
+    },
+    "quickLinks": {
+      "title": "主菜单",
+      "home": "首页",
+      "allCars": "全部车辆",
+      "promotions": "优惠活动",
+      "about": "关于我们",
+      "contact": "联系我们",
+      "terms": "服务条款",
+      "privacy": "隐私政策"
+    },
+    "carTypes": {
+      "title": "租车类型",
+      "cap": "单排皮卡",
+      "minivan": "大型家庭车",
+      "sevenSeat": "7座车",
+      "van": "面包车",
+      "hatchback": "小型车",
+      "suv": "多功能车",
+      "sedan": "轿车"
+    },
+    "contact": {
+      "title": "联系我们",
       "phone": "电话",
-      "forgotPassword": "忘记密码？",
-      "rememberMe": "记住我",
-      "alreadyHaveAccount": "已有账户？",
-      "dontHaveAccount": "没有账户？"
+      "email": "邮箱",
+      "headOffice": "总部",
+      "address": "Chaloem Phrakiat R.9 Road, Nong Bon Subdistrict, Prawet District, Bangkok 10250 (Big C Suan Luang R9)"
+    },
+    "bottom": {
+      "copyright": "版权所有",
+      "developedWith": "开发于",
+      "forBestExperience": "为最佳租车体验",
+      "terms": "条款",
+      "privacy": "隐私",
+      "sitemap": "网站地图"
+    }
+  },
+  "carListing": {
+    "hero": {
+      "badge": "为您选择合适的租车",
+      "title": "高品质",
+      "titlePrefix": "租车",
+      "subtitle": "为每次旅程找到完美的租车，从经济型到豪华车，提供国际标准服务",
+      "searchPlaceholder": "搜索您想要的车辆..."
+    },
+    "filters": {
+      "title": "筛选器",
+      "carTypes": "车型",
+      "priceRange": "价格范围",
+      "minPrice": "最低价格",
+      "maxPrice": "最高价格",
+      "pricePerDay": "每日价格（泰铢）",
+      "clearAll": "清除所有筛选器",
+      "filtered": "已筛选"
+    },
+    "sort": {
+      "title": "排序方式:",
+      "recommended": "推荐",
+      "priceAsc": "价格: 低-高",
+      "priceDesc": "价格: 高-低",
+      "name": "车辆名称 A-Z"
+    },
+    "view": {
+      "grid": "网格视图",
+      "list": "列表视图"
+    },
+    "results": {
+      "showing": "显示",
+      "items": "项",
+      "noResults": "未找到符合条件的车辆",
+      "noResultsDesc": "尝试调整筛选器或搜索词以查看更多不同的车辆",
+      "tryAgain": "重试"
+    },
+    "pagination": {
+      "previous": "上一页",
+      "next": "下一页",
+      "page": "第",
+      "of": "页，共"
+    },
+    "error": {
+      "title": "发生错误",
+      "loadError": "无法加载车辆数据",
+      "fetchError": "加载车辆数据时发生错误"
+    }
+  },
+  "carCard": {
+    "defaultType": "汽车",
+    "pricePerDay": "泰铢/天",
+    "bookNow": "立即预订"
+  },
+  "carDetails": {
+    "error": {
+      "title": "发生错误",
+      "carNotFound": "未找到车辆信息",
+      "fetchError": "获取车辆数据时发生错误",
+      "backToList": "返回车辆列表"
+    },
+    "loading": {
+      "title": "正在加载车辆详情..."
+    },
+    "hero": {
+      "backToCars": "返回车辆列表",
+      "favorite": "添加到收藏",
+      "share": "分享",
+      "perDay": "每天",
+      "discount": "节省"
+    },
+    "gallery": {
+      "fullscreen": "全屏",
+      "imageCounter": "共"
+    },
+    "specs": {
+      "title": "车辆信息",
+      "fuel": "燃料",
+      "seats": "座位",
+      "seatsCount": "座",
+      "technicalDetails": "技术详情"
+    },
+    "features": {
+      "title": "设备和功能"
+    },
+    "rentalPolicy": {
+      "title": "租赁条款",
+      "included": "包含在租赁价格中",
+      "notIncluded": "不包含在租赁价格中"
+    },
+    "seller": {
+      "title": "租赁提供商信息",
+      "verified": "已验证",
+      "responseTime": "响应时间",
+      "totalCars": "辆车在系统中",
+      "rating": "店铺评分",
+      "contactProvider": "联系提供商",
+      "viewOtherCars": "查看其他车辆"
     },
     "booking": {
+
+      "title": "预订此车",
+      "priceSummary": {
+        "perDay": "每天",
+        "save": "节省"
+      },
+      "form": {
+        "pickupBranch": "取车分店",
+        "selectBranch": "选择分店",
+        "pickupDateTime": "取车日期和时间",
+        "returnDateTime": "还车日期和时间",
+        "priceBreakdown": "费用明细",
+        "rentalFee": "租赁费用",
+        "days": "天",
+        "basicInsurance": "基本保险",
+        "free": "免费",
+        "delivery": "车辆配送",
+        "totalPrice": "总价",
+        "bookNow": "立即预订",
+        "noCharge": "此步骤不收费",
+        "freeCancellation": "24小时内免费取消"
+      },
+      "validation": {
+        "completeInfo": "请填写所有必填信息"
+      }
+    },
+    "branches": {
+      "suvarnabhumi": "素万那普分店",
+      "donmueang": "廊曼分店",
+      "hatyai": "合艾分店",
+      "suvarnabhumiAddress": "北榄府",
+      "donmueangAddress": "曼谷",
+      "hatyaiAddress": "宋卡府"
+    },
+    "features": {
+      "audio": "9扬声器JBL高级音响",
+      "touchscreen": "9英寸触摸屏",
+      "camera": "360°倒车影像",
+      "gps": "GPS导航",
+      "leather": "合成皮革座椅",
+      "steering": "电动助力转向",
+      "brakes": "ABS、EBD、BA制动系统",
+      "airbags": "7个安全气囊",
+      "vsc": "车辆稳定控制系统",
+      "sensors": "8个停车传感器",
+      "led": "LED前大灯和尾灯",
+      "ac": "双区自动空调",
+      "wifi": "WiFi热点",
+      "bluetooth": "蓝牙"
+    },
+    "specifications": {
+      "engine": "发动机",
+      "maxPower": "最大功率",
+      "maxTorque": "最大扭矩",
+      "drivetrain": "传动系统",
+
       "bookNow": "立即预订",
       "pickupDate": "取车日期",
       "returnDate": "还车日期",
@@ -223,23 +672,75 @@
     "car": {
       "pricePerDay": "每日价格",
       "perDay": "天",
+
       "transmission": "变速箱",
-      "transmission": {
-        "auto": "自动",
-        "manual": "手动"
+      "fuelConsumption": "燃油消耗",
+      "fuelTank": "油箱容量",
+      "weight": "车辆重量",
+      "dimensions": "车辆尺寸",
+      "batteryCapacity": "电池容量",
+      "range": "续航里程",
+      "chargingTime": "充电时间"
+    }
+  },
+  "howItWorks": {
+    "title": "租车流程",
+    "subtitle": "与",
+    "subtitleEnd": "租车便捷、快速、简单，步骤清晰",
+    "brandName": "2CARRENT",
+    "steps": {
+      "step1": {
+        "title": "搜索并选择车辆",
+        "description": "选择您想要租用的车辆，根据您的便利指定日期、时间和取车/还车地点"
       },
-      "fuelType": "燃料类型",
-      "seats": "座位数",
-      "features": "功能",
-      "description": "描述",
-      "viewDetails": "查看详情",
-      "rentNow": "立即租用",
-      "types": {
-        "crossover": "跨界车",
-        "sedan": "轿车",
-        "suv": "SUV",
-        "hatchback": "掀背车"
+      "step2": {
+        "title": "预订并支付",
+        "description": "填写预订信息并通过可信的支付系统安全在线支付"
+      },
+      "step3": {
+        "title": "取车并开始旅程",
+        "description": "在您选择的分店取车或让我们将车送到您指定的地点，开始您的完美旅程"
       }
+
+    },
+    "cta": {
+      "title": "今天就与2CARRENT开始您的旅程",
+      "button": "选择您的车辆",
+      "note": "无预订费用，免费取消"
+    }
+  },
+  "searchForm": {
+    "labels": {
+      "pickupLocation": "取车地点",
+      "pickupDate": "取车日期",
+      "returnDate": "还车日期",
+      "carType": "车辆类型",
+      "search": "搜索"
+    },
+    "placeholders": {
+      "selectLocation": "选择地点",
+      "selectCarType": "车辆类型（全部）"
+    },
+    "buttons": {
+      "searchCars": "搜索租车",
+      "clearFilters": "清除所有筛选"
+    },
+    "carTypes": {
+      "all": "车辆类型（全部）",
+      "sedan": "轿车",
+      "suv": "SUV",
+      "van": "面包车",
+      "pickup": "皮卡车",
+      "luxury": "豪华车"
+    },
+    "locations": {
+      "bkk": "曼谷",
+      "cnx": "清迈",
+      "hkt": "普吉岛",
+      "pty": "芭堤雅",
+      "hhq": "华欣",
+      "kbv": "甲米"
+
       
     },
     "corporate": {
@@ -581,6 +1082,7 @@
         "shareText": "我已经成功预订了{carName}与2CARRENT！预订编号：{bookingRef}",
         "emailSubject": "2CARRENT租车预订",
         "emailBody": "我已经成功预订了{carName}与2CARRENT！预订编号：{bookingRef}"
-      }
+
     }
   }
+}

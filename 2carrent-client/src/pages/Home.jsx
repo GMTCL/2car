@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import Hero from '../components/home/Hero';
 import HotDeals from '../components/home/HotDeals';
 import AnimatedSectionTitle from '../components/animation/AnimatedSectionTitle';
@@ -27,13 +28,15 @@ import {
 } from 'react-icons/fa';
 
 const Home = () => {
+  const { t } = useTranslation();
+
   // ข้อมูลรถยอดนิยมจากฐานข้อมูลจริง
   const popularCars = [
     {
       car_model_id: 21,
       car_model_name: 'Honda City 1.0 4 Door',
       price_per_day: 1300,
-      category_name: 'รถเก๋ง',
+      category_name: t('car.types.sedan'),
       is_active: 1,
       created_at: '2024-03-20'
     },
@@ -41,7 +44,7 @@ const Home = () => {
       car_model_id: 13,
       car_model_name: 'Toyota Fortuner',
       price_per_day: 2500,
-      category_name: 'SUV',
+      category_name: t('car.types.suv'),
       is_active: 1,
       created_at: '2024-03-20'
     },
@@ -49,7 +52,7 @@ const Home = () => {
       car_model_id: 45,
       car_model_name: 'BYD Atto 3',
       price_per_day: 2500,
-      category_name: 'รถไฟฟ้า',
+      category_name: t('car.types.electric'),
       is_active: 1,
       created_at: '2024-03-20'
     }
@@ -59,26 +62,26 @@ const Home = () => {
   const featureCards = [
     {
       icon: <FaCar className="text-white text-3xl" />,
-      title: "รถคุณภาพสูง",
-      description: "รถทุกคันผ่านการตรวจสอบคุณภาพ พร้อมระบบบำรุงรักษาที่เข้มงวด",
+      title: t('home.features.quality.title'),
+      description: t('home.features.quality.description'),
       color: "from-blue-500 to-blue-600"
     },
     {
       icon: <FaMoneyBillWave className="text-white text-3xl" />,
-      title: "ราคาโปร่งใส",
-      description: "อัตราค่าเช่าแข่งขันได้ ไม่มีค่าใช้จ่ายแอบแฝง พร้อมโปรโมชั่นพิเศษ",
+      title: t('home.features.price.title'),
+      description: t('home.features.price.description'),
       color: "from-green-500 to-green-600"
     },
     {
       icon: <FaShieldAlt className="text-white text-3xl" />,
-      title: "ประกันครอบคลุม",
-      description: "ประกันภัยเต็มรูปแบบ คุ้มครองทุกความเสี่ยง ให้คุณขับอย่างสบายใจ",
+      title: t('home.features.insurance.title'),
+      description: t('home.features.insurance.description'),
       color: "from-purple-500 to-purple-600"
     },
     {
       icon: <FaHeadset className="text-white text-3xl" />,
-      title: "บริการ 24/7",
-      description: "ทีมงานพร้อมให้บริการช่วยเหลือตลอด 24 ชั่วโมง ทุกวันไม่มีวันหยุด",
+      title: t('home.features.service.title'),
+      description: t('home.features.service.description'),
       color: "from-orange-500 to-orange-600"
     },
   ];
@@ -87,20 +90,20 @@ const Home = () => {
   const steps = [
     {
       number: 1,
-      title: 'เลือกรถและวันที่',
-      description: 'เลือกรถที่คุณต้องการและระบุวันที่ต้องการเช่า จากคุณลักษณะที่หลากหลาย',
+      title: t('home.steps.step1.title'),
+      description: t('home.steps.step1.description'),
       icon: <FaCar />
     },
     {
       number: 2,
-      title: 'ยืนยันการจอง',
-      description: 'กรอกข้อมูลส่วนตัวและชำระเงินมัดจำเพื่อยืนยันการจอง',
+      title: t('home.steps.step2.title'),
+      description: t('home.steps.step2.description'),
       icon: <FaCheckCircle />
     },
     {
       number: 3,
-      title: 'รับรถและเดินทาง',
-      description: 'รับรถที่สาขาหรือให้เราส่งถึงที่ พร้อมออกเดินทางได้ทันที',
+      title: t('home.steps.step3.title'),
+      description: t('home.steps.step3.description'),
       icon: <FaThumbsUp />
     }
   ];
@@ -110,11 +113,11 @@ const Home = () => {
     {
       id: 1,
       name: 'NIKOLAY ROGOV',
-      role: 'Local Guide',
+      role: t('home.testimonials.role1'),
       image: 'https://randomuser.me/api/portraits/men/38.jpg',
       rating: 5,
-      comment: 'good company. cars are good and reliable. will come to you again',
-      location: 'Google Review'
+      comment: t('home.testimonials.comment1'),
+      location: t('home.testimonials.location')
     },
     {
       id: 2,
@@ -122,8 +125,8 @@ const Home = () => {
       role: '',
       image: 'https://randomuser.me/api/portraits/women/44.jpg',
       rating: 5,
-      comment: 'รถที่ได้มาใหม่มาก สภาพดี กลิ่นหอม ไม่มีรอยขีดข่วน ภายในสะอาดมาก ขับไปพักยากับเพื่อนๆ ราบรื่นทั้งทริป แนะนำที่นี่ค่ะ',
-      location: 'Google Review'
+      comment: t('home.testimonials.comment2'),
+      location: t('home.testimonials.location')
     },
     {
       id: 3,
@@ -131,17 +134,17 @@ const Home = () => {
       role: '',
       image: 'https://randomuser.me/api/portraits/men/31.jpg',
       rating: 5,
-      comment: 'รถสะอาด พนักงานบริการดี ทำกระเป๋าสตางค์หายในรถ พนักงานให้ความร่วมมือในการตามหาและส่งคืน ประทับใจมากค่ะ แนะนำให้ใช้บริการค่ะ',
-      location: 'Google Review'
+      comment: t('home.testimonials.comment3'),
+      location: t('home.testimonials.location')
     }
   ];
 
   // Statistics
   const stats = [
-    { number: '50K+', label: 'ลูกค้าพึงพอใจ', icon: <FaUsers /> },
-    { number: '500+', label: 'รถในบริการ', icon: <FaCar /> },
-    { number: '10+', label: 'ปีประสบการณ์', icon: <FaTrophy /> },
-    { number: '98%', label: 'ความพึงพอใจ', icon: <FaStar /> }
+    { number: '50K+', label: t('home.stats.satisfiedCustomers'), icon: <FaUsers /> },
+    { number: '500+', label: t('home.stats.carsInService'), icon: <FaCar /> },
+    { number: '10+', label: t('home.stats.yearsExperience'), icon: <FaTrophy /> },
+    { number: '98%', label: t('home.stats.satisfactionRate'), icon: <FaStar /> }
   ];
 
   return (
@@ -190,8 +193,8 @@ const Home = () => {
       {/* Popular Cars Section */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <AnimatedSectionTitle
-          title="รถยอดนิยม"
-          subtitle="รถยนต์ที่ลูกค้านิยมเช่ามากที่สุด"
+          title={t('home.sections.popularCars.title')}
+          subtitle={t('home.sections.popularCars.subtitle')}
         />
 
         <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -206,8 +209,8 @@ const Home = () => {
         <div className="absolute inset-0 bg-gradient-to-r from-orange-500/5 to-transparent"></div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <AnimatedSectionTitle
-            title="ทำไมต้องเลือกเรา"
-            subtitle="มาตรฐานระดับสากล พร้อมบริการที่เหนือความคาดหมาย"
+            title={t('home.sections.whyChooseUs.title')}
+            subtitle={t('home.sections.whyChooseUs.subtitle')}
           />
 
           <div className="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -255,18 +258,8 @@ const Home = () => {
                 viewport={{ once: true }}
               >
                 <FaGift className="text-white mr-2" />
-                <span className="text-white font-medium">โปรโมชั่นพิเศษ</span>
+                <span className="text-white font-medium">{t('home.promotion.specialPromotion')}</span>
               </motion.div>
-
-              {/* <motion.h2
-                className="text-4xl md:text-6xl font-bold mb-6 text-white leading-tight"
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6 }}
-              >
-                ลด <span className="text-yellow-300">20%</span>
-              </motion.h2> */}
 
               <motion.p
                 className="text-xl md:text-2xl text-white/90 mb-8 max-w-2xl mx-auto"
@@ -275,7 +268,7 @@ const Home = () => {
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: 0.2 }}
               >
-                สำหรับการจองล่วงหน้า 7 วัน พร้อมประกันเต็มวงเงินฟรี
+                {t('home.promotion.description')}
               </motion.p>
 
               <motion.div
@@ -286,11 +279,11 @@ const Home = () => {
                 transition={{ duration: 0.6, delay: 0.4 }}
               >
                 <button className="inline-flex items-center bg-white text-orange-600 hover:bg-gray-50 px-8 py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 shadow-lg">
-                  จองเลย
+                  {t('home.promotion.bookNow')}
                   <FaArrowRight className="ml-2" />
                 </button>
                 <button className="inline-flex items-center border-2 border-white text-white hover:bg-white hover:text-orange-600 px-8 py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105">
-                  ดูโปรโมชั่นทั้งหมด
+                  {t('home.promotion.viewAllPromotions')}
                 </button>
               </motion.div>
             </div>
@@ -301,8 +294,8 @@ const Home = () => {
       {/* How It Works */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <AnimatedSectionTitle
-          title="วิธีการเช่ารถ"
-          subtitle="เพียง 3 ขั้นตอนง่ายๆ คุณก็พร้อมออกเดินทางได้แล้ว"
+          title={t('home.sections.howItWorks.title')}
+          subtitle={t('home.sections.howItWorks.subtitle')}
         />
 
         <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-12">
@@ -353,8 +346,8 @@ const Home = () => {
           <div className="absolute inset-0 bg-gradient-to-r from-orange-500/5 to-transparent"></div>
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <AnimatedSectionTitle
-              title="เสียงจากลูกค้า"
-              subtitle="ความประทับใจและความไว้วางใจจากผู้ใช้บริการของเรา"
+              title={t('home.sections.testimonials.title')}
+              subtitle={t('home.sections.testimonials.subtitle')}
             />
 
             <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -416,7 +409,7 @@ const Home = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                 >
-                  พร้อมที่จะเริ่มต้นแล้วหรือยัง?
+                  {t('home.cta.title')}
                 </motion.h2>
                 <motion.p
                   className="text-xl mb-8 opacity-90 max-w-2xl mx-auto"
@@ -425,7 +418,7 @@ const Home = () => {
                   viewport={{ once: true }}
                   transition={{ delay: 0.1 }}
                 >
-                  เริ่มต้นการเดินทางครั้งถัดไปของคุณกับเรา พร้อมประสบการณ์การเช่ารถที่ดีที่สุด
+                  {t('home.cta.description')}
                 </motion.p>
                 <motion.div
                   className="flex flex-col sm:flex-row gap-4 justify-center"
@@ -436,11 +429,11 @@ const Home = () => {
                 >
                   <a href="tel:0991852000" className="inline-flex items-center bg-white text-orange-600 hover:bg-gray-50 px-8 py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 shadow-lg">
                     <FaPhoneAlt className="mr-2" />
-                    โทรเลย 099-185-2000
+                    {t('home.cta.callNow')} 099-185-2000
                   </a>
                   <button className="inline-flex items-center border-2 border-white text-white hover:bg-white hover:text-orange-600 px-8 py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105">
                     <FaEnvelope className="mr-2" />
-                    ส่งข้อความถึงเรา
+                    {t('home.cta.sendMessage')}
                   </button>
                 </motion.div>
               </div>

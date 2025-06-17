@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { FaMapMarkerAlt, FaCalendarAlt, FaSearch, FaTimes } from 'react-icons/fa';
 
 const SearchForm = ({ isCompact = false }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -45,21 +47,21 @@ const SearchForm = ({ isCompact = false }) => {
   };
 
   const locations = [
-    { id: 'bkk', name: 'กรุงเทพมหานคร' },
-    { id: 'cnx', name: 'เชียงใหม่' },
-    { id: 'hkt', name: 'ภูเก็ต' },
-    { id: 'pty', name: 'พัทยา' },
-    { id: 'hhq', name: 'หัวหิน' },
-    { id: 'kbv', name: 'กระบี่' },
+    { id: 'bkk', name: t('searchForm.locations.bkk') },
+    { id: 'cnx', name: t('searchForm.locations.cnx') },
+    { id: 'hkt', name: t('searchForm.locations.hkt') },
+    { id: 'pty', name: t('searchForm.locations.pty') },
+    { id: 'hhq', name: t('searchForm.locations.hhq') },
+    { id: 'kbv', name: t('searchForm.locations.kbv') },
   ];
 
   const carTypes = [
-    { id: '', name: 'ประเภทรถ (ทั้งหมด)' },
-    { id: 'sedan', name: 'รถเก๋ง' },
-    { id: 'suv', name: 'SUV' },
-    { id: 'van', name: 'รถตู้' },
-    { id: 'pickup', name: 'รถกระบะ' },
-    { id: 'luxury', name: 'รถหรู' },
+    { id: '', name: t('searchForm.carTypes.all') },
+    { id: 'sedan', name: t('searchForm.carTypes.sedan') },
+    { id: 'suv', name: t('searchForm.carTypes.suv') },
+    { id: 'van', name: t('searchForm.carTypes.van') },
+    { id: 'pickup', name: t('searchForm.carTypes.pickup') },
+    { id: 'luxury', name: t('searchForm.carTypes.luxury') },
   ];
 
   return (
@@ -70,7 +72,7 @@ const SearchForm = ({ isCompact = false }) => {
       <div className={`grid gap-4 ${isCompact ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-5' : 'grid-cols-1 md:grid-cols-4'}`}>
         {/* Location */}
         <div>
-          <label className="block text-gray-700 text-sm font-medium mb-1">สถานที่รับรถ</label>
+          <label className="block text-gray-700 text-sm font-medium mb-1">{t('searchForm.labels.pickupLocation')}</label>
           <div className="relative">
             <select
               name="location"
@@ -79,7 +81,7 @@ const SearchForm = ({ isCompact = false }) => {
               className="w-full pl-10 py-2 border rounded-md focus:ring focus:ring-orange-300 focus:outline-none"
               required
             >
-              <option value="">เลือกสถานที่</option>
+              <option value="">{t('searchForm.placeholders.selectLocation')}</option>
               {locations.map(location => (
                 <option key={location.id} value={location.id}>{location.name}</option>
               ))}
@@ -90,7 +92,7 @@ const SearchForm = ({ isCompact = false }) => {
 
         {/* Pickup Date */}
         <div>
-          <label className="block text-gray-700 text-sm font-medium mb-1">วันที่รับรถ</label>
+          <label className="block text-gray-700 text-sm font-medium mb-1">{t('searchForm.labels.pickupDate')}</label>
           <div className="relative">
             <input
               type="date"
@@ -107,7 +109,7 @@ const SearchForm = ({ isCompact = false }) => {
 
         {/* Return Date */}
         <div>
-          <label className="block text-gray-700 text-sm font-medium mb-1">วันที่คืนรถ</label>
+          <label className="block text-gray-700 text-sm font-medium mb-1">{t('searchForm.labels.returnDate')}</label>
           <div className="relative">
             <input
               type="date"
@@ -125,7 +127,7 @@ const SearchForm = ({ isCompact = false }) => {
         {/* Car Type (only in compact mode) */}
         {isCompact && (
           <div>
-            <label className="block text-gray-700 text-sm font-medium mb-1">ประเภทรถ</label>
+            <label className="block text-gray-700 text-sm font-medium mb-1">{t('searchForm.labels.carType')}</label>
             <div className="relative">
               <select
                 name="carType"
@@ -143,13 +145,13 @@ const SearchForm = ({ isCompact = false }) => {
 
         {/* Search Button */}
         <div className={`${isCompact ? 'sm:col-span-2 lg:col-span-1' : ''}`}>
-          <label className="block text-gray-700 text-sm font-medium mb-1 invisible">ค้นหา</label>
+          <label className="block text-gray-700 text-sm font-medium mb-1 invisible">{t('searchForm.labels.search')}</label>
           <button
             type="submit"
             className="w-full bg-orange-600 hover:bg-orange-700 text-white py-2 px-4 rounded-md font-medium flex justify-center items-center"
           >
             <FaSearch className="mr-2" />
-            ค้นหารถเช่า
+            {t('searchForm.buttons.searchCars')}
           </button>
         </div>
       </div>
@@ -168,7 +170,7 @@ const SearchForm = ({ isCompact = false }) => {
             className="text-gray-600 hover:text-orange-600 inline-flex items-center text-sm"
           >
             <FaTimes className="mr-1" />
-            ล้างตัวกรองทั้งหมด
+            {t('searchForm.buttons.clearFilters')}
           </button>
         </div>
       )}

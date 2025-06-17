@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import {
   FaShieldAlt,
   FaCheck,
@@ -14,6 +15,7 @@ import { useAuth } from '../context/AuthContext';
 import { googleAuth } from '../services/api';
 
 const Login = () => {
+  const { t } = useTranslation();
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('login'); // 'login' or 'register'
   const [error, setError] = useState(null);
@@ -51,7 +53,7 @@ const Login = () => {
       setIsLoading(true);
 
       if (!window.google) {
-        throw new Error('Google Sign-In API not loaded');
+        throw new Error(t("login.error.googleNotLoaded"));
       }
 
       const client = google.accounts.oauth2.initTokenClient({
@@ -85,11 +87,11 @@ const Login = () => {
               setUser(result.data.response.user);
               navigate('/profile');
             } else {
-              throw new Error(result.data.msg || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ');
+              throw new Error(result.data.msg || t("login.error.googleAuthError"));
             }
           } catch (error) {
             console.error('Google auth error:', error);
-            setError(error.response?.data?.msg || error.message || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ');
+            setError(error.response?.data?.msg || error.message || t("login.error.googleAuthError"));
           } finally {
             setIsLoading(false);
           }
@@ -99,7 +101,7 @@ const Login = () => {
       client.requestAccessToken();
     } catch (error) {
       console.error('Google auth error:', error);
-      setError(error.message || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ');
+      setError(error.message || t("login.error.googleAuthError"));
       setIsLoading(false);
     }
   };
@@ -109,10 +111,10 @@ const Login = () => {
     setError(null);
     try {
       // TODO: Implement Facebook login
-      setError('Facebook login ยังไม่พร้อมใช้งาน');
+      setError(t("login.error.facebookNotReady"));
     } catch (err) {
       console.error('Facebook auth error:', err);
-      setError('เกิดข้อผิดพลาดในการเข้าสู่ระบบด้วย Facebook');
+      setError(t("login.error.facebookAuthError"));
     } finally {
       setIsLoading(false);
     }
@@ -244,13 +246,13 @@ const Login = () => {
             className="text-3xl font-bold text-gray-900 mb-2"
             variants={itemVariants}
           >
-            {activeTab === 'login' ? 'เข้าสู่ระบบ' : 'ลงทะเบียน'}
+            {t(`login.title.${activeTab}`)}
           </motion.h1>
           <motion.p
             className="text-gray-600"
             variants={itemVariants}
           >
-            {activeTab === 'login' ? 'เข้าสู่ระบบเพื่อจัดการการจองรถเช่าของคุณ' : 'ลงทะเบียนเพื่อเริ่มต้นใช้งานและรับสิทธิประโยชน์'}
+            {t(`login.subtitle.${activeTab}`)}
           </motion.p>
         </motion.div>
 
@@ -292,7 +294,7 @@ const Login = () => {
               whileTap={{ scale: 0.97 }}
             >
               <FaSignInAlt className="mr-2" />
-              เข้าสู่ระบบ
+              {t("login.tabs.login")}
             </motion.button>
             <motion.button
               onClick={e => handleTabClick('register', e)}
@@ -304,7 +306,7 @@ const Login = () => {
               whileTap={{ scale: 0.97 }}
             >
               <FaUserPlus className="mr-2" />
-              ลงทะเบียน
+              {t("login.tabs.register")}
             </motion.button>
             <style>{`
               @keyframes ripple-anim {
@@ -336,7 +338,7 @@ const Login = () => {
                 <FcGoogle className="text-2xl" />
               </motion.div>
               <span className="text-gray-700">
-                {activeTab === 'login' ? 'เข้าสู่ระบบด้วย Google' : 'ลงทะเบียนด้วย Google'}
+                {t(`login.socialLogin.google.${activeTab}`)}
               </span>
             </motion.button>
             <motion.button
@@ -354,7 +356,7 @@ const Login = () => {
                 <FaFacebookF className="text-blue-600 text-xl" />
               </motion.div>
               <span className="text-gray-700">
-                {activeTab === 'login' ? 'เข้าสู่ระบบด้วย Facebook' : 'ลงทะเบียนด้วย Facebook'}
+                {t(`login.socialLogin.facebook.${activeTab}`)}
               </span>
             </motion.button>
           </div>
@@ -377,7 +379,7 @@ const Login = () => {
               <FaShieldAlt className="text-red-500 text-sm" />
             </motion.div>
             <div>
-              <p className="font-medium">เกิดข้อผิดพลาด</p>
+              <p className="font-medium">{t("login.error.title")}</p>
               <p className="text-sm">{error}</p>
             </div>
           </motion.div>
@@ -414,7 +416,7 @@ const Login = () => {
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.2 }}
               >
-                กำลังดำเนินการ...
+                {t("login.loading")}
               </motion.span>
             </motion.div>
           </motion.div>
@@ -445,7 +447,7 @@ const Login = () => {
             >
               <FaShieldAlt className="text-green-500 mr-2" />
             </motion.div>
-            <span>ข้อมูลของคุณปลอดภัยด้วยการเข้ารหัส SSL 256-bit</span>
+            <span>{t("login.security.notice")}</span>
           </motion.div>
         </motion.div>
 
@@ -460,18 +462,13 @@ const Login = () => {
             className="font-semibold text-gray-900 mb-4"
             variants={itemVariants}
           >
-            ประโยชน์ของการเป็นสมาชิก
+            {t("login.benefits.title")}
           </motion.h3>
           <motion.div
             className="space-y-3"
             variants={containerVariants}
           >
-            {[
-              "จองรถเช่าได้รวดเร็วและง่ายดาย",
-              "เก็บประวัติการจองและข้อมูลการใช้งาน",
-              "รับข่าวสารและโปรโมชั่นพิเศษ",
-              "สะสมคะแนนและรับสิทธิประโยชน์"
-            ].map((benefit, index) => (
+            {t("login.benefits.items", { returnObjects: true }).map((benefit, index) => (
               <motion.div
                 key={index}
                 className="flex items-center text-sm text-gray-700"
