@@ -1,5 +1,6 @@
 import { FaCarAlt, FaHandshake, FaUserTie, FaTrophy, FaMapMarkerAlt, FaCheck, FaAward, FaGlobe, FaShieldAlt } from 'react-icons/fa';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 
 // Animation variants
 const fadeInUp = {
@@ -23,6 +24,8 @@ const scaleIn = {
 };
 
 const About = () => {
+  const { t } = useTranslation();
+
   return (
     <div className="overflow-hidden">
       {/* Hero Section - Modern Layout */}
@@ -53,22 +56,21 @@ const About = () => {
               className="inline-flex items-center px-4 py-2 bg-orange-600/20 backdrop-blur-sm rounded-full border border-orange-500/30 mb-8"
             >
               <FaAward className="text-orange-400 mr-2 text-sm" />
-              <span className="text-orange-200 text-sm font-medium">ผู้นำด้านการเช่ารถในประเทศไทย</span>
+              <span className="text-orange-200 text-sm font-medium">{t('about.hero.tag')}</span>
             </motion.div>
 
             <motion.h1
               variants={fadeInUp}
               className="text-5xl md:text-7xl font-bold mb-8 leading-tight"
             >
-              เกี่ยวกับ <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">2CARRENT</span>
+              {t('about.hero.title')} <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">{t('about.hero.titleHighlight')}</span>
             </motion.h1>
 
             <motion.p
               variants={fadeInUp}
               className="text-xl md:text-2xl text-gray-300 mb-12 leading-relaxed max-w-3xl"
             >
-              เราคือผู้นำในการสร้างประสบการณ์การเช่ารถที่เหนือระดับ ด้วยเทคโนโลยีล้ำสมัย
-              การบริการระดับพรีเมี่ยม และความมุ่งมั่นในการมอบความพิเศษให้กับทุกการเดินทาง
+              {t('about.hero.subtitle')}
             </motion.p>
 
             <motion.div
@@ -76,10 +78,10 @@ const About = () => {
               className="grid grid-cols-2 md:grid-cols-4 gap-4"
             >
               {[
-                { number: "10+", text: "ปีประสบการณ์" },
-                { number: "500+", text: "รถในบริการ" },
-                { number: "50K+", text: "ลูกค้าพึงพอใจ" },
-                { number: "24/7", text: "บริการไม่หยุด" }
+                { number: "10+", text: t('about.hero.stats.experience') },
+                { number: "500+", text: t('about.hero.stats.vehicles') },
+                { number: "50K+", text: t('about.hero.stats.customers') },
+                { number: "24/7", text: t('about.hero.stats.service') }
               ].map((item, index) => (
                 <motion.div
                   key={index}
@@ -115,47 +117,34 @@ const About = () => {
             >
               <div className="inline-flex items-center px-4 py-2 bg-orange-50 rounded-full mb-6">
                 <span className="w-2 h-2 bg-orange-500 rounded-full mr-2"></span>
-                <span className="text-orange-600 text-sm font-semibold">เรื่องราวของเรา</span>
+                <span className="text-orange-600 text-sm font-semibold">{t('about.story.tag')}</span>
               </div>
 
               <h2 className="text-5xl md:text-6xl font-extrabold mb-8 leading-tight">
-                จากจุดเริ่มต้น สู่
+                {t('about.story.title')}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 via-orange-600 to-orange-700 animate-gradient-x">
-                  {" "}ความเป็นเลิศ
+                  {" "}{t('about.story.titleHighlight')}
                 </span>
               </h2>
 
               <div className="space-y-6 text-gray-600 text-lg leading-relaxed">
-                <p>
-                  ก่อตั้งขึ้นในปี 2558 ด้วยวิสัยทัศน์ในการปฏิวัติการใช้บริการเช่ารถในประเทศไทย
-                  เราเริ่มต้นจากความเชื่อมั่นที่ว่าการเช่ารถควรเป็นประสบการณ์ที่เรียบง่าย
-                  สะดวกสบาย และน่าประทับใจ
-                </p>
-
-                <p>
-                  จากการเริ่มต้นด้วยรถเพียง 10 คัน เราได้เติบโตขึ้นเป็นเครือข่ายที่ครอบคลุม
-                  ทั่วประเทศไทย พร้อมกับฟลีตรถยนต์หลากหลายประเภทกว่า 500 คัน
-                  ที่ผ่านการคัดสรรอย่างพิถีพิถัน
-                </p>
-
-                <p>
-                  วันนี้ เรายังคงยึดมั่นในหลักการเดิม นั่นคือการให้บริการที่เหนือความคาดหมาย
-                  การสร้างความเชื่อมั่น และการเป็นพาร์ทเนอร์ที่เชื่อถือได้สำหรับทุกการเดินทาง
-                </p>
+                {t('about.story.paragraphs', { returnObjects: true }).map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
               </div>
 
               <div className="mt-8 flex flex-wrap gap-4">
                 <div className="flex items-center">
                   <FaCheck className="text-orange-500 mr-2" />
-                  <span className="text-gray-700 font-medium">รถยนต์</span>
+                  <span className="text-gray-700 font-medium">{t('about.story.features.vehicles')}</span>
                 </div>
                 <div className="flex items-center">
                   <FaCheck className="text-orange-500 mr-2" />
-                  <span className="text-gray-700 font-medium">บริการมืออาชีพ</span>
+                  <span className="text-gray-700 font-medium">{t('about.story.features.service')}</span>
                 </div>
                 <div className="flex items-center">
                   <FaCheck className="text-orange-500 mr-2" />
-                  <span className="text-gray-700 font-medium">ราคาโปร่งใส</span>
+                  <span className="text-gray-700 font-medium">{t('about.story.features.pricing')}</span>
                 </div>
               </div>
             </motion.div>
@@ -176,8 +165,8 @@ const About = () => {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                 <div className="absolute bottom-8 left-8 right-8">
                   <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-6 shadow-xl">
-                    <h3 className="text-xl font-bold text-gray-900 mb-2">ความมุ่งมั่นของเรา</h3>
-                    <p className="text-gray-600">เราไม่หยุดพัฒนาและปรับปรุงบริการ เพื่อมอบประสบการณ์ที่ดีที่สุดให้กับลูกค้าทุกคน</p>
+                    <h3 className="text-xl font-bold text-gray-900 mb-2">{t('about.story.commitment.title')}</h3>
+                    <p className="text-gray-600">{t('about.story.commitment.description')}</p>
                   </div>
                 </div>
               </div>
@@ -204,15 +193,14 @@ const About = () => {
           <div className="text-center mb-16">
             <div className="inline-flex items-center px-4 py-2 bg-white/80 backdrop-blur-sm rounded-full border border-orange-200 mb-6">
               <FaTrophy className="text-orange-500 mr-2 text-sm" />
-              <span className="text-orange-600 text-sm font-semibold">วิสัยทัศน์และค่านิยม</span>
+              <span className="text-orange-600 text-sm font-semibold">{t('about.vision.tag')}</span>
             </div>
 
             <h2 className="text-4xl md:text-5xl font-bold mb-6 text-gray-900">
-              พื้นฐานความ<span className="text-orange-600">เป็นเลิศ</span>
+              {t('about.vision.title')}<span className="text-orange-600">{t('about.vision.titleHighlight')}</span>
             </h2>
             <p className="text-xl text-gray-600 whitespace-nowrap mx-auto leading-relaxed">
-              เรามุ่งมั่นในการสร้างมาตรฐานใหม่ของอุตสาหกรรมเช่ารถ
-              ด้วยการผสมผสานเทคโนโลยี นวัตกรรม และการบริการระดับพรีเมี่ยม
+              {t('about.vision.subtitle')}
             </p>
           </div>
 
@@ -223,11 +211,7 @@ const About = () => {
             viewport={{ once: true }}
             className="grid grid-cols-1 md:grid-cols-3 gap-8"
           >
-            {[
-              { icon: <FaCarAlt />, title: "คุณภาพไร้ข้อจำกัด", content: "รถทุกคันผ่านการตรวจสอบอย่างเข้มงวด พร้อมระบบบำรุงรักษาที่ทันสมัย" },
-              { icon: <FaHandshake />, title: "บริการเหนือความคาดหมาย", content: "ทีมงานมืออาชีพพร้อมให้คำปรึกษาและดูแลทุกความต้องการด้วยใจ" },
-              { icon: <FaGlobe />, title: "นวัตกรรมอนาคต", content: "เราลงทุนในเทคโนโลยีล่าสุดและพัฒนาระบบอย่างต่อเนื่อง" }
-            ].map((item, index) => (
+            {t('about.vision.cards', { returnObjects: true }).map((item, index) => (
               <motion.div
                 key={index}
                 variants={fadeInUp}
@@ -237,12 +221,12 @@ const About = () => {
                 <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 <div className="relative p-8">
                   <div className="bg-gradient-to-br from-orange-500 to-orange-600 p-4 rounded-2xl w-16 h-16 mx-auto mb-6 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                    {item.icon}
+                    {[<FaCarAlt />, <FaHandshake />, <FaGlobe />][index]}
                   </div>
                   <h3 className="text-2xl font-bold mb-4 text-gray-900">{item.title}</h3>
                   <p className="text-gray-600 leading-relaxed">{item.content}</p>
                   <div className="mt-6 flex items-center text-orange-600 font-semibold">
-                    <span className="mr-2">เรียนรู้เพิ่มเติม</span>
+                    <span className="mr-2">{t('about.vision.learnMore')}</span>
                     <div className="w-6 h-6 rounded-full border-2 border-orange-600 flex items-center justify-center group-hover:bg-orange-600 group-hover:text-white transition-colors duration-300">
                       <span className="text-xs">→</span>
                     </div>
@@ -266,14 +250,14 @@ const About = () => {
           <div className="text-center mb-16">
             <div className="inline-flex items-center px-4 py-2 bg-orange-50 rounded-full border border-orange-200 mb-6">
               <FaMapMarkerAlt className="text-orange-500 mr-2 text-sm" />
-              <span className="text-orange-600 text-sm font-semibold">สาขาทั่วประเทศ</span>
+              <span className="text-orange-600 text-sm font-semibold">{t('about.locations.tag')}</span>
             </div>
 
             <h2 className="text-4xl md:text-5xl font-bold mb-6 text-gray-900">
-              เครือข่าย<span className="text-orange-600">ครอบคลุมทั่วไทย</span>
+              {t('about.locations.title')}<span className="text-orange-600">{t('about.locations.titleHighlight')}</span>
             </h2>
             <p className="text-xl text-gray-600 whitespace-nowrap mx-auto leading-relaxed">
-              พร้อมให้บริการในทุกจังหวัดสำคัญ ด้วยทีมงานท้องถิ่นที่เข้าใจความต้องการเฉพาะของแต่ละพื้นที่
+              {t('about.locations.subtitle')}
             </p>
           </div>
 
@@ -284,32 +268,7 @@ const About = () => {
             viewport={{ once: true }}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
           >
-            {[
-              { 
-                title: "สาขาสวนหลวง ร.9", 
-                location: "ถ.เฉลิมพระเกียรติ ร.9 แขวงหนองบอน เขตประเวศ กรุงเทพมหานคร 10250 (Big c สวนหลวง ร9)", 
-                phone: "099-185-2000, 092-253-1507", 
-                hours: "08:00 - 20:00 น. ทุกวัน", 
-                tag: "สาขาหลัก", 
-                tagColor: "orange" 
-              },
-              { 
-                title: "สาขาสนามบินดอนเมือง", 
-                location: "ถ.สนามบินดอนเมือง ตำบลหาดใหญ่ อำเภอหาดใหญ่ จังหวัดสงขลา 94140", 
-                phone: "099-185-2000, 092-253-1507", 
-                hours: "08:00 - 20:00 น. ทุกวัน", 
-                tag: "ยอดนิยม", 
-                tagColor: "blue" 
-              },
-              { 
-                title: "สาขาหาดใหญ่", 
-                location: "46/1 หมู่บ้าน หาดใหญ่ ตำบลควนลัง อำเภอ หาดใหญ่", 
-                phone: "099-185-2000, 092-253-1507", 
-                hours: "08:00 - 20:00 น. ทุกวัน", 
-                tag: "เปิดใหม่", 
-                tagColor: "green" 
-              }
-            ].map((item, index) => (
+            {t('about.locations.branches', { returnObjects: true }).map((item, index) => (
               <motion.div
                 key={index}
                 variants={fadeInUp}
@@ -331,15 +290,15 @@ const About = () => {
                           <FaMapMarkerAlt className="text-orange-500 mt-1 mr-3 flex-shrink-0" />
                           <p>{item.location}</p>
                         </div>
-                        <p className="ml-6"><strong>โทร:</strong> {item.phone}</p>
-                        <p className="ml-6"><strong>เปิดบริการ:</strong> {item.hours}</p>
+                        <p className="ml-6"><strong>{t('about.locations.labels.phone')}</strong> {item.phone}</p>
+                        <p className="ml-6"><strong>{t('about.locations.labels.openingHours')}</strong> {item.hours}</p>
                       </div>
                       <div className="mt-4 flex items-center justify-between">
-                        <span className={`px-3 py-1 bg-${item.tagColor}-100 text-${item.tagColor}-600 rounded-full text-xs font-semibold`}>
+                        <span className="px-3 py-1 bg-orange-100 text-orange-600 rounded-full text-xs font-semibold">
                           {item.tag}
                         </span>
                         <button className="text-orange-600 hover:text-orange-700 font-semibold text-sm">
-                          ดูรายละเอียด →
+                          {t('about.locations.viewDetails')} →
                         </button>
                       </div>
                     </div>
@@ -362,7 +321,7 @@ const About = () => {
               className="inline-flex items-center bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white px-8 py-4 rounded-2xl font-semibold text-lg transition-all duration-300 shadow-lg hover:shadow-xl"
             >
               <FaGlobe className="mr-3" />
-              ดูสาขาทั้งหมด
+              {t('about.locations.viewAllBranches')}
               <div className="ml-3 w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
                 <span className="text-xs">→</span>
               </div>
@@ -384,10 +343,10 @@ const About = () => {
 
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-4xl md:text-5xl font-bold mb-6">
-            พร้อมสัมผัสประสบการณ์ที่แตกต่าง?
+            {t('about.cta.title')}
           </h2>
           <p className="text-xl mb-8 opacity-90 max-w-2xl mx-auto">
-            เริ่มต้นการเดินทางครั้งถัดไปกับเรา และค้นพบความหมายใหม่ของการเช่ารถที่เหนือระดับ
+            {t('about.cta.subtitle')}
           </p>
           <motion.div
             variants={staggerContainer}
@@ -402,7 +361,7 @@ const About = () => {
               whileTap={{ scale: 0.95 }}
               className="bg-white text-orange-600 hover:bg-gray-50 px-8 py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform shadow-lg"
             >
-              จองรถเดี๋ยวนี้
+              {t('about.cta.bookNow')}
             </motion.button>
             <motion.button
               variants={fadeInUp}
@@ -410,7 +369,7 @@ const About = () => {
               whileTap={{ scale: 0.95 }}
               className="border-2 border-white text-white hover:bg-white hover:text-orange-600 px-8 py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform"
             >
-              ติดต่อเรา
+              {t('about.cta.contactUs')}
             </motion.button>
           </motion.div>
         </div>
