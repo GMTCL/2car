@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Sidebar } from '@/components/Sidebar'
 import { Navigation } from '@/components/Navbar'
+import ProtectedRoute from '@/components/ProtectedRoute';
 import { Modal, Input, Select, message, DatePicker, TimePicker, Radio, Calendar, Badge, Tooltip, Popover } from 'antd';
 import { ClockCircleOutlined, UserOutlined } from '@ant-design/icons';
 import { serviceCreateBooking, serviceGetBookingAll, serviceGetBookingById, serviceUpdateBooking, serviceDeleteBooking, serviceGetCarBookings } from '../../services/booking'
@@ -235,7 +236,7 @@ export default function Page() {
     };
 
     return (
-        <>
+        <ProtectedRoute>
             <div>
                 <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
                 <div className="lg:pl-72">
@@ -1161,6 +1162,6 @@ export default function Page() {
                     </form>
                 )}
             </Modal>
-        </>
+        </ProtectedRoute>
     )
 }

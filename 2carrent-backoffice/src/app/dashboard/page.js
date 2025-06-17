@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { Sidebar } from '@/components/Sidebar'
 import { Navigation } from '@/components/Navbar'
+import ProtectedRoute from '@/components/ProtectedRoute';
 import { Card, Statistic, Table, Calendar, Badge, Progress, Spin, Empty, DatePicker } from 'antd';
 import { Column, Pie } from '@ant-design/plots';
 import {
@@ -234,7 +235,7 @@ export default function DashboardPage() {
     }
 
     return (
-        <>
+        <ProtectedRoute>
             <div>
                 <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
                 <div className="lg:pl-72">
@@ -413,6 +414,6 @@ export default function DashboardPage() {
                     </main>
                 </div>
             </div>
-        </>
+        </ProtectedRoute>
     );
 }

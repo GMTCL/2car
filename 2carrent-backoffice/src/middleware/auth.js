@@ -1,17 +1,8 @@
 import { NextResponse } from 'next/server';
 
 export function middleware(request) {
-    const user = request.cookies.get('user');
-    const isLoginPage = request.nextUrl.pathname === '/login';
-
-    if (!user && !isLoginPage) {
-        return NextResponse.redirect(new URL('/login', request.url));
-    }
-
-    if (user && isLoginPage) {
-        return NextResponse.redirect(new URL('/dashboard', request.url));
-    }
-
+    // Allow all routes to pass through - authentication will be handled by AuthProvider
+    // This prevents server-side redirects that could interfere with client-side auth flow
     return NextResponse.next();
 }
 
