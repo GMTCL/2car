@@ -69,12 +69,12 @@ exports.update = [
     try {
       req.body.image_path = null;
       req.body.image_detail = [];
-      if (req.files && req.files.imagePath) {
-        const cover = req.files.imagePath;
+      if (req.files && req.files.cover_image) {
+        const cover = req.files.cover_image;
         if (!isImageFile(cover)) {
           return res
             .status(400)
-            .send({ status: false, msg: "Invalid imagePath" });
+            .send({ status: false, msg: "Invalid cover_image" });
         }
         const coverName = "/car/" + Date.now() + "_cover.jpg";
         await cover.mv("./public" + coverName);

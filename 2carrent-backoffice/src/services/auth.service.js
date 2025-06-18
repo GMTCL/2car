@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:7200/api/v1';
+const API_URL = process.env.API_URL + "/api/v1" || 'https://api.2carrent.com/api/v1';
 
 // Create axios instance with default config
 const api = axios.create({
@@ -25,21 +25,21 @@ api.interceptors.request.use(
 );
 
 class AuthService {
-    async login(email, password){
+    async login(email, password) {
         try {
-            
+
             const response = await api.post('/auth/login', {
                 email,
                 password
             });
-            
+
             if (response.data.success) {
                 // Store user data and token
                 localStorage.setItem('user', JSON.stringify(response.data.data));
                 // Set default authorization header
                 api.defaults.headers.common['Authorization'] = `Bearer ${response.data.data.token}`;
             }
-            
+
             return response.data;
         } catch (error) {
             throw error.response?.data || {

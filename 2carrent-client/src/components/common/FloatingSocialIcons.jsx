@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FaFacebook, FaInstagram } from 'react-icons/fa';
+import { FaFacebook, FaInstagram, FaWhatsapp } from 'react-icons/fa';
 import { SiLine } from 'react-icons/si';
 import { IoIosArrowUp, IoIosArrowDown } from 'react-icons/io';
 
@@ -22,6 +22,11 @@ const FloatingSocialIcons = () => {
             icon: <SiLine className="w-5 h-5" color='white' />,
             url: 'https://page.line.me/217nnfht?oat_content=url&openQrModal=true',
             label: 'Line'
+        },
+        {
+            icon: <FaWhatsapp className="w-5 h-5" color='white' />,
+            url: 'https://wa.me/66812345678',
+            label: 'WhatsApp'
         }
     ];
 

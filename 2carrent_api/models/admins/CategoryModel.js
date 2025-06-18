@@ -1,7 +1,7 @@
 const CategoryModel = function () { };
 const knex = require("../../config/knex.config");
 const table = "categories"
-const baseUrl = process.env.BASE_IMG;
+const baseUrl = process.env.BASE_IMG || '';
 
 // Create new category
 CategoryModel.create = async (req, result) => {
@@ -64,21 +64,30 @@ CategoryModel.update = async (req, result) => {
     try {
         const { category_id } = req.params;
         const { category_name, image_path, is_active } = req.body;
+        
+        console.log('Model update - Input:', { category_id, category_name, image_path, is_active });
+        
         const body = {
             category_name,
             is_active
         };
         if (image_path) body.image_path = image_path;
         
+        console.log('Model update - Body to update:', body);
+        
         const updated = await knex.knex(table)
             .where({ category_id, is_deleted: 0 })
             .update(body);
+            
+        console.log('Model update - Rows affected:', updated);
+        
         if (!updated) {
             result('Category not found', null);
             return;
         }
         result(null, { category_id, ...body });
     } catch (error) {
+        console.error('Model update - Database error:', error);
         result(error.message, null);
     }
 };
@@ -87,6 +96,9 @@ CategoryModel.update = async (req, result) => {
 CategoryModel.delete = async (req, result) => {
     try {
         const { category_id } = req.params;
+        
+        console.log('Model delete - Input:', { category_id });
+        
         const [deleted] = await knex.knex(table)
             .where({ category_id, is_deleted: 0 })
             .update({ 
@@ -94,12 +106,15 @@ CategoryModel.delete = async (req, result) => {
                 is_active: 0 
             });
             
+        console.log('Model delete - Rows affected:', deleted);
+            
         if (!deleted) {
             result('Category not found or already deleted', null);
             return;
         }
         result(null, { message: 'Category deleted successfully' });
     } catch (error) {
+        console.error('Model delete - Database error:', error);
         result(error.message, null);
     }
 };

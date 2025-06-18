@@ -21,17 +21,25 @@ app.listen(port, "0.0.0.0", () =>
   console.log(`server run listening on port ${port}`)
 );
 
-// CORS configuration
+// CORS configuration - Simplified and more permissive for development
 app.use(cors({
-  origin: ['http://localhost:3000', 'http://localhost:5173', 'http://localhost:3001','*'],
+
+  origin: true, // Allow all origins in development
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  credentials: true
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Origin'],
+  credentials: true,
+  preflightContinue: false,
+  optionsSuccessStatus: 204
+
 }));
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(morgan("dev"));
+
+app.use("/public/car_model", express.static(path.join(__dirname, "public")));
+app.use("/public/car", express.static(path.join(__dirname, "public")));
+
 
 // Configure file upload
 app.use(fileUpload({
@@ -115,5 +123,6 @@ app.use((err, req, res, next) => {
     msg: err.message || 'เกิดข้อผิดพลาดในระบบ กรุณาลองใหม่อีกครั้ง'
   });
 });
+
 
 

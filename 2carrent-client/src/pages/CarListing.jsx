@@ -99,7 +99,7 @@ const CarListing = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Hero Section - Premium Design */} 
+      {/* Hero Section - Premium Design */}
       <div className="relative bg-gradient-to-br pt-20 md:pt-10 from-gray-900 via-black to-orange-900 text-white overflow-hidden">
         <div className="absolute inset-0 bg-black opacity-50"></div>
         <div className="absolute inset-0 bg-gradient-to-r from-orange-600/20 to-transparent"></div>

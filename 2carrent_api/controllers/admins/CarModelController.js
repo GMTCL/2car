@@ -14,22 +14,24 @@ exports.create = [
         try {
 
 
+
         req.body["cover_image"] = null;
         if (req.files) {
             // ✅ รูปภาพหลัก
             if (req.files.image) {
+
                 let mvFile = req.files.image;
                 let imgname = Date.now();
                 const savepath = `/car_model/${imgname}.jpg`;
                 mvFile.mv(`./public${savepath}`);
                 req.body["cover_image"] = savepath;
+                console.log('Image saved to:', savepath);
             }
 
             // ✅ รูปภาพหลายรูป
 
             if (req.files.imageMuti) {
                 let imageList = [];
-
                 // หากมีเพียง 1 รูป มันจะไม่เป็น array
                 let files = Array.isArray(req.files.imageMuti)
                     ? req.files.imageMuti
@@ -57,6 +59,7 @@ exports.create = [
         });
         } catch (err) {
           res.status(500).send(err);
+
         }
     },
 ];
@@ -90,7 +93,7 @@ exports.update = [
     (req, res) => {
         try {
             req.body["cover_image"] = null;
-            if (req.files) {
+            if (req.files && req.files.image) {
                 let mvFile = req.files.image;
                 let imgname = new Date().getTime();
                 const savepath = "/car_model/" + imgname + ".jpg";

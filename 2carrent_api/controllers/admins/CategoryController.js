@@ -106,6 +106,12 @@ exports.getById = [
 exports.update = [
     async (req, res) => {
         try {
+            console.log('Update request received:', {
+                params: req.params,
+                body: req.body,
+                files: req.files ? Object.keys(req.files) : 'No files'
+            });
+
             // Handle file upload
             let imagePath = null;
             if (req.files && req.files.image) {
@@ -147,9 +153,12 @@ exports.update = [
                 categoryData.image_path = imagePath;
             }
 
+            console.log('Category data to update:', categoryData);
+
             // Update category
             Model.update({ body: categoryData, params: req.params }, (err, data) => {
                 if (err) {
+                    console.error('Model update error:', err);
                     // If there's an error and we uploaded a file, try to delete it
                     if (imagePath) {
                         const filePath = path.join(__dirname, '../../public', imagePath);
@@ -164,6 +173,7 @@ exports.update = [
                     });
                 }
 
+                console.log('Update successful:', data);
                 res.status(200).send({ 
                     status: true, 
                     data,
@@ -182,10 +192,17 @@ exports.update = [
 
 exports.delete = [
     (req, res) => {
+        console.log('Delete request received:', {
+            params: req.params,
+            category_id: req.params.category_id
+        });
+
         Model.delete(req, (err, data) => {
             if (err) {
+                console.error('Model delete error:', err);
                 res.status(500).send({ status: false, msg: err.toString() });
             } else {
+                console.log('Delete successful:', data);
                 res.status(200).send({ status: true, data });
             }
         });
