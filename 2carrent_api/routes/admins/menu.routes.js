@@ -1,10 +1,10 @@
 var express = require("express");
 var router = express.Router();
 var controller = require("../../controllers/admins/MenuController.js");
-// var { verifyToken } = require("../../middleware/auth");
+var { verifyToken } = require("../../middleware/auth");
 
 router
-    .get("/", controller.getMenu)
+    .get("/", verifyToken, controller.getMenu)
     .get("/:id", controller.getMenuWithRolePermissions)
     .post("/add-location", controller.addLocationMenu);
 

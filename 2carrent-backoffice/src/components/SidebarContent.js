@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { useEffect, useState } from 'react';
 import { Car, Calendar, RotateCcw, FolderTree, CarFront, FileText, BarChart3, Package, Tag, FileCheck, UserPlusIcon } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import api from '@/services/axios';
 import {
     XMarkIcon,
     HomeIcon,
@@ -101,7 +102,16 @@ export default function SidebarContent() {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const resp = await fetch('https://api.2carrent.com/api/v1/admin/menu');
+                const user = JSON.parse(localStorage.getItem('user'));
+                const token = user?.token;
+
+                const resp = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/admin/menu`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(token && { Authorization: `Bearer ${token}` }), // แนบ token ถ้ามี
+                    },
+                });
                 const result = await resp.json();
 
                 const menuItems = result.data;

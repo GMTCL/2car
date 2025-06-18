@@ -1,9 +1,36 @@
 const MenuModel = function () { };
 const knex = require("../../config/knex.config");
 
+const UserRole = {
+    ADMIN: 1,
+    STAFF: 2,
+    CUSTOMER: 3,
+    MANAGER: 4,
+    DRIVER: 5,
+    RECEPTIONIST: 10,
+};
+
 MenuModel.getMenu = async (req, result) => {
     try {
-        const res = await knex.knex("menus").select('*');
+        // const res = await knex.knex("menus").select('*');
+        // const roleId = 2; // เปลี่ยนเป็น role_id ที่ต้องการ
+        // const roleId =UserRole[req.user.role]
+        //    console.log(req.user.role);
+        const upperText = req.user.role.toUpperCase();
+        console.log(UserRole[upperText]);
+        const roleId = UserRole[upperText]
+        const res = await knex.knex("role_menu_permissions as rmp")
+            .leftJoin("menus as m", function () {
+                this.on("rmp.menu_id", "=", "m.id")
+                    .andOn("rmp.role_id", "=", knex.knex.raw("?", [roleId]));
+            })
+            .select(
+                "m.id as id",
+                "m.name as name",
+                "m.href as href",
+                "m.icon as icon"
+            ).whereNotNull("m.id")
+            .groupBy("m.id", "m.name", "m.href", "m.icon"); // ✅ ป้องกันเมนูซ้ำ
         if (res) {
             result(null, res);
         } else {
