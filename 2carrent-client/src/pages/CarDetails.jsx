@@ -23,7 +23,7 @@ import {
   FaArrowLeft,
   FaHeart,
   FaShare,
-  FaPhone,
+  FaPhoneAlt,
   FaEnvelope,
   FaClock,
   FaRoad,
@@ -502,11 +502,10 @@ const CarDetail = () => {
           <div className="flex items-center gap-3">
             <motion.button
               onClick={toggleFavorite}
-              className={`p-3 rounded-full transition-all duration-300 ${
-                isFavorite
-                  ? "bg-red-500 text-white shadow-lg"
-                  : "bg-white text-gray-600 hover:text-red-500 shadow-md hover:shadow-lg"
-              }`}
+              className={`p-3 rounded-full transition-all duration-300 ${isFavorite
+                ? "bg-red-500 text-white shadow-lg"
+                : "bg-white text-gray-600 hover:text-red-500 shadow-md hover:shadow-lg"
+                }`}
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               title={t("carDetails.hero.favorite")}
@@ -638,11 +637,10 @@ const CarDetail = () => {
                 <motion.button
                   key={index}
                   onClick={() => setSelectedImageIndex(index)}
-                  className={`relative h-24 lg:h-28 rounded-2xl overflow-hidden group/thumb ${
-                    selectedImageIndex === index
-                      ? "ring-4 ring-orange-500 ring-offset-2"
-                      : "hover:ring-2 hover:ring-orange-300 ring-offset-2"
-                  } transition-all duration-300`}
+                  className={`relative h-24 lg:h-28 rounded-2xl overflow-hidden group/thumb ${selectedImageIndex === index
+                    ? "ring-4 ring-orange-500 ring-offset-2"
+                    : "hover:ring-2 hover:ring-orange-300 ring-offset-2"
+                    } transition-all duration-300`}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
@@ -652,11 +650,10 @@ const CarDetail = () => {
                     className="w-full h-full object-contain"
                   />
                   <div
-                    className={`absolute inset-0 transition-colors duration-300 ${
-                      selectedImageIndex === index
-                        ? "bg-orange-500/30"
-                        : "bg-black/0 group-hover/thumb:bg-black/20"
-                    }`}
+                    className={`absolute inset-0 transition-colors duration-300 ${selectedImageIndex === index
+                      ? "bg-orange-500/30"
+                      : "bg-black/0 group-hover/thumb:bg-black/20"
+                      }`}
                   />
                   {selectedImageIndex === index && (
                     <div className="absolute inset-0 bg-gradient-to-t from-orange-500/50 to-transparent" />
@@ -843,7 +840,7 @@ const CarDetail = () => {
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-gray-600">
                       <div className="flex items-center">
-                        <FaPhone className="mr-2 text-orange-500" />
+                        <FaPhoneAlt className="mr-2 text-orange-500" />
                         <span>{car.seller.phone}</span>
                       </div>
                       <div className="flex items-center">
@@ -866,11 +863,10 @@ const CarDetail = () => {
                       {[...Array(5)].map((_, i) => (
                         <FaStar
                           key={i}
-                          className={`text-lg ${
-                            i < Math.floor(car.seller.rating)
-                              ? "text-yellow-400"
-                              : "text-gray-300"
-                          }`}
+                          className={`text-lg ${i < Math.floor(car.seller.rating)
+                            ? "text-yellow-400"
+                            : "text-gray-300"
+                            }`}
                         />
                       ))}
                     </div>
@@ -887,7 +883,7 @@ const CarDetail = () => {
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                   >
-                    <FaPhone className="mr-2" />
+                    <FaPhoneAlt className="mr-2" />
                     {t("carDetails.seller.contactProvider")}
                   </motion.button>
                   <motion.button

@@ -930,21 +930,21 @@
       },
       "branches": [
         {
-          "title": "Suan Luang R.9 Branch",
+          "title": "Bangkok-Don Mueang",
           "location": "Chaloem Phrakiat R.9 Road, Nong Bon, Prawet, Bangkok 10250 (Big C Suan Luang R9)",
           "phone": "099-185-2000, 092-253-1507",
           "hours": "08:00 - 20:00 Daily",
           "tag": "Main Branch"
         },
         {
-          "title": "Don Mueang Airport Branch",
-          "location": "Don Mueang Airport Road, Hat Yai District, Songkhla 94140",
+          "title": "Bangkok-Suvarnabhumi",
+          "location": "",
           "phone": "099-185-2000, 092-253-1507",
           "hours": "08:00 - 20:00 Daily",
           "tag": "Popular"
         },
         {
-          "title": "Hat Yai Branch",
+          "title": "Hat Yai",
           "location": "46/1 Hat Yai Village, Khuan Lang, Hat Yai District",
           "phone": "099-185-2000, 092-253-1507",
           "hours": "08:00 - 20:00 Daily",

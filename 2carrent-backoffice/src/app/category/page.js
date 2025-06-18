@@ -69,7 +69,7 @@ export default function Page() {
                 status: error.response?.status,
                 statusText: error.response?.statusText
             });
-            
+
             if (error.response?.status === 500) {
                 message.error('เกิดข้อผิดพลาดในเซิร์ฟเวอร์ กรุณาลองใหม่อีกครั้ง');
             } else if (error.response?.status === 400) {
@@ -154,7 +154,7 @@ export default function Page() {
                 status: error.response?.status,
                 statusText: error.response?.statusText
             });
-            
+
             if (error.response?.status === 500) {
                 message.error('เกิดข้อผิดพลาดในเซิร์ฟเวอร์ กรุณาลองใหม่อีกครั้ง');
             } else if (error.response?.status === 404) {
@@ -185,7 +185,7 @@ export default function Page() {
                 status: error.response?.status,
                 statusText: error.response?.statusText
             });
-            
+
             if (error.response?.status === 500) {
                 message.error('เกิดข้อผิดพลาดในเซิร์ฟเวอร์ กรุณาลองใหม่อีกครั้ง');
             } else if (error.response?.status === 404) {
