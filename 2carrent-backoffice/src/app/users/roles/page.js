@@ -8,7 +8,7 @@ import { Navigation } from '@/components/Navbar';
 import { Table, Button, Space, Popconfirm, App, Modal, Form, Input, Select, DatePicker, Checkbox } from 'antd';
 import dayjs from 'dayjs';
 import { ShieldCheckIcon } from 'lucide-react';
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.2carrent.com/api/v1';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:7200/api/v1';
 
 
 export default function Roles() {
