@@ -75,7 +75,13 @@
       "limitedDeals": "ดีลพิเศษ จำนวนจำกัด",
       "specialPriceCars": "รถเช่าราคาพิเศษ",
       "discount30": "ลด 30%",
+      "discountUpTo": "ลดสูงสุด {{discount}}%",
       "description": "จองด่วนก่อนหมดเวลา รถคุณภาพดีราคาพิเศษ มีจำนวนจำกัด",
+      "loading": "กำลังโหลดดีลพิเศษ...",
+      "noActiveDeals": "ไม่มีดีลพิเศษในขณะนี้",
+      "checkBackLater": "กลับมาดูอีกครั้ง",
+      "noDealsDescription": "ไม่มีโปรโมชั่นพิเศษในขณะนี้ กรุณากลับมาดูอีกครั้งในภายหลัง",
+      "browseAllCars": "ดูรถทั้งหมด",
       "countdown": {
         "days": "วัน",
         "hours": "ชั่วโมง",
