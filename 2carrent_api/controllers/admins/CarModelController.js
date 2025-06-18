@@ -13,9 +13,6 @@ exports.create = [
     (req, res) => {
         try {
 
-        console.log(req.files);
-        console.log(req.files);
-        console.log("🧾 All uploaded file fields:", Object.keys(req.files));
 
         req.body["cover_image"] = null;
         if (req.files) {
@@ -46,11 +43,10 @@ exports.create = [
                 });
 
                 // ใส่เข้า body หรือบันทึกตามที่ต้องการ
-                req.body["image_detail"] = imageList;
+                req.body["image_path"] = imageList;
             }
         }
 
-        res.status(200).send({});
 
         Model.create(req, (err, data) => {
             if (err) {

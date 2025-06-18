@@ -14,7 +14,7 @@ import Pagination from '@/components/Pagination'
 export default function Page() {
     const [sidebarOpen, setSidebarOpen] = useState(false)
     const [open, setOpen] = useState(false)
-     const [fileMuti, setFileMuti] = useState([])
+    const [fileMuti, setFileMuti] = useState([])
     const [fileUrlMuti, setUrlFileMuti] = useState([])
     const [formData, setFormData] = useState({
         car_model_id: '',
@@ -69,21 +69,16 @@ export default function Page() {
                 is_active: parseInt(formData.is_active),
                 category_id: formData.category_id,
                 image: fileList[0] ? fileList[0] : "",
-                imageMuti:fileMuti
+                imageMuti: fileMuti
             }
-            console.log(body);
-            
-
             let response;
             if (isEditing) {
                 response = await serviceUpdateCarModel(body, formData.car_model_id);
-            } else {   
-
-                console.log('asdasdsa');
-                
-                
+            } else {
                 response = await serviceCreateCarModel(body);
             }
+            console.log(response);
+
             if (response?.data?.status) {
                 message.success(`${isEditing ? 'แก้ไข' : 'เพิ่ม'}ข้อมูลสำเร็จ`);
                 resetForm();
@@ -131,8 +126,11 @@ export default function Page() {
         }
     };
 
-   
 
+const handleRemoveImage = (indexToRemove) => {
+  setFileMuti((prev) => prev.filter((_, index) => index !== indexToRemove));
+  setUrlFileMuti((prev) => prev.filter((_, index) => index !== indexToRemove));
+};
 
     const handleChangemultiple = async (data) => {
         const file = data.file;
@@ -238,10 +236,13 @@ export default function Page() {
             category_id: undefined,
             price_per_day: 0,
             is_active: 1,
-            image: null
+            image: null,
+            imageMuti: null
         })
         setImageUrl('')
         setFileList([])
+        setUrlFileMuti([])
+        setFileMuti([])
         setIsEditing(false)
     };
 
@@ -501,7 +502,27 @@ export default function Page() {
                             >
                                 {uploadButton}
                             </Upload>
-                            {fileUrlMuti.map((url, index) => (
+                            {fileUrlMuti.map((url, index) => (<div style={{ position: "relative" }}>
+                                <div
+                                    style={{
+                                        position: 'absolute',
+                                       padding:"0 7px ",
+                                        display: 'flex',
+                                        background: '#f76d6d',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        borderRadius: '40px',
+                                        color: '#fff',
+                                        right: '-10px',
+                                        top: '-10px',
+                                        cursor: 'pointer',
+                                    }}
+                                    onClick={() => {
+                                        handleRemoveImage(index)
+                                    }}
+                                >
+                                    ลบ
+                                </div>
                                 <img
                                     key={index}
                                     src={url}
@@ -514,6 +535,7 @@ export default function Page() {
                                         border: '1px solid #d9d9d9'
                                     }}
                                 />
+                            </div>
                             ))}
                         </div>
                     </div>

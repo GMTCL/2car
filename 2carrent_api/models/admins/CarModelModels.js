@@ -6,23 +6,25 @@ const baseUrl = process.env.BASE_IMG;
 // Create new CarModel
 CarModelModel.create = async (req, result) => {
     try {
-        const { car_model_name, image_detail, price_per_day, cover_image, category_id } = req.body;
+        const { car_model_name, image_path, price_per_day, cover_image, category_id } = req.body;
+
         const body = {
             car_model_name,
-            image_detail: image_detail.toString(),
+            cover_image, // รูปปก
+            image_path: image_path.toString(),
             price_per_day,
-            cover_image,
             category_id
         };
-        console.log(body);
-        
+
+        console.log("🚀 Insert body:", body);
+
         const [car_model_id] = await knex.knex(table).insert(body);
         result(null, { car_model_id, ...body });
     } catch (error) {
+        console.error("❌ Insert error:", error);
         result(error.message, null);
     }
 };
-
 // Get all car_models with pagination
 CarModelModel.getAll = async (req, result) => {
     try {
