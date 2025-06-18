@@ -63,8 +63,22 @@ export default function Page() {
                 message.error(response?.data?.msg || "เกิดข้อผิดพลาดในการบันทึกข้อมูล");
             }
         } catch (error) {
-            console.error('Error:', error);
-            message.error(error?.response?.data?.msg || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+            console.error('Submit Error Details:', {
+                message: error.message,
+                response: error.response?.data,
+                status: error.response?.status,
+                statusText: error.response?.statusText
+            });
+            
+            if (error.response?.status === 500) {
+                message.error('เกิดข้อผิดพลาดในเซิร์ฟเวอร์ กรุณาลองใหม่อีกครั้ง');
+            } else if (error.response?.status === 400) {
+                message.error(error.response?.data?.msg || 'ข้อมูลไม่ถูกต้อง');
+            } else if (error.response?.status === 401) {
+                message.error('ไม่มีสิทธิ์ในการบันทึกข้อมูล');
+            } else {
+                message.error(error?.response?.data?.msg || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+            }
         }
     }
 
@@ -134,8 +148,20 @@ export default function Page() {
                 setOpen(true);
             }
         } catch (error) {
-            console.error('Error:', error);
-            message.error('Failed to fetch category data');
+            console.error('Get Category Error Details:', {
+                message: error.message,
+                response: error.response?.data,
+                status: error.response?.status,
+                statusText: error.response?.statusText
+            });
+            
+            if (error.response?.status === 500) {
+                message.error('เกิดข้อผิดพลาดในเซิร์ฟเวอร์ กรุณาลองใหม่อีกครั้ง');
+            } else if (error.response?.status === 404) {
+                message.error('ไม่พบข้อมูลที่ต้องการแก้ไข');
+            } else {
+                message.error(error.response?.data?.msg || 'เกิดข้อผิดพลาดในการดึงข้อมูล');
+            }
         }
     };
 
@@ -153,8 +179,22 @@ export default function Page() {
                 message.error('เกิดข้อผิดพลาดในการลบข้อมูล');
             }
         } catch (error) {
-            console.error('Error:', error);
-            message.error('เกิดข้อผิดพลาดในการลบข้อมูล');
+            console.error('Delete Error Details:', {
+                message: error.message,
+                response: error.response?.data,
+                status: error.response?.status,
+                statusText: error.response?.statusText
+            });
+            
+            if (error.response?.status === 500) {
+                message.error('เกิดข้อผิดพลาดในเซิร์ฟเวอร์ กรุณาลองใหม่อีกครั้ง');
+            } else if (error.response?.status === 404) {
+                message.error('ไม่พบข้อมูลที่ต้องการลบ');
+            } else if (error.response?.status === 401) {
+                message.error('ไม่มีสิทธิ์ในการลบข้อมูล');
+            } else {
+                message.error(error.response?.data?.msg || 'เกิดข้อผิดพลาดในการลบข้อมูล');
+            }
         }
     }
 

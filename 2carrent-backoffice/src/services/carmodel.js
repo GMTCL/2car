@@ -55,7 +55,9 @@ export const serviceUpdateCarModel = async (body, car_model_id) => {
 
 export const serviceDeleteCarModel = async (car_model_id) => {
     try {
+        console.log('serviceDeleteCarModel called with car_model_id:', car_model_id);
         const response = await axios.delete(`/car_model/${car_model_id}`);
+        console.log('serviceDeleteCarModel response:', response);
         return response;
     } catch (error) {
         console.error('Error deleting car model:', error);

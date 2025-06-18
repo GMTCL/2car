@@ -2,6 +2,10 @@ const express = require('express');
 const router = express.Router();
 const CategoryController = require('../../controllers/admins/CategoryController');
 const { validateCreate, validateUpdate } = require('../../middleware/validators/categoryValidator');
+const { verifyToken } = require('../../middleware/auth');
+
+// Apply authentication middleware to all routes
+// router.use(verifyToken);
 
 // Create a new category
 router.post('/', validateCreate, CategoryController.create);
@@ -10,12 +14,12 @@ router.post('/', validateCreate, CategoryController.create);
 router.get('/', CategoryController.getAll);
 
 // Get category by ID
-router.get('/:id', CategoryController.getById);
+router.get('/:category_id', CategoryController.getById);
 
 // Update category
-router.put('/:id', validateUpdate, CategoryController.update);
+router.patch('/:category_id', validateUpdate, CategoryController.update);
 
 // Delete category
-router.delete('/:id', CategoryController.delete);
+router.delete('/:category_id', CategoryController.delete);
 
 module.exports = router;
