@@ -1,9 +1,9 @@
 process.on('unhandledRejection', (reason, promise) => {
-    console.error('Unhandled Rejection:', reason);
+  console.error('Unhandled Rejection:', reason);
 });
 
 process.on('uncaughtException', (err) => {
-    console.error('Uncaught Exception:', err);
+  console.error('Uncaught Exception:', err);
 });
 
 var express = require("express");
@@ -23,7 +23,6 @@ app.listen(port, "0.0.0.0", () =>
 
 // CORS configuration - Simplified and more permissive for development
 app.use(cors({
-
   origin: true, // Allow all origins in development
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Origin'],
