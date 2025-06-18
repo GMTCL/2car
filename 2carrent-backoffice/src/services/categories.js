@@ -2,7 +2,7 @@ import axios from './axios'
 
 export const serviceGetCategoryAll = async () => {
     try {
-        const response = await axios.get(`/categories`);
+        const response = await axios.get(`admins/categories`);
         return response;
     } catch (error) {
         console.error('Error fetching categories:', error);
@@ -12,7 +12,7 @@ export const serviceGetCategoryAll = async () => {
 
 export const serviceGetCategoryById = async (category_id) => {
     try {
-        const response = await axios.get(`/categories/${category_id}`);
+        const response = await axios.get(`admins/categories/${category_id}`);
         return response;
     } catch (error) {
         console.error('Error fetching category:', error);
@@ -35,7 +35,7 @@ export const serviceCreateCategory = async (body) => {
             }
         });
 
-        const response = await axios.post(`/categories`, formData, {
+        const response = await axios.post(`admins/categories`, formData, {
             headers: {
                 'Content-Type': 'multipart/form-data',
             },
@@ -62,7 +62,7 @@ export const serviceUpdateCategory = async (body, category_id) => {
             }
         });
 
-        const response = await axios.patch(`/categories/${category_id}`, formData, {
+        const response = await axios.patch(`admins/categories/${category_id}`, formData, {
             headers: {
                 'Content-Type': 'multipart/form-data',
             },
@@ -76,7 +76,7 @@ export const serviceUpdateCategory = async (body, category_id) => {
 
 export const serviceDeleteCategory = async (category_id) => {
     try {
-        const response = await axios.delete(`/categories/${category_id}`);
+        const response = await axios.delete(`admins/categories/${category_id}`);
         return response;
     } catch (error) {
         console.error('Error deleting category:', error);

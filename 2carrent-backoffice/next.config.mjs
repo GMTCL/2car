@@ -19,8 +19,7 @@ const nextConfig = {
         return config;
     },
     env: {
-        API_URL: "http://localhost:7200",
-        // API_URL: "https://api.2carrent.com",
+        API_URL: "https://api.2carrent.com",
     },
 };
 

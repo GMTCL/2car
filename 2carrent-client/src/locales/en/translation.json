@@ -256,7 +256,6 @@
     "returnLocation": "Return Location",
     "totalPrice": "Total Price",
     "confirmBooking": "Confirm Booking",
-
     "bookingSuccess": "Booking Successful",
     "bookingDetails": "Booking Details",
     "page": {
@@ -397,7 +396,6 @@
       "savings": "Save ฿{amount}",
       "vatIncluded": "Price includes VAT, no additional fees"
     }
-
   },
   "car": {
     "pricePerDay": "Price per day",
@@ -581,7 +579,7 @@
     },
     "branches": {
       "suvarnabhumi": "Suvarnabhumi Branch",
-      "donmueang": "Don Mueang Branch", 
+      "donmueang": "Don Mueang Branch",
       "hatyai": "Hat Yai Branch",
       "suvarnabhumiAddress": "Samut Prakan",
       "donmueangAddress": "Bangkok",

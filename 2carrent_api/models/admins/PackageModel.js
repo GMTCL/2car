@@ -1,9 +1,9 @@
-const packageModel = function () { };
+const PackageModel = function () { };
 const knex = require("../../config/knex.config");
 const table = "packages"
-const baseUrl = process.env.BASE_IMG;
+const baseUrl = process.env.BASE_IMG || '';
 
-packageModel.getPackage = async (req, result) => {
+PackageModel.getPackage = async (req, result) => {
     try {
 
         let col = ["*"];
@@ -20,7 +20,7 @@ packageModel.getPackage = async (req, result) => {
     }
 };
 
-packageModel.createPackage = async (req, result) => {
+PackageModel.createPackage = async (req, result) => {
     try {
         const { name, price, details } = req.body;
 
@@ -41,7 +41,7 @@ packageModel.createPackage = async (req, result) => {
     }
 };
 
-packageModel.updatePackage = async (req, result) => {
+PackageModel.updatePackage = async (req, result) => {
     try {
         const id = req.params.id;
         const { name, price, details } = req.body;
@@ -66,7 +66,7 @@ packageModel.updatePackage = async (req, result) => {
     }
 };
 
-packageModel.getById = async (req, result) => {
+PackageModel.getById = async (req, result) => {
     try {
         const id = req.params.id;
 
@@ -85,7 +85,7 @@ packageModel.getById = async (req, result) => {
     }
 }
 
-packageModel.deletedPackage = async (req, result) => {
+PackageModel.deletedPackage = async (req, result) => {
     try {
         const id = req.params.id;
 
@@ -104,4 +104,4 @@ packageModel.deletedPackage = async (req, result) => {
     }
 }
 
-module.exports = packageModel;
+module.exports = PackageModel;

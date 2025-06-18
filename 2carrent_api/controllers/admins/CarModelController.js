@@ -13,7 +13,7 @@ exports.create = [
         try {
             console.log('Create car model request body:', req.body);
             console.log('Create car model files:', req.files);
-            
+
             req.body["cover_image"] = null;
             if (req.files && req.files.image) {
                 let mvFile = req.files.image;

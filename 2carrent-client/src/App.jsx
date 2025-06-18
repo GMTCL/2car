@@ -40,52 +40,52 @@ function App() {
                 <Home />
               </Suspense>
             } />
-            <Route path="login" element={
+            <Route path="/login" element={
               <Suspense fallback={<PageLoader />}>
                 <Login />
               </Suspense>
             } />
-            <Route path="register" element={
+            <Route path="/register" element={
               <Suspense fallback={<PageLoader />}>
                 <Register />
               </Suspense>
             } />
-            <Route path="profile" element={
+            <Route path="/profile" element={
               <Suspense fallback={<PageLoader />}>
                 <Profile />
               </Suspense>
             } />
-            <Route path="corporate" element={
+            <Route path="/corporate" element={
               <Suspense fallback={<PageLoader />}>
                 <CorporateRental />
               </Suspense>
             } />
-            <Route path="contact" element={
+            <Route path="/contact" element={
               <Suspense fallback={<PageLoader />}>
                 <Contact />
               </Suspense>
             } />
-            <Route path="cars" element={
+            <Route path="/cars" element={
               <Suspense fallback={<PageLoader />}>
                 <CarsPage />
               </Suspense>
             } />
-            <Route path="cars/:id" element={
+            <Route path="/cars/:id" element={
               <Suspense fallback={<PageLoader />}>
                 <CarDetail />
               </Suspense>
             } />
-            <Route path="booking/:carId" element={
+            <Route path="/booking/:carId" element={
               <Suspense fallback={<PageLoader />}>
                 <Booking />
               </Suspense>
             } />
-            <Route path="booking-success" element={
+            <Route path="/booking-success" element={
               <Suspense fallback={<PageLoader />}>
                 <BookingSuccess />
               </Suspense>
             } />
-            <Route path="about" element={
+            <Route path="/about" element={
               <Suspense fallback={<PageLoader />}>
                 <About />
               </Suspense>

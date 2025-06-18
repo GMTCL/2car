@@ -1,7 +1,7 @@
 const CategoryModel = function () { };
 const knex = require("../../config/knex.config");
 const table = "categories"
-const baseUrl = process.env.BASE_IMG;
+const baseUrl = process.env.BASE_IMG || '';
 
 // Create new category
 CategoryModel.create = async (req, result) => {

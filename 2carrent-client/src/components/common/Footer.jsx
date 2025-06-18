@@ -210,8 +210,18 @@ const Footer = () => {
                 </div>
                 <div>
                   <div className="font-medium">{t('footer.contact.phone')}</div>
-                  <div className="text-gray-300">099-185-2000</div>
-                  <div className="text-gray-300">092-253-1507</div>
+                  <a
+                    href="tel:099-185-2000"
+                    className="text-gray-300 hover:text-orange-400 transition-colors duration-200 block"
+                  >
+                    099-185-2000
+                  </a>
+                  <a
+                    href="tel:092-253-1507"
+                    className="text-gray-300 hover:text-orange-400 transition-colors duration-200 block"
+                  >
+                    092-253-1507
+                  </a>
                 </div>
               </li>
               <li className="flex items-start group">
@@ -220,7 +230,12 @@ const Footer = () => {
                 </div>
                 <div>
                   <div className="font-medium">{t('footer.contact.email')}</div>
-                  <div className="text-gray-300">twocarrentalthailand@gmail.com</div>
+                  <a
+                    href="mailto:twocarrentalthailand@gmail.com"
+                    className="text-gray-300 hover:text-orange-400 transition-colors duration-200 block"
+                  >
+                    twocarrentalthailand@gmail.com
+                  </a>
                 </div>
               </li>
               <li className="flex items-start group">

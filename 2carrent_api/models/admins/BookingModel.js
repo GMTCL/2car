@@ -1,7 +1,7 @@
 const BookingModel = function () { };
 const knex = require("../../config/knex.config");
 const table = "bookings"
-const baseUrl = process.env.BASE_IMG;
+const baseUrl = process.env.BASE_IMG || '';
 
 // Function to generate booking code with date and location
 const generateBookingCode = (locationId) => {

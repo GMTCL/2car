@@ -1,7 +1,7 @@
 import axios from "axios";
 
 // Create axios instance with default config
-const API_URL = import.meta.env.VITE_API_URL || "https://api.2carrent.com/api";
+const API_URL = import.meta.env.VITE_API_URL || "https://api.2carrent.com/api/v1";
 const IMAGE_BASE_URL = import.meta.env.VITE_IMAGE_BASE_URL || 'https://api.2carrent.com/public/';
 
 const api = axios.create({
@@ -56,8 +56,8 @@ api.interceptors.response.use(
 );
 
 // Guest API functions
-export const getGuestCars = (params) => api.get('/guest/car', { params });
-export const getGuestCarById = (id) => api.get(`/guest/car/${id}`);
+export const getGuestCars = (params) => api.get('/guest/cars', { params });
+export const getGuestCarById = (id) => api.get(`/guest/cars/${id}`);
 export const getCategories = (params) => api.get('/guest/categories', { params });
 export const getCategoryById = (id) => api.get(`/guest/categories/${id}`);
 

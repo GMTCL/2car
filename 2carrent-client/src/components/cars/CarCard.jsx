@@ -18,7 +18,9 @@ const CarCard = ({ car, viewMode }) => {
     is_active: car.is_active === 1,
   };
 
-  const BASE_URL = import.meta.env.VITE_BASE_URL;
+  console.log(car.cover_image);
+  // const BASE_URL = import.meta.env.VITE_BASE_URL;
+  // console.log(car.cover_image);
 
   // ถ้า viewMode เป็น list ให้แสดงแบบเต็มความกว้าง
   const cardClasses = viewMode === 'list'
@@ -44,9 +46,9 @@ const CarCard = ({ car, viewMode }) => {
       {/* Car Image with Hover Effect */}
       <motion.div className={`relative overflow-hidden ${viewMode === 'list' ? 'md:w-1/4 w-1/3' : ''}`}>
         <motion.img
-          src={BASE_URL + car.cover_image}
+          src={car.cover_image}
           alt={carData.name}
-          className={carData.cover_image ? "w-full h-48 object-contain" : "w-full h-48 object-contain"}
+          className={carData.cover_image ? "w-full h-48 object-cover" : "w-full h-48 object-cover"}
           whileHover={{ scale: 1.05 }}
           transition={{ duration: 0.3 }}
         />
@@ -78,8 +80,6 @@ const CarCard = ({ car, viewMode }) => {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2 }}
         >
-
-
         </motion.div>
 
         {/* Price and Button */}
