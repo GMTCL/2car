@@ -11,22 +11,29 @@ const isImageFile = (file) => {
 exports.create = [
     (req, res) => {
         try {
+            console.log('Create car model request body:', req.body);
+            console.log('Create car model files:', req.files);
+            
             req.body["cover_image"] = null;
-            if (req.files) {
+            if (req.files && req.files.image) {
                 let mvFile = req.files.image;
                 let imgname = new Date().getTime();
                 const savepath = "/car_model/" + imgname + ".jpg";
                 mvFile.mv("./public" + savepath);
                 req.body["cover_image"] = savepath;
+                console.log('Image saved to:', savepath);
             }
             Model.create(req, (err, data) => {
                 if (err) {
+                    console.error('Model.create error:', err);
                     res.status(500).send({ status: false, msg: err.toString() });
                 } else {
+                    console.log('Model.create success:', data);
                     res.status(200).send({ status: true, data });
                 }
             });
         } catch (err) {
+            console.error('Create car model catch error:', err);
             res.status(500).send(err);
         }
     },
@@ -61,7 +68,7 @@ exports.update = [
     (req, res) => {
         try {
             req.body["cover_image"] = null;
-            if (req.files) {
+            if (req.files && req.files.image) {
                 let mvFile = req.files.image;
                 let imgname = new Date().getTime();
                 const savepath = "/car_model/" + imgname + ".jpg";

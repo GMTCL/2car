@@ -30,7 +30,7 @@ export const serviceCreateCarModel = async (body) => {
         });
         return response;
     } catch (error) {
-        console.error('Error sending slip:', error);
+        console.error('Error creating car model:', error);
         throw error;
     }
 }
@@ -48,7 +48,7 @@ export const serviceUpdateCarModel = async (body, car_model_id) => {
         });
         return response;
     } catch (error) {
-        console.error('Error sending slip:', error);
+        console.error('Error updating car model:', error);
         throw error;
     }
 }
@@ -58,7 +58,7 @@ export const serviceDeleteCarModel = async (car_model_id) => {
         const response = await axios.delete(`/car_model/${car_model_id}`);
         return response;
     } catch (error) {
-        console.error('Error sending slip:', error);
+        console.error('Error deleting car model:', error);
         throw error;
     }
 }
@@ -82,7 +82,7 @@ export const serviceFilterCarModel = async (body) => {
         const response = await axios.post(`/car_model/filter`, body);
         return response;
     } catch (error) {
-        console.error('Error sending slip:', error);
+        console.error('Error filtering car models:', error);
         throw error;
     }
 }

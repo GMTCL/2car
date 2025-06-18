@@ -481,9 +481,9 @@
       },
       "branches": {
         "title": "สาขาของเรา",
-        "suanLuang": "สาขาสวนหลวง ร.9",
-        "hatYai": "สาขาหาดใหญ่",
-        "donMueang": "สาขาสนามบินดอนเมือง",
+        "bangkokDonMueang": "กรุงเทพ-ดอนเมือง",
+        "bangkokSuvarnabhumi": "กรุงเทพ-สวรรณภูมิ",
+        "hatYai": "หาดใหญ่",
         "openInMaps": "เปิดใน Google Maps"
       },
       "successMessage": "ขอบคุณสำหรับข้อความ เราจะติดต่อกลับโดยเร็วที่สุด"
