@@ -1,7 +1,7 @@
 const CarModel = function () {};
 const knex = require("../../config/knex.config");
 const table = "cars";
-const baseUrl = process.env.BASE_IMG;
+const baseUrl = process.env.BASE_IMG || '';
 
 // Create new Car
 CarModel.create = async (req, result) => {

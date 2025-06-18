@@ -11,12 +11,12 @@ export const serviceGetCarAll = async (options = {}) => {
             ...(car_model_id !== undefined && { car_model_id }),
             ...(is_active !== undefined && { is_active })
         };
-    return axios.get('/car', { params });
+    return axios.get('admins/car', { params });
 }
 
 export const serviceGetCarById = async (car_id) => {
     try {
-        const response = await axios.get(`/car/${car_id}`);
+        const response = await axios.get(`admins/car/${car_id}`);
         return response;
     } catch (error) {
         console.error('Error sending slip:', error);
@@ -32,7 +32,7 @@ export const serviceCreateCar = async (formData) => {
         // }
         // console.log('=======================');
 
-        const response = await axios.post(`/car`, formData, {
+        const response = await axios.post(`admins/car`, formData, {
             headers: {
                 // 'Content-Type': 'multipart/form-data',
                 'Accept': 'application/json'
@@ -66,7 +66,7 @@ export const serviceUpdateCar = async (body, car_id) => {
         formData.append(key, body[key]);
     }
     try {
-        const response = await axios.patch(`/car/${car_id}`, formData, {
+        const response = await axios.patch(`admins/car/${car_id}`, formData, {
             headers: {
                 'Content-Type': 'multipart/form-data',
             },
@@ -80,7 +80,7 @@ export const serviceUpdateCar = async (body, car_id) => {
 
 export const serviceDeleteCar = async (car_id) => {
     try {
-        const response = await axios.delete(`/car/${car_id}`);
+        const response = await axios.delete(`admins/car/${car_id}`);
         return response;
     } catch (error) {
         console.error('Error sending slip:', error);
@@ -90,7 +90,7 @@ export const serviceDeleteCar = async (car_id) => {
 
 export const serviceGetCarByCarModel = async (car_model_id) => {
     try {
-        const response = await axios.get(`/car/car_model/${car_model_id}`);
+        const response = await axios.get(`admins/car/car_model/${car_model_id}`);
         return response;
     } catch (error) {
         console.error('Error sending slip:', error);

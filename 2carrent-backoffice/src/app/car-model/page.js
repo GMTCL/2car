@@ -40,6 +40,7 @@ export default function Page() {
     });
 
     const handleTableChange = (newPagination) => {
+        console.log('handleTableChange called with:', newPagination);
         onGetCarModel(newPagination.current, newPagination.pageSize, searchText);
     };
 
@@ -47,6 +48,16 @@ export default function Page() {
         onGetCarModel()
         onGetCategory()
     }, [])
+
+    // Monitor carModelData changes
+    useEffect(() => {
+        console.log('carModelData changed:', carModelData);
+    }, [carModelData]);
+
+    // Monitor pagination changes
+    useEffect(() => {
+        console.log('pagination changed:', pagination);
+    }, [pagination]);
 
     const handleSubmit = async (e) => {
         e.preventDefault()
@@ -159,19 +170,53 @@ const handleRemoveImage = (indexToRemove) => {
 
     const onGetCarModel = async (page = 1, pageSize = 20, search = '') => {
         try {
+            console.log('Fetching car models with params:', { page, pageSize, search });
             const res = await serviceGetCarModelAll({ page, limit: pageSize, search })
-            const { response, status } = res.data
+            console.log('Get car models response:', res);
+            
+            // Handle different response structures
+            let response, status;
+            if (res.data && res.data.response && res.data.status !== undefined) {
+                response = res.data.response;
+                status = res.data.status;
+            } else if (res.data && res.data.data) {
+                response = { data: res.data.data, pagination: res.data.pagination };
+                status = true;
+            } else {
+                response = res.data;
+                status = res.status === 200;
+            }
+            
             if (status) {
-                setCarModelData(response.data)
-                setPagination(prev => ({
-                    ...prev,
+                console.log('Setting car model data:', response.data);
+                // Ensure response.data is an array
+                const dataToSet = Array.isArray(response.data) ? response.data : [];
+                console.log('Data to set:', dataToSet);
+                console.log('Current carModelData before update:', carModelData);
+                setCarModelData(dataToSet)
+                setPagination(prev => {
+                    const newPagination = {
+                        ...prev,
+                        current: page,
+                        total: response.pagination?.total || 0,
+                        pageSize: response.pagination?.limit || pageSize
+                    };
+                    console.log('New pagination:', newPagination);
+                    return newPagination;
+                });
+                console.log('Updated pagination:', {
                     current: page,
-                    total: response.pagination.total,
-                    pageSize: response.pagination.limit
-                }));
+                    total: response.pagination?.total || 0,
+                    pageSize: response.pagination?.limit || pageSize
+                });
+                // Check if data was actually updated
+                setTimeout(() => {
+                    console.log('Final carModelData state:', carModelData);
+                    console.log('Final pagination state:', pagination);
+                }, 100);
             }
         } catch (error) {
-            console.log(error);
+            console.log('Error in onGetCarModel:', error);
             message.error('เกิดข้อผิดพลาดในการโหลดข้อมูล');
         }
     }
@@ -215,16 +260,55 @@ const handleRemoveImage = (indexToRemove) => {
 
     const onDeleteCategory = async (car_model_id) => {
         try {
+            console.log('Attempting to delete car_model_id:', car_model_id);
             const response = await serviceDeleteCarModel(car_model_id)
-            const { data, status } = response.data
+            console.log('Delete response:', response);
+            
+            // Handle different response structures
+            let status = false;
+            if (response.data && response.data.status !== undefined) {
+                status = response.data.status;
+            } else if (response.status === 200) {
+                status = true;
+            }
+            
             if (status) {
                 message.success('ลบข้อมูลสำเร็จ');
-                onGetCarModel()
+                console.log('Delete successful, refreshing data...');
+                
+                // Calculate if we need to go to previous page
+                const currentPage = pagination.current;
+                const currentPageSize = pagination.pageSize;
+                const totalAfterDelete = pagination.total - 1;
+                const maxPage = Math.ceil(totalAfterDelete / currentPageSize);
+                
+                // If current page has no more items and it's not the first page, go to previous page
+                const newPage = (currentPage > maxPage && maxPage > 0) ? maxPage : currentPage;
+                
+                console.log('Refreshing with page:', newPage, 'total after delete:', totalAfterDelete);
+                
+                // Force a small delay to ensure the delete operation is completed
+                setTimeout(async () => {
+                    try {
+                        console.log('Starting data refresh...');
+                        await onGetCarModel(newPage, currentPageSize, searchText);
+                        console.log('Data refreshed successfully');
+                        // Check if data was actually updated
+                        setTimeout(() => {
+                            console.log('Final carModelData state:', carModelData);
+                            console.log('Final pagination state:', pagination);
+                        }, 100);
+                    } catch (refreshError) {
+                        console.error('Error refreshing data:', refreshError);
+                        message.error('เกิดข้อผิดพลาดในการโหลดข้อมูลใหม่');
+                    }
+                }, 100);
             } else {
-                message.error('เกิดข้อผิดพลาดในการลบข้อมูล');
+                const errorMsg = response.data?.msg || 'เกิดข้อผิดพลาดในการลบข้อมูล';
+                message.error(errorMsg);
             }
         } catch (error) {
-            console.error('Error:', error);
+            console.error('Error in onDeleteCategory:', error);
             message.error('เกิดข้อผิดพลาดในการลบข้อมูล');
         }
     }

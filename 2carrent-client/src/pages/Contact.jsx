@@ -21,24 +21,24 @@ const staggerContainer = {
 const branchLocations = [
   {
     id: 1,
-    nameKey: "branches.suanLuang",
-    address: "ถ.เฉลิมพระเกียรติ ร.9 แขวงหนองบอน เขตประเวศ กรุงเทพมหานคร 10250 (Big c สวนหลวง ร9)",
+    nameKey: "branches.bangkokDonMueang",
+    address: "ถ.วิภาวดีรังสิต แขวงสนามบิน เขตดอนเมือง กรุงเทพมหานคร 10210",
+    mapUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3875.1234567890123!2d100.5756711!3d13.9288935!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x30e2831893b69ff3%3A0x876a39bfb41f700c!2zMiBDYXIgUmVudCBEb25tdWVhbmcg4LiX4Li54LiE4Liy4Lij4LmM4LmA4Lij4LmJ4LiZIOC4lOC4reC4meC5gOC4oeC4t-C4reC4hyDmm7zosLfnp5_ovaY!5e0!3m2!1sth!2sth!4v1748680229878!5m2!1sth!2sth",
+    link: "https://maps.app.goo.gl/q9BAYby5JX1e5DiY7"
+  },
+  {
+    id: 2,
+    nameKey: "branches.bangkokSuvarnabhumi",
+    address: "ถ.บางนา-ตราด แขวงบางนา เขตบางนา กรุงเทพมหานคร 10260",
     mapUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3876.52531014326!2d100.66350683569911!3d13.686603593515997!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x311d5f09b4f91763%3A0x87a3b1294c61317c!2zMiBDYXIgUmVudGFsIEJhbmdrb2sg4LiX4Li54LiE4Liy4Lij4LmM4Lij4LiW4LmA4LiK4LmI4Liy4LiB4Lij4Li44LiH4LmA4LiX4LieIOabvOiwt-enn-i7ig!5e0!3m2!1sth!2sth!4v1747644766811!5m2!1sth!2sth",
     link: "https://maps.app.goo.gl/rMNwvdyGpYX3VB33A"
   },
   {
-    id: 2,
+    id: 3,
     nameKey: "branches.hatYai",
-    address: "46/1 หมู่บ้าน หาดใหญ่ ตำบลควนลัง อำเภอ หาดใหญ่",
+    address: "46/1 หมู่บ้าน หาดใหญ่ ตำบลควนลัง อำเภอ หาดใหญ่ จังหวัดสงขลา 90110",
     mapUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d247.5096381469142!2d100.42033351820135!3d6.991110700229886!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x304d28f194c8a9b5%3A0x48c795c9077f9af1!2z4Lij4LiW4LmA4LiK4LmI4Liy4Lir4Liy4LiU4LmD4Lir4LiN4LmIIDIgQ2FyIFJlbnRhbA!5e0!3m2!1sth!2sth!4v1747726032358!5m2!1sth!2sth",
     link: "https://maps.app.goo.gl/m1WXajZERAdgtULo7"
-  },
-  {
-    id: 3,
-    nameKey: "branches.donMueang",
-    address: "ถ.สนามบินดอนเมือง ตำบลหาดใหญ่ อำเภอหาดใหญ่ จังหวัดสงขลา 94140",
-    mapUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3872.498567833812!2d100.5756711!3d13.9288935!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x30e2831893b69ff3%3A0x876a39bfb41f700c!2zMiBDYXIgUmVudCBEb25tdWVhbmcg4LiX4Li54LiE4Liy4Lij4LmM4LmA4Lij4LmJ4LiZIOC4lOC4reC4meC5gOC4oeC4t-C4reC4hyDmm7zosLfnp5_ovaY!5e0!3m2!1sth!2sth!4v1748680229878!5m2!1sth!2sth",
-    link: "https://maps.app.goo.gl/q9BAYby5JX1e5DiY7"
   }
 ];
 

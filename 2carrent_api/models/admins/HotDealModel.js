@@ -63,7 +63,7 @@ HotDealModel.create = async (req, result) => {
         const car_models_data = await trx(table_cars)
             .select([
                 'car_models.*',
-                knex.knex.raw(`IF(car_models.cover_image IS NOT NULL AND car_models.cover_image != '', CONCAT('${process.env.BASE_URL}', car_models.cover_image), NULL) AS cover_image`)
+                knex.knex.raw(`IF(car_models.cover_image IS NOT NULL AND car_models.cover_image != '', CONCAT('${process.env.BASE_URL || ''}', car_models.cover_image), NULL) AS cover_image`)
             ])
             .join('car_models', 'hot_deal_cars.car_model_id', 'car_models.car_model_id')
             .where('hot_deal_cars.hot_deal_id', hot_deal_id)
@@ -104,7 +104,7 @@ HotDealModel.getAll = async (req, result) => {
             const car_models = await knex.knex(table_cars)
                 .select([
                     'car_models.*',
-                    knex.knex.raw(`IF(car_models.cover_image IS NOT NULL AND car_models.cover_image != '', CONCAT('${process.env.BASE_URL}', car_models.cover_image), NULL) AS cover_image`)
+                    knex.knex.raw(`IF(car_models.cover_image IS NOT NULL AND car_models.cover_image != '', CONCAT('${process.env.BASE_URL || ''}', car_models.cover_image), NULL) AS cover_image`)
                 ])
                 .join('car_models', 'hot_deal_cars.car_model_id', 'car_models.car_model_id')
                 .where('hot_deal_cars.hot_deal_id', deal.hot_deal_id)
@@ -147,7 +147,7 @@ HotDealModel.getById = async (req, result) => {
         const car_models = await knex.knex(table_cars)
             .select([
                 'car_models.*',
-                knex.knex.raw(`IF(car_models.cover_image IS NOT NULL AND car_models.cover_image != '', CONCAT('${process.env.BASE_URL}', car_models.cover_image), NULL) AS cover_image`)
+                knex.knex.raw(`IF(car_models.cover_image IS NOT NULL AND car_models.cover_image != '', CONCAT('${process.env.BASE_URL || ''}', car_models.cover_image), NULL) AS cover_image`)
             ])
             .join('car_models', 'hot_deal_cars.car_model_id', 'car_models.car_model_id')
             .where('hot_deal_cars.hot_deal_id', hot_deal_id)
@@ -222,7 +222,7 @@ HotDealModel.update = async (req, result) => {
         const car_models_data = await trx(table_cars)
             .select([
                 'car_models.*',
-                knex.knex.raw(`IF(car_models.cover_image IS NOT NULL AND car_models.cover_image != '', CONCAT('${process.env.BASE_URL}', car_models.cover_image), NULL) AS cover_image`)
+                knex.knex.raw(`IF(car_models.cover_image IS NOT NULL AND car_models.cover_image != '', CONCAT('${process.env.BASE_URL || ''}', car_models.cover_image), NULL) AS cover_image`)
             ])
             .join('car_models', 'hot_deal_cars.car_model_id', 'car_models.car_model_id')
             .where('hot_deal_cars.hot_deal_id', hot_deal_id)

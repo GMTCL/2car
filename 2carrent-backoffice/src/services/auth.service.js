@@ -25,21 +25,21 @@ api.interceptors.request.use(
 );
 
 class AuthService {
-    async login(email, password){
+    async login(email, password) {
         try {
-            
+
             const response = await api.post('/auth/login', {
                 email,
                 password
             });
-            
+
             if (response.data.success) {
                 // Store user data and token
                 localStorage.setItem('user', JSON.stringify(response.data.data));
                 // Set default authorization header
                 api.defaults.headers.common['Authorization'] = `Bearer ${response.data.data.token}`;
             }
-            
+
             return response.data;
         } catch (error) {
             throw error.response?.data || {

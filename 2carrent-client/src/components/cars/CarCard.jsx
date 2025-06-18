@@ -6,7 +6,7 @@ import { getCarImage } from '../../data/mockImg';
 
 const CarCard = ({ car, viewMode }) => {
   const { t } = useTranslation();
-  
+
   // แปลงข้อมูลจาก API เป็นรูปแบบที่ใช้แสดงผล
   const carData = {
     id: car.car_model_id,
@@ -17,6 +17,10 @@ const CarCard = ({ car, viewMode }) => {
     type: car.category_name || t('carCard.defaultType'),
     is_active: car.is_active === 1,
   };
+
+  console.log(car.cover_image);
+  // const BASE_URL = import.meta.env.VITE_BASE_URL;
+  // console.log(car.cover_image);
 
   // ถ้า viewMode เป็น list ให้แสดงแบบเต็มความกว้าง
   const cardClasses = viewMode === 'list'
@@ -42,9 +46,9 @@ const CarCard = ({ car, viewMode }) => {
       {/* Car Image with Hover Effect */}
       <motion.div className={`relative overflow-hidden ${viewMode === 'list' ? 'md:w-1/4 w-1/3' : ''}`}>
         <motion.img
-          src={carData.image}
+          src={car.cover_image}
           alt={carData.name}
-          className={imageClasses}
+          className={carData.cover_image ? "w-full h-48 object-cover" : "w-full h-48 object-cover"}
           whileHover={{ scale: 1.05 }}
           transition={{ duration: 0.3 }}
         />
@@ -76,18 +80,16 @@ const CarCard = ({ car, viewMode }) => {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2 }}
         >
-
-
         </motion.div>
 
         {/* Price and Button */}
-        <div className="flex justify-between items-center mt-4">
+        <div className="flex justify-between items-center mt-4 gap-2">
           <motion.div
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.3 }}
           >
-            <span className="text-xl font-bold text-orange-600">{carData.price.toLocaleString()}</span>
+            <span className="text-xl font-bold text-orange-600">{carData.price.toLocaleString()} บาท</span>
             <span className="text-gray-600"> {t('carCard.pricePerDay')}</span>
           </motion.div>
           <motion.div
@@ -99,7 +101,7 @@ const CarCard = ({ car, viewMode }) => {
           >
             <Link
               to={`/cars/${carData.id}`}
-              className="px-4 py-1.5 text-sm max-w-[100px] sm:px-6 sm:py-2 sm:text-base sm:max-w-none bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-semibold shadow-md transition-all duration-200"
+              className="px-3 py-1 text-xs whitespace-nowrap bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-semibold shadow-md transition-all duration-200"
             >
               {t('carCard.bookNow')}
             </Link>
