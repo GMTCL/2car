@@ -69,8 +69,25 @@ const HotDeals = () => {
     const start = dayjs(startDate);
     const end = dayjs(endDate);
     
-    // If not started yet or already ended, return 0
-    if (now.isBefore(start) || now.isAfter(end)) return 0;
+    console.log('🔥 getTimeLeftForDeal:', {
+      now: now.format('YYYY-MM-DD HH:mm:ss'),
+      start: start.format('YYYY-MM-DD HH:mm:ss'),
+      end: end.format('YYYY-MM-DD HH:mm:ss'),
+      nowBeforeStart: now.isBefore(start),
+      nowAfterEnd: now.isAfter(end)
+    });
+    
+    // If not started yet, return time until start
+    if (now.isBefore(start)) {
+      return start.diff(now, "second");
+    }
+    
+    // If already ended, return 0
+    if (now.isAfter(end)) {
+      return 0;
+    }
+    
+    // If currently active, return time until end
     return end.diff(now, "second");
   };
 
@@ -88,20 +105,45 @@ const HotDeals = () => {
     try {
       setLoading(true);
       const response = await getHotDeals({ is_active: 1 });
-      const deals = response.data?.data || [];
+      console.log('🔥 Full API Response:', response);
       
-      // Filter only active deals that are currently running
-      const activeDeals = deals.filter(deal => {
-        const now = dayjs();
-        const start = dayjs(deal.start_date);
-        const end = dayjs(deal.end_date);
-        return now.isAfter(start) && now.isBefore(end) && deal.is_active;
-      });
+      const deals = response.data?.data || [];
+      console.log('🔥 Raw deals data:', deals);
+      console.log('🔥 Raw deals data (expanded):', JSON.stringify(deals, null, 2));
 
-      setHotDeals(activeDeals);
-      hotDealsRef.current = activeDeals; // Update ref
+      // Filter only active deals (currently running)
+      const now = dayjs();
+      const activeDeals = deals.filter(deal => {
+        const startDate = dayjs(deal.start_date);
+        const endDate = dayjs(deal.end_date);
+        const isActive = now.isAfter(startDate) && now.isBefore(endDate);
+        console.log(`🔥 Deal ${deal.hot_deal_id}: start=${startDate.format()}, end=${endDate.format()}, now=${now.format()}, isActive=${isActive}`);
+        return isActive;
+      });
+      console.log('🔥 Active (currently running) deals:', activeDeals);
+
+      // Sort deals by hot_deal_id (latest first)
+      const sortedDeals = activeDeals.sort((a, b) => b.hot_deal_id - a.hot_deal_id);
+      console.log('🔥 Sorted active deals:', sortedDeals);
+      
+      // Debug: Show which deals are selected
+      if (sortedDeals.length > 0) {
+        console.log('🔥 Selected active deals:', sortedDeals.map(deal => ({
+          id: deal.hot_deal_id,
+          discount: deal.discount_percentage,
+          start_date: deal.start_date,
+          end_date: deal.end_date,
+          car_models: deal.car_models?.length || 0,
+          is_active: deal.is_active
+        })));
+      } else {
+        console.log('🔥 No active deals found!');
+      }
+      
+      setHotDeals(sortedDeals);
+      hotDealsRef.current = sortedDeals; // Update ref
     } catch (error) {
-      console.error('Error fetching hot deals:', error);
+      console.error('🔥 Error fetching hot deals:', error);
       setHotDeals([]);
       hotDealsRef.current = [];
     } finally {
@@ -110,6 +152,7 @@ const HotDeals = () => {
   };
 
   useEffect(() => {
+    console.log('🔥 HotDeals component mounted, fetching data...');
     fetchHotDeals();
   }, []);
 
@@ -117,40 +160,39 @@ const HotDeals = () => {
   useEffect(() => {
     const interval = setInterval(() => {
       const currentDeals = hotDealsRef.current;
-      
       if (currentDeals.length === 0) {
         setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
         return;
       }
-
-      // Find the deal with the earliest end time
+      
+      // Find the deal with the earliest end time (closest to expiring)
       const earliestEndDeal = currentDeals.reduce((earliest, current) => {
         const earliestEnd = dayjs(earliest.end_date);
         const currentEnd = dayjs(current.end_date);
         return currentEnd.isBefore(earliestEnd) ? current : earliest;
       });
-
+      
       const timeLeftSeconds = getTimeLeftForDeal(
         earliestEndDeal.start_date,
         earliestEndDeal.end_date
       );
-      
       if (timeLeftSeconds > 0) {
-        setTimeLeft(parseTime(timeLeftSeconds));
+        const newTimeLeft = parseTime(timeLeftSeconds);
+        setTimeLeft(newTimeLeft);
       } else {
-        // Deal has ended, refresh the deals
-        fetchHotDeals();
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+        clearInterval(interval);
       }
     }, 1000);
-
     return () => clearInterval(interval);
-  }, []); // Remove hotDeals dependency to prevent infinite loop
+  }, []);
 
   // Format number to always have two digits
   const formatNumber = num => String(num).padStart(2, '0');
 
   // If no active hot deals, show fallback content
   if (loading) {
+    console.log('🔥 Rendering: Loading state');
     return (
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="text-center">
@@ -161,19 +203,23 @@ const HotDeals = () => {
     );
   }
 
+  console.log('🔥 Rendering: Not loading, hotDeals length:', hotDeals.length);
+  console.log('🔥 Current hotDeals state:', hotDeals);
+
   if (hotDeals.length === 0) {
+    console.log('🔥 Rendering: No deals state');
     return (
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="text-center">
           <div className="inline-flex items-center px-6 py-2.5 bg-orange-500/10 text-orange-600 rounded-full mb-6">
             <FaFire className="mr-2 text-lg" />
-            <span className="font-medium text-base">{t('hotDeals.noActiveDeals')}</span>
+            <span className="font-medium text-base">ไม่พบ Hot Deal ที่กำลังดำเนินการ</span>
           </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-6 text-gray-900">
-            {t('hotDeals.checkBackLater')}
+            ไม่พบโปรโมชั่นที่กำลังดำเนินการ
           </h2>
           <p className="text-gray-600 text-lg max-w-2xl mx-auto mb-12">
-            {t('hotDeals.noDealsDescription')}
+            ขณะนี้ยังไม่มีโปรโมชั่นพิเศษที่กำลังดำเนินการ กรุณาตรวจสอบอีกครั้งในภายหลัง
           </p>
           <Link
             to="/cars"
@@ -188,6 +234,8 @@ const HotDeals = () => {
 
   // Get the highest discount percentage from active deals
   const maxDiscount = Math.max(...hotDeals.map(deal => deal.discount_percentage));
+  console.log('🔥 Rendering: Hot deals found, maxDiscount:', maxDiscount);
+  console.log('🔥 Hot deals to render:', hotDeals);
 
   return (
     <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative overflow-hidden">
@@ -217,6 +265,11 @@ const HotDeals = () => {
           <span className="text-orange-500">
             {t('hotDeals.discountUpTo', { discount: maxDiscount })}
           </span>
+          {hotDeals.length > 1 && (
+            <div className="text-lg sm:text-xl text-gray-600 mt-2">
+              พบ {hotDeals.length} โปรโมชั่นพิเศษ
+            </div>
+          )}
         </motion.h2>
 
         <motion.p
@@ -226,7 +279,10 @@ const HotDeals = () => {
           viewport={{ once: true }}
           transition={{ delay: 0.1 }}
         >
-          {t('hotDeals.description')}
+          {hotDeals.length > 1 
+            ? `${t('hotDeals.description')} พบ ${hotDeals.length} โปรโมชั่นพิเศษที่กำลังดำเนินการ`
+            : t('hotDeals.description')
+          }
         </motion.p>
 
         {/* Countdown Timer */}
@@ -276,86 +332,193 @@ const HotDeals = () => {
       </div>
 
       {/* Hot Deal Cars */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
-        {hotDeals.map((deal, dealIndex) => 
-          deal.car_models?.map((carModel, carIndex) => (
-            <motion.div
-              key={`${deal.hot_deal_id}-${carModel.car_model_id}`}
-              className="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-100 hover:shadow-md transition-all duration-300"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: (dealIndex + carIndex) * 0.1 }}
-              whileHover={{ y: -4 }}
-            >
-              {/* Discount badge */}
-              <div className="absolute top-4 right-4 bg-orange-500/10 text-orange-600 font-medium py-1 px-3 rounded-full text-sm">
-                -{deal.discount_percentage}%
+      <div className="space-y-16 max-w-6xl mx-auto">
+        {hotDeals.map((deal, dealIndex) => {
+          console.log(`🔥 Rendering deal ${dealIndex}:`, deal);
+          console.log(`🔥 Deal ${dealIndex} car_models:`, deal.car_models);
+          
+          return (
+            <div key={`deal-${deal.hot_deal_id}`} className="bg-gradient-to-r from-orange-50 to-orange-100 rounded-3xl p-8">
+              {/* Deal Header */}
+              <div className="text-center mb-8">
+                <div className="inline-flex items-center px-6 py-2.5 bg-orange-500/10 text-orange-600 rounded-full mb-4">
+                  <FaFire className="mr-2 text-lg" />
+                  <span className="font-medium text-base">โปรโมชั่น #{deal.hot_deal_id}</span>
+                </div>
+                <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
+                  ส่วนลดพิเศษ {deal.discount_percentage}%
+                </h3>
+                <p className="text-gray-600">
+                  หมดอายุ: {dayjs(deal.end_date).format("DD/MM/YYYY HH:mm")}
+                </p>
               </div>
+              
+              {/* Car Grid for this deal */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {/* If no car_models, show a fallback card */}
+                {(!deal.car_models || deal.car_models.length === 0) ? (
+                  <motion.div
+                    key={`${deal.hot_deal_id}-fallback`}
+                    className="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-100 hover:shadow-md transition-all duration-300"
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: dealIndex * 0.1 }}
+                    whileHover={{ y: -4 }}
+                  >
+                    {/* Discount badge */}
+                    <div className="absolute top-4 right-4 bg-orange-500/10 text-orange-600 font-medium py-1 px-3 rounded-full text-sm">
+                      -{deal.discount_percentage}%
+                    </div>
 
-              {/* Car Image */}
-              <div className="relative h-48 overflow-hidden">
-                <img
-                  src={carModel.cover_image || getCarImage(carModel.car_model_id)}
-                  alt={carModel.car_model_name}
-                  className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                />
+                    {/* Car Image */}
+                    <div className="relative h-48 overflow-hidden bg-gray-100 flex items-center justify-center">
+                      <div className="text-gray-400 text-center">
+                        <FaCarSide className="text-4xl mx-auto mb-2" />
+                        <p>No car image available</p>
+                      </div>
+                    </div>
+
+                    {/* Car Details */}
+                    <div className="p-6">
+                      <div className="flex justify-between items-start mb-3">
+                        <h3 className="text-xl font-semibold text-gray-900">{deal.hot_deal_name || 'Hot Deal'}</h3>
+                        <div className="flex items-center text-orange-500">
+                          <FaStar className="mr-1" />
+                          <span className="font-medium">4.7</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center text-gray-500 text-sm mb-4">
+                        <div className="flex items-center mr-4">
+                          <FaCarSide className="mr-1" />
+                          <span>Special Offer</span>
+                        </div>
+                        <div>Limited Time</div>
+                      </div>
+
+                      {/* Price */}
+                      <div className="mb-4">
+                        <div className="flex items-center">
+                          <span className="text-orange-500 font-semibold text-lg">
+                            Special Price
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Features */}
+                      <div className="mb-6">
+                        <ul className="space-y-2">
+                          {[
+                            t('hotDeals.features.safety'),
+                            t('hotDeals.features.leather'),
+                            t('hotDeals.features.camera')
+                          ].map((feature, i) => (
+                            <li key={i} className="text-gray-600 text-sm flex items-center">
+                              <span className="w-1 h-1 bg-orange-400 rounded-full mr-2"></span>
+                              {feature}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      {/* Action Button */}
+                      <Link
+                        to="/cars"
+                        className="block w-full bg-orange-500 hover:bg-orange-600 text-white text-center py-2.5 rounded-xl font-medium transition-colors duration-300"
+                      >
+                        {t('hotDeals.bookNow')}
+                      </Link>
+                    </div>
+                  </motion.div>
+                ) : (
+                  // Render car models for this deal
+                  deal.car_models?.map((carModel, carIndex) => {
+                    console.log(`🔥 Rendering car ${carIndex} in deal ${dealIndex}:`, carModel);
+                    
+                    return (
+                      <motion.div
+                        key={`${deal.hot_deal_id}-${carModel.car_model_id}`}
+                        className="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-100 hover:shadow-md transition-all duration-300"
+                        initial={{ opacity: 0, y: 30 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: (dealIndex + carIndex) * 0.1 }}
+                        whileHover={{ y: -4 }}
+                      >
+                        {/* Discount badge */}
+                        <div className="absolute top-4 right-4 bg-orange-500/10 text-orange-600 font-medium py-1 px-3 rounded-full text-sm">
+                          -{deal.discount_percentage}%
+                        </div>
+
+                        {/* Car Image */}
+                        <div className="relative h-48 overflow-hidden">
+                          <img
+                            src={carModel.cover_image || getCarImage(carModel.car_model_id)}
+                            alt={carModel.car_model_name}
+                            className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                          />
+                        </div>
+
+                        {/* Car Details */}
+                        <div className="p-6">
+                          <div className="flex justify-between items-start mb-3">
+                            <h3 className="text-xl font-semibold text-gray-900">{carModel.car_model_name}</h3>
+                            <div className="flex items-center text-orange-500">
+                              <FaStar className="mr-1" />
+                              <span className="font-medium">4.7</span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center text-gray-500 text-sm mb-4">
+                            <div className="flex items-center mr-4">
+                              <FaCarSide className="mr-1" />
+                              <span>{carModel.category_id || t('car.types.sedan')}</span>
+                            </div>
+                            <div>{carModel.transmission || t('car.transmission.auto')}</div>
+                          </div>
+
+                          {/* Price */}
+                          <div className="mb-4">
+                            <div className="flex items-center">
+                              <span className="text-orange-500 font-semibold text-lg">
+                                ฿{carModel.price_per_day}/{t('car.perDay')}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Features */}
+                          <div className="mb-6">
+                            <ul className="space-y-2">
+                              {[
+                                t('hotDeals.features.safety'),
+                                t('hotDeals.features.leather'),
+                                t('hotDeals.features.camera')
+                              ].map((feature, i) => (
+                                <li key={i} className="text-gray-600 text-sm flex items-center">
+                                  <span className="w-1 h-1 bg-orange-400 rounded-full mr-2"></span>
+                                  {feature}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+
+                          {/* Action Button */}
+                          <Link
+                            to={`/cars/${carModel.car_model_id}`}
+                            className="block w-full bg-orange-500 hover:bg-orange-600 text-white text-center py-2.5 rounded-xl font-medium transition-colors duration-300"
+                          >
+                            {t('hotDeals.bookNow')}
+                          </Link>
+                        </div>
+                      </motion.div>
+                    );
+                  })
+                )}
               </div>
-
-              {/* Car Details */}
-              <div className="p-6">
-                <div className="flex justify-between items-start mb-3">
-                  <h3 className="text-xl font-semibold text-gray-900">{carModel.car_model_name}</h3>
-                  <div className="flex items-center text-orange-500">
-                    <FaStar className="mr-1" />
-                    <span className="font-medium">4.7</span>
-                  </div>
-                </div>
-
-                <div className="flex items-center text-gray-500 text-sm mb-4">
-                  <div className="flex items-center mr-4">
-                    <FaCarSide className="mr-1" />
-                    <span>{carModel.category_name || t('car.types.sedan')}</span>
-                  </div>
-                  <div>{carModel.transmission || t('car.transmission.auto')}</div>
-                </div>
-
-                {/* Price */}
-                <div className="mb-4">
-                  <div className="flex items-center">
-                    <span className="text-orange-500 font-semibold text-lg">
-                      ฿{carModel.price_per_day}/{t('car.perDay')}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Features */}
-                <div className="mb-6">
-                  <ul className="space-y-2">
-                    {[
-                      t('hotDeals.features.safety'),
-                      t('hotDeals.features.leather'),
-                      t('hotDeals.features.camera')
-                    ].map((feature, i) => (
-                      <li key={i} className="text-gray-600 text-sm flex items-center">
-                        <span className="w-1 h-1 bg-orange-400 rounded-full mr-2"></span>
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Action Button */}
-                <Link
-                  to={`/cars/${carModel.car_model_id}`}
-                  className="block w-full bg-orange-500 hover:bg-orange-600 text-white text-center py-2.5 rounded-xl font-medium transition-colors duration-300"
-                >
-                  {t('hotDeals.bookNow')}
-                </Link>
-              </div>
-            </motion.div>
-          ))
-        )}
+            </div>
+          );
+        })}
       </div>
 
       {/* View All Button */}
