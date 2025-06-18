@@ -2,6 +2,7 @@ import axios from "axios";
 
 // Create axios instance with default config
 const API_URL = import.meta.env.VITE_API_URL || "https://api.2carrent.com/api";
+const IMAGE_BASE_URL = import.meta.env.VITE_IMAGE_BASE_URL || 'https://api.2carrent.com/public/';
 
 const api = axios.create({
   baseURL: API_URL,
@@ -103,4 +104,9 @@ export const facebookAuth = (data) => api.post("/auth/facebook", data);
 export const getConditionsIncluded = (params) => api.get('/rental-conditions/included', { params });
 export const getConditionsNotIncluded = (params) => api.get('/rental-conditions/not_included', { params });
 
+// Image API functions
+export const getImage = (path) => `${IMAGE_BASE_URL}${path}`;
+
+// Hot Deal API function
+export const getHotDeals = (params) => api.get("/admins/hot-deals", { params });
 export default api;

@@ -465,7 +465,6 @@
       "viewOtherCars": "查看其他车辆"
     },
     "booking": {
-
       "title": "预订此车",
       "priceSummary": {
         "perDay": "每天",
@@ -520,7 +519,6 @@
       "maxPower": "最大功率",
       "maxTorque": "最大扭矩",
       "drivetrain": "传动系统",
-
       "bookNow": "立即预订",
       "pickupDate": "取车日期",
       "returnDate": "还车日期",
@@ -672,7 +670,6 @@
     "car": {
       "pricePerDay": "每日价格",
       "perDay": "天",
-
       "transmission": "变速箱",
       "fuelConsumption": "燃油消耗",
       "fuelTank": "油箱容量",
@@ -701,7 +698,6 @@
         "title": "取车并开始旅程",
         "description": "在您选择的分店取车或让我们将车送到您指定的地点，开始您的完美旅程"
       }
-
     },
     "cta": {
       "title": "今天就与2CARRENT开始您的旅程",
@@ -740,8 +736,6 @@
       "pty": "芭堤雅",
       "hhq": "华欣",
       "kbv": "甲米"
-
-      
     },
     "corporate": {
       "hero": {
@@ -1048,12 +1042,6 @@
         "downloadReceipt": "下载收据",
         "shareBooking": "分享预订信息"
       },
-      "share": {
-        "title": "通过以下方式分享",
-        "whatsapp": "通过WhatsApp分享",
-        "messenger": "通过Messenger分享",
-        "email": "通过邮件分享"
-      },
       "review": {
         "title": "分享您的体验",
         "description": "使用我们的服务后，别忘了分享您的体验并留下评论来帮助其他客户",
@@ -1082,7 +1070,7 @@
         "shareText": "我已经成功预订了{carName}与2CARRENT！预订编号：{bookingRef}",
         "emailSubject": "2CARRENT租车预订",
         "emailBody": "我已经成功预订了{carName}与2CARRENT！预订编号：{bookingRef}"
-
+      }
     }
   }
 }
