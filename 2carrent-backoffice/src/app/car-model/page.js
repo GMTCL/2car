@@ -14,13 +14,16 @@ import Pagination from '@/components/Pagination'
 export default function Page() {
     const [sidebarOpen, setSidebarOpen] = useState(false)
     const [open, setOpen] = useState(false)
+    const [fileMuti, setFileMuti] = useState([])
+    const [fileUrlMuti, setUrlFileMuti] = useState([])
     const [formData, setFormData] = useState({
         car_model_id: '',
         car_model_name: '',
         is_active: 1,
         price_per_day: 0,
         category_id: undefined,
-        image: null
+        image: null,
+        imageMuti: null
     })
     const [imageUrl, setImageUrl] = useState('')
     const [isEditing, setIsEditing] = useState(false)
@@ -76,15 +79,17 @@ export default function Page() {
                 price_per_day: parseFloat(formData.price_per_day),
                 is_active: parseInt(formData.is_active),
                 category_id: formData.category_id,
-                image: fileList[0] ? fileList[0] : ""
+                image: fileList[0] ? fileList[0] : "",
+                imageMuti: fileMuti
             }
-
             let response;
             if (isEditing) {
                 response = await serviceUpdateCarModel(body, formData.car_model_id);
             } else {
                 response = await serviceCreateCarModel(body);
             }
+            console.log(response);
+
             if (response?.data?.status) {
                 message.success(`${isEditing ? 'แก้ไข' : 'เพิ่ม'}ข้อมูลสำเร็จ`);
                 resetForm();
@@ -119,13 +124,41 @@ export default function Page() {
                 setLoading(true);
                 const url = URL.createObjectURL(info.file);
                 setImageUrl(url);
+
+                console.log(info.file);
+
                 setFileList([info.file]);
+
             } catch (error) {
                 message.error('เกิดข้อผิดพลาดในการประมวลผลรูปภาพ');
             } finally {
                 setLoading(false);
             }
         }
+    };
+
+
+const handleRemoveImage = (indexToRemove) => {
+  setFileMuti((prev) => prev.filter((_, index) => index !== indexToRemove));
+  setUrlFileMuti((prev) => prev.filter((_, index) => index !== indexToRemove));
+};
+
+    const handleChangemultiple = async (data) => {
+        const file = data.file;
+        const url = URL.createObjectURL(file);
+        console.log(url);
+
+        setFileMuti(prev => {
+            const newList = [file, ...prev];
+            console.log('Preview in same step:', newList);
+            return newList;
+        });
+
+        setUrlFileMuti(prev => {
+            const newList = [url, ...prev];
+            console.log('Preview in same step:', newList);
+            return newList;
+        });
     };
 
     const uploadButton = (
@@ -287,10 +320,13 @@ export default function Page() {
             category_id: undefined,
             price_per_day: 0,
             is_active: 1,
-            image: null
+            image: null,
+            imageMuti: null
         })
         setImageUrl('')
         setFileList([])
+        setUrlFileMuti([])
+        setFileMuti([])
         setIsEditing(false)
     };
 
@@ -534,6 +570,59 @@ export default function Page() {
                         )}
                     </div>
 
+                    <div className="mb-4">
+                        <label className="block text-sm font-medium text-gray-700">
+                            อัพโหลดรูปภาพ  รูปภาพ {!isEditing && <span className="text-red-500">*</span>}
+                        </label>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: "space-between" }}>
+                            <Upload
+                                name="avatar"
+                                listType="picture-card"
+                                className="avatar-uploader"
+                                showUploadList={false}
+                                beforeUpload={beforeUpload}
+                                multiple
+                                onChange={handleChangemultiple}
+                            >
+                                {uploadButton}
+                            </Upload>
+                            {fileUrlMuti.map((url, index) => (<div style={{ position: "relative" }}>
+                                <div
+                                    style={{
+                                        position: 'absolute',
+                                       padding:"0 7px ",
+                                        display: 'flex',
+                                        background: '#f76d6d',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        borderRadius: '40px',
+                                        color: '#fff',
+                                        right: '-10px',
+                                        top: '-10px',
+                                        cursor: 'pointer',
+                                    }}
+                                    onClick={() => {
+                                        handleRemoveImage(index)
+                                    }}
+                                >
+                                    ลบ
+                                </div>
+                                <img
+                                    key={index}
+                                    src={url}
+                                    alt={`preview-${index}`}
+                                    style={{
+                                        width: 100,
+                                        height: 100,
+                                        objectFit: 'cover',
+                                        borderRadius: 8,
+                                        border: '1px solid #d9d9d9'
+                                    }}
+                                />
+                            </div>
+                            ))}
+                        </div>
+                    </div>
                     <div className="mb-4">
                         <label className="block text-sm font-medium text-gray-700">
                             สถานะ

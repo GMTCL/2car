@@ -1,8 +1,10 @@
 import axios from "axios";
 
 // Create axios instance with default config
+
 const API_URL = import.meta.env.VITE_API_URL || "https://api.2carrent.com/api/v1";
 const IMAGE_BASE_URL = import.meta.env.VITE_IMAGE_BASE_URL || 'https://api.2carrent.com/public/';
+
 
 const api = axios.create({
   baseURL: API_URL,
@@ -29,7 +31,10 @@ api.interceptors.request.use(
 
 // Add response interceptor
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    console.log('🔥 Response from API:', response.data);
+    return response;
+  },
   (error) => {
     if (error.code === "ERR_NETWORK") {
       console.error(

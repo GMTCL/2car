@@ -4,7 +4,7 @@ import { Sidebar } from "@/components/Sidebar";
 import { Navigation } from "@/components/Navbar";
 import { serviceGetCarAll } from "@/services/car";
 import { serviceGetCarModelAll } from "@/services/carmodel";
-import { Select, Card, message, Input, Badge, Tooltip, Spin } from "antd";
+import { Select, Card, message, Input, Badge, Tooltip, Spin, Pagination } from "antd";
 import {
   SearchOutlined,
   CheckCircleFilled,
@@ -17,15 +17,19 @@ import dayjs from "dayjs"; // อาจต้องติดตั้งด้�
 export default function HotDealPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [discount, setDiscount] = useState(0); // % ส่วนลด
-  const [selectedCars, setSelectedCars] = useState([]); // รถที่เลือกสำหรับ hot deal
-  const [carList, setCarList] = useState([]); // รายการรถทั้งหมด
+  const [selectedCarModels, setSelectedCarModels] = useState([]); // รุ่นรถที่เลือกสำหรับ hot deal
   const [carModelList, setCarModelList] = useState([]); // รายการรุ่นรถทั้งหมด
-  const [selectedCarModel, setSelectedCarModel] = useState(null); // รุ่นรถที่เลือกสำหรับกรอง
-  const [searchText, setSearchText] = useState(""); // สำหรับค้นหารถ
+  const [selectedCategory, setSelectedCategory] = useState(null); // หมวดหมู่ที่เลือกสำหรับกรอง
+  const [searchText, setSearchText] = useState(""); // สำหรับค้นหารุ่นรถ
   const [startDate, setStartDate] = useState(null); // เก็บวันที่เริ่มต้น
   const [endDate, setEndDate] = useState(null); // เก็บวันที่สิ้นสุด
   const [loadingHotDeals, setLoadingHotDeals] = useState(false);
   const [hotDeals, setHotDeals] = useState([]);
+
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(12); // แสดง 12 รุ่นรถต่อหน้า
+  const [totalItems, setTotalItems] = useState(0);
 
   function getTimeLeftForDeal(startDate, endDate) {
     const now = dayjs();
@@ -48,9 +52,14 @@ export default function HotDealPage() {
     setLoadingHotDeals(true);
     try {
       const res = await serviceGetHotDeals();
+      console.log('Hot deals response:', res); // Debug log
+      console.log('Hot deals data:', res.data); // Debug log
       // ตัวอย่าง response ปกติจะเป็น res.data.data หรือ res.data แล้วแต่ backend ส่ง
-      setHotDeals(res.data?.data || []);
+      const deals = res.data?.data || res.data || [];
+      console.log('Processed deals:', deals); // Debug log
+      setHotDeals(deals);
     } catch (err) {
+      console.error('Error fetching hot deals:', err); // Debug log
       message.error("โหลด Hot Deal ไม่สำเร็จ");
     } finally {
       setLoadingHotDeals(false);
@@ -71,8 +80,8 @@ export default function HotDealPage() {
       message.warning("กรุณาเลือกวันเริ่มต้นและสิ้นสุดโปรโมชั่น");
       return;
     }
-    if (selectedCars.length === 0) {
-      message.warning("กรุณาเลือกรถสำหรับโปรโมชั่น");
+    if (selectedCarModels.length === 0) {
+      message.warning("กรุณาเลือกรุ่นรถสำหรับโปรโมชั่น");
       return;
     }
     try {
@@ -81,13 +90,13 @@ export default function HotDealPage() {
         start_date: startDate.format("YYYY-MM-DD HH:mm:ss"),
         end_date: endDate.format("YYYY-MM-DD HH:mm:ss"),
         is_active: true,
-        car_models: selectedCars.map((car) => car.car_model_id),
+        car_models: selectedCarModels.map((carModel) => carModel.car_model_id),
       };
       await serviceCreateHotDeal(payload);
       message.success("สร้าง Hot Deal สำเร็จ");
       setStartDate(null);
       setEndDate(null);
-      setSelectedCars([]);
+      setSelectedCarModels([]);
       fetchHotDeals();
     } catch (err) {
       message.error("สร้าง Hot Deal ไม่สำเร็จ");
@@ -127,22 +136,22 @@ export default function HotDealPage() {
   const seconds = timeLeft % 60;
 
   //ถ้าอยู่ในชวงโปรจะนับถอยหลัง
-  //   useEffect(() => {
-  //     let interval;
-  //     if (startDate && endDate) {
-  //       interval = setInterval(() => {
-  //         const now = dayjs();
-  //         if (now.isBefore(startDate) || now.isAfter(endDate)) {
-  //           setTimeLeft(0);
-  //         } else {
-  //           setTimeLeft(endDate.diff(now, "second"));
-  //         }
-  //       }, 1000);
-  //     } else {
-  //       setTimeLeft(0);
-  //     }
-  //     return () => clearInterval(interval);
-  //   }, [startDate, endDate]);
+    useEffect(() => {
+      let interval;
+      if (startDate && endDate) {
+        interval = setInterval(() => {
+          const now = dayjs();
+          if (now.isBefore(startDate) || now.isAfter(endDate)) {
+            setTimeLeft(0);
+          } else {
+            setTimeLeft(endDate.diff(now, "second"));
+          }
+        }, 1000);
+      } else {
+        setTimeLeft(0);
+      }
+      return () => clearInterval(interval);
+    }, [startDate, endDate]);
 
   useEffect(() => {
     let interval;
@@ -162,26 +171,22 @@ export default function HotDealPage() {
   }, [startDate, endDate]);
 
   const [loading, setLoading] = useState({
-    cars: false,
-    models: false,
+    carModels: false,
   });
   const [error, setError] = useState({
-    cars: null,
-    models: null,
+    carModels: null,
   });
 
-  // เพิ่ม useEffect สำหรับโหลดข้อมูลรถและรุ่นรถ
+  // เพิ่ม useEffect สำหรับโหลดข้อมูลรุ่นรถ
   useEffect(() => {
     const loadInitialData = async () => {
       try {
-        setLoading((prev) => ({ ...prev, models: true }));
+        setLoading((prev) => ({ ...prev, carModels: true }));
         await onGetCarModel();
-        setLoading((prev) => ({ ...prev, cars: true }));
-        await onGetCar();
       } catch (error) {
         console.error("Error loading initial data:", error);
       } finally {
-        setLoading((prev) => ({ cars: false, models: false }));
+        setLoading((prev) => ({ carModels: false }));
       }
     };
     loadInitialData();
@@ -190,7 +195,7 @@ export default function HotDealPage() {
   // ฟังก์ชันสำหรับโหลดข้อมูลรุ่นรถ
   const onGetCarModel = async () => {
     try {
-      setError((prev) => ({ ...prev, models: null }));
+      setError((prev) => ({ ...prev, carModels: null }));
       const res = await serviceGetCarModelAll({
         getAll: true,
         timeout: 10000, // เพิ่ม timeout เป็น 10 วินาที
@@ -198,12 +203,13 @@ export default function HotDealPage() {
       const { response, status } = res.data;
       if (status) {
         setCarModelList(response.data);
+        setTotalItems(response.data.length);
       }
     } catch (error) {
       console.error("Error loading car models:", error);
       setError((prev) => ({
         ...prev,
-        models:
+        carModels:
           error.response?.data?.message ||
           "ไม่สามารถโหลดข้อมูลรุ่นรถได้ กรุณาลองใหม่อีกครั้ง",
       }));
@@ -211,67 +217,43 @@ export default function HotDealPage() {
     }
   };
 
-  // ฟังก์ชันสำหรับโหลดข้อมูลรถ
-  const onGetCar = async () => {
-    try {
-      setError((prev) => ({ ...prev, cars: null }));
-      const res = await serviceGetCarAll({
-        getAll: true,
-        car_model_id: selectedCarModel?.car_model_id,
-        is_active: 1,
-        timeout: 10000, // เพิ่ม timeout เป็น 10 วินาที
-      });
-      const { response, status } = res.data;
-      if (status) {
-        setCarList(response.data);
-      }
-    } catch (error) {
-      console.error("Error loading cars:", error);
-      setError((prev) => ({
-        ...prev,
-        cars:
-          error.response?.data?.message ||
-          "ไม่สามารถโหลดข้อมูลรถได้ กรุณาลองใหม่อีกครั้ง",
-      }));
-      message.error("เกิดข้อผิดพลาดในการโหลดข้อมูลรถ");
-    }
-  };
-
-  // อัพเดทรายการรถเมื่อมีการเลือกรุ่นรถ
-  useEffect(() => {
-    const loadCars = async () => {
-      try {
-        setLoading((prev) => ({ ...prev, cars: true }));
-        await onGetCar();
-      } catch (error) {
-        console.error("Error loading cars:", error);
-      } finally {
-        setLoading((prev) => ({ ...prev, cars: false }));
-      }
-    };
-    loadCars();
-  }, [selectedCarModel]);
-
-  // ฟังก์ชันสำหรับเลือก/ยกเลิกการเลือกรถ
-  const handleCarSelect = (car) => {
-    setSelectedCars((prev) => {
-      const isSelected = prev.some((c) => c.car_id === car.car_id);
+  // ฟังก์ชันสำหรับเลือก/ยกเลิกการเลือกรุ่นรถ
+  const handleCarModelSelect = (carModel) => {
+    setSelectedCarModels((prev) => {
+      const isSelected = prev.some((c) => c.car_model_id === carModel.car_model_id);
       if (isSelected) {
-        return prev.filter((c) => c.car_id !== car.car_id);
+        return prev.filter((c) => c.car_model_id !== carModel.car_model_id);
       } else {
-        return [...prev, car];
+        return [...prev, carModel];
       }
     });
   };
 
-  // ฟังก์ชันสำหรับค้นหารถ
-  const filteredCars = carList.filter((car) => {
+  // ฟังก์ชันสำหรับค้นหารุ่นรถ
+  const filteredCarModels = carModelList.filter((carModel) => {
     const searchLower = searchText.toLowerCase();
     return (
-      car.car_model_name.toLowerCase().includes(searchLower) ||
-      car.license_plate.toLowerCase().includes(searchLower)
+      carModel.car_model_name.toLowerCase().includes(searchLower) ||
+      (carModel.category_name && carModel.category_name.toLowerCase().includes(searchLower))
     );
   });
+
+  // คำนวณข้อมูลสำหรับ pagination
+  const paginatedCarModels = filteredCarModels.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
+
+  // Reset to first page when search changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchText]);
+
+  // Handle page change
+  const handlePageChange = (page, size) => {
+    setCurrentPage(page);
+    setPageSize(size);
+  };
 
   return (
     <div>
@@ -362,75 +344,170 @@ export default function HotDealPage() {
                         </label>
                       </div>
                     </div>
-                    <div className="mt-8">
-                      <h2 className="text-xl font-bold mb-3">
-                        🔥 Hot Deals ที่มีอยู่
-                      </h2>
+                    <div className="md:col-span-2 mt-8">
+                      <div className="flex items-center justify-between mb-3">
+                        <h2 className="text-xl font-bold">
+                          🔥 Hot Deals ที่มีอยู่ ({hotDeals.length})
+                        </h2>
+                        <button
+                          onClick={fetchHotDeals}
+                          disabled={loadingHotDeals}
+                          className="px-3 py-1 text-sm bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors disabled:opacity-50"
+                        >
+                          {loadingHotDeals ? 'กำลังโหลด...' : 'รีเฟรช'}
+                        </button>
+                      </div>
                       {loadingHotDeals ? (
-                        <Spin />
+                        <div className="flex items-center justify-center p-8">
+                          <Spin size="large" />
+                          <span className="ml-2">กำลังโหลด Hot Deals...</span>
+                        </div>
                       ) : (
-                        <ul>
+                        <div className="space-y-4">
                           {hotDeals.length > 0 ? (
                             hotDeals.map((deal) => {
                               const timeLeft = getTimeLeftForDeal(
                                 deal.start_date,
                                 deal.end_date
                               );
-                            
+                              const isActive = timeLeft > 0;
+                              const isExpired = dayjs().isAfter(dayjs(deal.end_date));
+                              const isNotStarted = dayjs().isBefore(dayjs(deal.start_date));
 
                               return (
-                                <li
+                                <div
                                   key={deal.hot_deal_id}
-                                  className="mb-2 p-3 bg-orange-50 rounded-xl border border-orange-200"
+                                  className={`p-4 rounded-xl border-2 ${
+                                    isActive 
+                                      ? 'bg-green-50 border-green-200' 
+                                      : isExpired 
+                                        ? 'bg-red-50 border-red-200'
+                                        : 'bg-yellow-50 border-yellow-200'
+                                  }`}
                                 >
-                                  <div className="font-semibold text-orange-700">
-                                    {deal.discount_percentage}% |{" "}
-                                    {dayjs(deal.start_date).format(
-                                      "YYYY-MM-DD HH:mm"
-                                    )}{" "}
-                                    -{" "}
-                                    {dayjs(deal.end_date).format(
-                                      "YYYY-MM-DD HH:mm"
-                                    )}
+                                  <div className="flex items-center justify-between mb-3">
+                                    <div className="flex items-center gap-3">
+                                      <div className={`px-3 py-1 rounded-full text-sm font-semibold ${
+                                        isActive 
+                                          ? 'bg-green-100 text-green-700' 
+                                          : isExpired 
+                                            ? 'bg-red-100 text-red-700'
+                                            : 'bg-yellow-100 text-yellow-700'
+                                      }`}>
+                                        {isActive ? 'กำลังดำเนินการ' : isExpired ? 'หมดเวลาแล้ว' : 'ยังไม่เริ่ม'}
+                                      </div>
+                                      <div className="text-2xl font-bold text-orange-600">
+                                        {deal.discount_percentage}%
+                                      </div>
+                                    </div>
+                                    <button
+                                      onClick={() => handleDeleteHotDeal(deal.hot_deal_id)}
+                                      className="text-red-500 hover:text-white hover:bg-red-500 rounded-full p-2 transition-colors"
+                                      title="ลบดีลนี้"
+                                    >
+                                      ลบ
+                                    </button>
                                   </div>
-                                  <div className="flex justify-center gap-2 my-1">
-                                    
-                                    
+                                  
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-3">
+                                    <div>
+                                      <div className="text-sm text-gray-600">วันเริ่มต้น:</div>
+                                      <div className="font-medium">
+                                        {dayjs(deal.start_date).format("DD/MM/YYYY HH:mm")}
+                                      </div>
+                                    </div>
+                                    <div>
+                                      <div className="text-sm text-gray-600">วันสิ้นสุด:</div>
+                                      <div className="font-medium">
+                                        {dayjs(deal.end_date).format("DD/MM/YYYY HH:mm")}
+                                      </div>
+                                    </div>
                                   </div>
-                                  <div className="text-gray-700 text-sm">
-                                    รถทั้งหมด:{" "}
-                                    {deal.car_models
-                                      ?.map((car) => car.car_model_name)
-                                      .join(", ")}
+
+                                  {isActive && timeLeft > 0 && (
+                                    <div className="mb-3">
+                                      <div className="text-sm text-gray-600 mb-2">เวลาที่เหลือ:</div>
+                                      <div className="flex gap-2">
+                                        <TimeBox value={Math.floor(timeLeft / (24 * 60 * 60))} label="วัน" />
+                                        <TimeBox value={Math.floor((timeLeft % (24 * 60 * 60)) / (60 * 60))} label="ชั่วโมง" />
+                                        <TimeBox value={Math.floor((timeLeft % (60 * 60)) / 60)} label="นาที" />
+                                        <TimeBox value={timeLeft % 60} label="วินาที" />
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  <div className="mb-3">
+                                    <div className="text-sm text-gray-600 mb-1">รุ่นรถที่เข้าร่วม:</div>
+                                    <div className="text-sm font-medium">
+                                      {deal.car_models && deal.car_models.length > 0 ? (
+                                        <div className="flex flex-wrap gap-2">
+                                          {deal.car_models.map((car, index) => (
+                                            <span 
+                                              key={car.car_model_id}
+                                              className="px-2 py-1 bg-orange-100 text-orange-700 rounded-full text-xs"
+                                            >
+                                              {car.car_model_name}
+                                            </span>
+                                          ))}
+                                        </div>
+                                      ) : (
+                                        <span className="text-gray-500">ไม่มีรุ่นรถที่เลือก</span>
+                                      )}
+                                    </div>
                                   </div>
-                                  <button
-                                    onClick={() =>
-                                      handleDeleteHotDeal(deal.hot_deal_id)
-                                    }
-                                    className="top-3 right-3 text-red-500 hover:text-white hover:bg-red-500 rounded-full p-2 transition"
-                                    title="ลบดีลนี้"
-                                  >
-                                    ลบดีลนี้
-                                  </button>
-                                </li>
+
+                                  <div className="text-xs text-gray-500">
+                                    ID: {deal.hot_deal_id} | สถานะ: {deal.is_active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
+                                  </div>
+                                </div>
                               );
                             })
                           ) : (
-                            <div className="text-gray-400">
-                              ยังไม่มี Hot Deal ในระบบ
+                            <div className="text-center py-8 bg-gray-50 rounded-xl border-2 border-dashed border-gray-300">
+                              <div className="text-gray-400 text-lg mb-2">
+                                ยังไม่มี Hot Deal ในระบบ
+                              </div>
+                              <div className="text-gray-300 text-sm">
+                                สร้าง Hot Deal ใหม่เพื่อเริ่มโปรโมชั่น
+                              </div>
                             </div>
                           )}
-                        </ul>
+                        </div>
                       )}
                     </div>
+                    
+                    {/* Debug Information */}
+                    <div className="md:col-span-2 mt-4 p-4 bg-gray-100 rounded-lg">
+                      <details className="text-sm">
+                        <summary className="cursor-pointer font-medium text-gray-700 mb-2">
+                          Debug Information (คลิกเพื่อดู)
+                        </summary>
+                        <div className="bg-white p-3 rounded border text-xs">
+                          <div className="mb-2">
+                            <strong>จำนวน Hot Deals:</strong> {hotDeals.length}
+                          </div>
+                          <div className="mb-2">
+                            <strong>Loading State:</strong> {loadingHotDeals ? 'true' : 'false'}
+                          </div>
+                          <div className="mb-2">
+                            <strong>Raw Data:</strong>
+                            <pre className="mt-1 bg-gray-50 p-2 rounded overflow-auto max-h-40">
+                              {JSON.stringify(hotDeals, null, 2)}
+                            </pre>
+                          </div>
+                        </div>
+                      </details>
+                    </div>
+
+                    {/* Car Model Selection Section */}
                     <div className="md:col-span-2 bg-white p-4 rounded-lg shadow-sm">
                       <div className="flex flex-col gap-4">
                         <div className="flex items-center justify-between">
                           <h3 className="text-sm font-medium text-gray-700">
-                            เลือกรถที่เข้าร่วมโปรโมชั่น
+                            เลือกรุ่นรถที่เข้าร่วมโปรโมชั่น
                           </h3>
                           <Badge
-                            count={selectedCars.length}
+                            count={selectedCarModels.length}
                             style={{ backgroundColor: "#f97316" }}
                             showZero
                           />
@@ -440,11 +517,11 @@ export default function HotDealPage() {
                         <div className="flex flex-col sm:flex-row gap-3">
                           <div className="flex-1 relative group">
                             <Input
-                              placeholder="ค้นหาด้วยรุ่นรถหรือทะเบียน..."
+                              placeholder="ค้นหาด้วยรุ่นรถหรือหมวดหมู่..."
                               prefix={
                                 <SearchOutlined
                                   className={`${
-                                    loading.cars || loading.models
+                                    loading.carModels
                                       ? "text-gray-300"
                                       : "text-orange-400 group-hover:text-orange-500"
                                   }`}
@@ -453,7 +530,7 @@ export default function HotDealPage() {
                               value={searchText}
                               onChange={(e) => setSearchText(e.target.value)}
                               className={`w-full rounded-lg border-2 ${
-                                loading.cars || loading.models
+                                loading.carModels
                                   ? "border-gray-200 bg-gray-50"
                                   : "border-orange-200 group-hover:border-orange-300 focus:border-orange-400"
                               } transition-all duration-200 shadow-sm`}
@@ -464,83 +541,25 @@ export default function HotDealPage() {
                                   </span>
                                 ),
                               }}
-                              disabled={loading.cars || loading.models}
+                              disabled={loading.carModels}
                               size="large"
                             />
                             {searchText && (
                               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 bg-white px-2 py-0.5 rounded-full">
-                                {filteredCars.length} รายการ
+                                {filteredCarModels.length} รายการ
                               </span>
                             )}
-                          </div>
-                          <div className="relative group">
-                            <Select
-                              placeholder="กรองตามรุ่นรถ"
-                              allowClear
-                              style={{
-                                width: "100%",
-                                minWidth: "200px",
-                              }}
-                              className={`rounded-lg border-2 ${
-                                loading.models
-                                  ? "border-gray-200 bg-gray-50"
-                                  : "border-orange-200 group-hover:border-orange-300 focus:border-orange-400"
-                              } transition-all duration-200 shadow-sm`}
-                              onChange={(value) => {
-                                const model = carModelList.find(
-                                  (m) => m.car_model_id === value
-                                );
-                                setSelectedCarModel(model || null);
-                              }}
-                              value={selectedCarModel?.car_model_id}
-                              showSearch
-                              filterOption={(input, option) =>
-                                (option?.children ?? "")
-                                  .toLowerCase()
-                                  .includes(input.toLowerCase())
-                              }
-                              optionFilterProp="children"
-                              suffixIcon={
-                                loading.models ? (
-                                  <LoadingOutlined />
-                                ) : (
-                                  <FilterOutlined className="text-orange-400 group-hover:text-orange-500" />
-                                )
-                              }
-                              loading={loading.models}
-                              disabled={loading.models}
-                              size="large"
-                            >
-                              {carModelList.map((model) => (
-                                <Select.Option
-                                  key={model.car_model_id}
-                                  value={model.car_model_id}
-                                >
-                                  {model.car_model_name}
-                                </Select.Option>
-                              ))}
-                            </Select>
                           </div>
                         </div>
 
                         {/* Error Messages */}
-                        {(error.cars || error.models) && (
+                        {error.carModels && (
                           <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
-                            {error.models && (
-                              <p className="text-sm text-red-600 mb-2">
-                                {error.models}
-                              </p>
-                            )}
-                            {error.cars && (
-                              <p className="text-sm text-red-600">
-                                {error.cars}
-                              </p>
-                            )}
+                            <p className="text-sm text-red-600 mb-2">
+                              {error.carModels}
+                            </p>
                             <button
-                              onClick={() => {
-                                if (error.models) onGetCarModel();
-                                if (error.cars) onGetCar();
-                              }}
+                              onClick={() => onGetCarModel()}
                               className="text-xs text-red-600 hover:text-red-700 underline mt-2"
                             >
                               ลองใหม่อีกครั้ง
@@ -549,7 +568,7 @@ export default function HotDealPage() {
                         )}
 
                         {/* Active Filters Display */}
-                        {(searchText || selectedCarModel) && (
+                        {searchText && (
                           <div className="flex flex-wrap gap-2 items-center text-sm">
                             <span className="text-gray-500">
                               ตัวกรองที่ใช้งาน:
@@ -561,19 +580,12 @@ export default function HotDealPage() {
                                 className="text-gray-700"
                               />
                             )}
-                            {selectedCarModel && (
-                              <Badge
-                                count={`รุ่น: ${selectedCarModel.car_model_name}`}
-                                style={{ backgroundColor: "#e5e7eb" }}
-                                className="text-gray-700"
-                              />
-                            )}
                           </div>
                         )}
 
-                        {/* Car Grid */}
+                        {/* Car Model Grid */}
                         <div className="relative min-h-[200px]">
-                          {loading.cars ? (
+                          {loading.carModels ? (
                             <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75">
                               <Spin
                                 indicator={
@@ -585,135 +597,159 @@ export default function HotDealPage() {
                               />
                             </div>
                           ) : (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                              {filteredCars.length > 0 ? (
-                                filteredCars.map((car) => {
-                                  const isSelected = selectedCars.some(
-                                    (c) => c.car_id === car.car_id
-                                  );
-                                  return (
-                                    <Tooltip
-                                      key={car.car_id}
-                                      title={
-                                        isSelected
-                                          ? "คลิกเพื่อยกเลิกการเลือก"
-                                          : "คลิกเพื่อเลือกรถ"
-                                      }
-                                    >
-                                      <Card
-                                        hoverable
-                                        className={`cursor-pointer transition-all duration-300 relative group ${
+                            <>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                                {paginatedCarModels.length > 0 ? (
+                                  paginatedCarModels.map((carModel) => {
+                                    const isSelected = selectedCarModels.some(
+                                      (c) => c.car_model_id === carModel.car_model_id
+                                    );
+                                    return (
+                                      <Tooltip
+                                        key={carModel.car_model_id}
+                                        title={
                                           isSelected
-                                            ? "border-2 border-orange-500 shadow-lg scale-[1.02]"
-                                            : "border border-gray-200 hover:border-orange-300 hover:shadow-md"
-                                        }`}
-                                        onClick={() => handleCarSelect(car)}
-                                        cover={
-                                          <div className="h-40 bg-gray-100 flex items-center justify-center overflow-hidden relative">
-                                            {car.image_path ? (
-                                              <img
-                                                src={car.image_path}
-                                                alt={car.car_model_name}
-                                                className={`w-full h-full object-cover transition-transform duration-300 ${
-                                                  isSelected
-                                                    ? "scale-105"
-                                                    : "group-hover:scale-105"
-                                                }`}
-                                              />
-                                            ) : (
-                                              <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
-                                                <span className="text-gray-400">
-                                                  ไม่มีรูปภาพ
-                                                </span>
-                                              </div>
-                                            )}
-                                            {isSelected && (
-                                              <div className="absolute inset-0 bg-orange-500/30 bg-opacity-10 transition-opacity duration-300" />
-                                            )}
-                                            <div
-                                              className={`absolute top-3 right-3 transition-all duration-300 ${
-                                                isSelected
-                                                  ? "opacity-100 scale-100"
-                                                  : "opacity-0 scale-90 group-hover:opacity-100"
-                                              }`}
-                                            >
-                                              <div
-                                                className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                                                  isSelected
-                                                    ? "bg-orange-500 text-white"
-                                                    : "bg-white text-gray-400 group-hover:text-orange-500"
-                                                }`}
-                                              >
-                                                <CheckCircleFilled className="text-xl" />
-                                              </div>
-                                            </div>
-                                          </div>
+                                            ? "คลิกเพื่อยกเลิกการเลือก"
+                                            : "คลิกเพื่อเลือกรุ่นรถ"
                                         }
                                       >
-                                        <Card.Meta
-                                          title={
-                                            <div className="flex items-center justify-between">
-                                              <span
-                                                className={`font-medium text-lg ${
-                                                  isSelected
-                                                    ? "text-orange-600"
-                                                    : "text-gray-800"
-                                                }`}
-                                              >
-                                                {car.car_model_name}
-                                              </span>
-                                              {isSelected && (
-                                                <span className="text-xs px-2 py-1 bg-orange-100 text-orange-600 rounded-full font-medium">
-                                                  เลือกแล้ว
-                                                </span>
-                                              )}
-                                            </div>
-                                          }
-                                          description={
-                                            <div className="mt-2 space-y-1">
-                                              <div className="flex items-center text-gray-600">
-                                                <span className="text-sm font-medium w-20">
-                                                  ทะเบียน:
-                                                </span>
-                                                <span className="text-sm">
-                                                  {car.license_plate}
-                                                </span>
-                                              </div>
-                                              {car.vin && (
-                                                <div className="flex items-center text-gray-600">
-                                                  <span className="text-sm font-medium w-20">
-                                                    VIN:
-                                                  </span>
-                                                  <span className="text-sm">
-                                                    {car.vin}
+                                        <Card
+                                          hoverable
+                                          className={`cursor-pointer transition-all duration-300 relative group ${
+                                            isSelected
+                                              ? "border-2 border-orange-500 shadow-lg scale-[1.02]"
+                                              : "border border-gray-200 hover:border-orange-300 hover:shadow-md"
+                                          }`}
+                                          onClick={() => handleCarModelSelect(carModel)}
+                                          cover={
+                                            <div className="h-40 bg-gray-100 flex items-center justify-center overflow-hidden relative">
+                                              {carModel.cover_image ? (
+                                                <img
+                                                  src={carModel.cover_image}
+                                                  alt={carModel.car_model_name}
+                                                  className={`w-full h-full object-cover transition-transform duration-300 ${
+                                                    isSelected
+                                                      ? "scale-105"
+                                                      : "group-hover:scale-105"
+                                                  }`}
+                                                />
+                                              ) : (
+                                                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
+                                                  <span className="text-gray-400">
+                                                    ไม่มีรูปภาพ
                                                   </span>
                                                 </div>
                                               )}
+                                              {isSelected && (
+                                                <div className="absolute inset-0 bg-orange-500/30 bg-opacity-10 transition-opacity duration-300" />
+                                              )}
+                                              <div
+                                                className={`absolute top-3 right-3 transition-all duration-300 ${
+                                                  isSelected
+                                                    ? "opacity-100 scale-100"
+                                                    : "opacity-0 scale-90 group-hover:opacity-100"
+                                                }`}
+                                              >
+                                                <div
+                                                  className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                                                    isSelected
+                                                      ? "bg-orange-500 text-white"
+                                                      : "bg-white text-gray-400 group-hover:text-orange-500"
+                                                  }`}
+                                                >
+                                                  <CheckCircleFilled className="text-xl" />
+                                                </div>
+                                              </div>
                                             </div>
                                           }
-                                        />
-                                      </Card>
-                                    </Tooltip>
-                                  );
-                                })
-                              ) : (
-                                <div className="col-span-full text-center py-12">
-                                  <div className="text-gray-400 text-lg mb-2">
-                                    {searchText || selectedCarModel
-                                      ? "ไม่พบรถที่ตรงกับเงื่อนไขการค้นหา"
-                                      : "ไม่พบข้อมูลรถ"}
+                                        >
+                                          <Card.Meta
+                                            title={
+                                              <div className="flex items-center justify-between">
+                                                <span
+                                                  className={`font-medium text-lg ${
+                                                    isSelected
+                                                      ? "text-orange-600"
+                                                      : "text-gray-800"
+                                                  }`}
+                                                >
+                                                  {carModel.car_model_name}
+                                                </span>
+                                                {isSelected && (
+                                                  <span className="text-xs px-2 py-1 bg-orange-100 text-orange-600 rounded-full font-medium">
+                                                    เลือกแล้ว
+                                                  </span>
+                                                )}
+                                              </div>
+                                            }
+                                            description={
+                                              <div className="mt-2 space-y-1">
+                                                {carModel.category_name && (
+                                                  <div className="flex items-center text-gray-600">
+                                                    <span className="text-sm font-medium w-20">
+                                                      หมวดหมู่:
+                                                    </span>
+                                                    <span className="text-sm">
+                                                      {carModel.category_name}
+                                                    </span>
+                                                  </div>
+                                                )}
+                                                {carModel.price_per_day && (
+                                                  <div className="flex items-center text-gray-600">
+                                                    <span className="text-sm font-medium w-20">
+                                                      ราคา:
+                                                    </span>
+                                                    <span className="text-sm">
+                                                      ฿{carModel.price_per_day}/วัน
+                                                    </span>
+                                                  </div>
+                                                )}
+                                              </div>
+                                            }
+                                          />
+                                        </Card>
+                                      </Tooltip>
+                                    );
+                                  })
+                                ) : (
+                                  <div className="col-span-full text-center py-12">
+                                    <div className="text-gray-400 text-lg mb-2">
+                                      {searchText
+                                        ? "ไม่พบรุ่นรถที่ตรงกับเงื่อนไขการค้นหา"
+                                        : "ไม่พบข้อมูลรุ่นรถ"}
+                                    </div>
+                                    <div className="text-gray-300 text-sm">
+                                      ลองปรับเงื่อนไขการค้นหาหรือตัวกรองดูนะคะ
+                                    </div>
                                   </div>
-                                  <div className="text-gray-300 text-sm">
-                                    ลองปรับเงื่อนไขการค้นหาหรือตัวกรองดูนะคะ
-                                  </div>
+                                )}
+                              </div>
+
+                              {/* Pagination */}
+                              {filteredCarModels.length > pageSize && (
+                                <div className="mt-8 flex justify-center">
+                                  <Pagination
+                                    current={currentPage}
+                                    total={filteredCarModels.length}
+                                    pageSize={pageSize}
+                                    showSizeChanger
+                                    showQuickJumper
+                                    showTotal={(total, range) =>
+                                      `${range[0]}-${range[1]} จาก ${total} รุ่นรถ`
+                                    }
+                                    onChange={handlePageChange}
+                                    onShowSizeChange={handlePageChange}
+                                    pageSizeOptions={['8', '12', '16', '24']}
+                                    className="text-center"
+                                  />
                                 </div>
                               )}
-                            </div>
+                            </>
                           )}
                         </div>
 
-                        {/* Selected Cars Summary */}
-                        {selectedCars.length > 0 && (
+                        {/* Selected Car Models Summary */}
+                        {selectedCarModels.length > 0 && (
                           <div className="mt-6 p-6 bg-gradient-to-r from-orange-50 to-orange-100 rounded-xl border border-orange-200 shadow-sm">
                             <div className="flex items-center justify-between mb-4">
                               <div className="flex items-center gap-3">
@@ -722,15 +758,15 @@ export default function HotDealPage() {
                                 </div>
                                 <div>
                                   <p className="text-orange-800 font-semibold">
-                                    เลือกรถแล้ว {selectedCars.length} คัน
+                                    เลือกรุ่นรถแล้ว {selectedCarModels.length} รุ่น
                                   </p>
                                   <p className="text-orange-600 text-sm">
-                                    รถทั้งหมดจะได้รับส่วนลด {discount}%
+                                    รุ่นรถทั้งหมดจะได้รับส่วนลด {discount}%
                                   </p>
                                 </div>
                               </div>
                               <button
-                                onClick={() => setSelectedCars([])}
+                                onClick={() => setSelectedCarModels([])}
                                 className="px-4 py-2 text-sm text-orange-600 hover:text-orange-700 hover:bg-orange-50 rounded-lg transition-colors duration-200"
                               >
                                 ยกเลิกทั้งหมด
@@ -749,22 +785,26 @@ export default function HotDealPage() {
                               สร้าง Hot Deal นี้เลย!
                             </button>
                             <div className="mt-4 flex flex-wrap gap-3">
-                              {selectedCars.map((car) => (
+                              {selectedCarModels.map((carModel) => (
                                 <div
-                                  key={car.car_id}
+                                  key={carModel.car_model_id}
                                   className="flex items-center gap-2 px-3 py-2 bg-white rounded-lg border border-orange-200 shadow-sm"
                                 >
                                   <span className="text-orange-600 font-medium">
-                                    {car.car_model_name}
+                                    {carModel.car_model_name}
                                   </span>
-                                  <span className="text-gray-400">•</span>
-                                  <span className="text-gray-600">
-                                    {car.license_plate}
-                                  </span>
+                                  {carModel.category_name && (
+                                    <>
+                                      <span className="text-gray-400">•</span>
+                                      <span className="text-gray-600">
+                                        {carModel.category_name}
+                                      </span>
+                                    </>
+                                  )}
                                   <button
                                     onClick={(e) => {
                                       e.stopPropagation();
-                                      handleCarSelect(car);
+                                      handleCarModelSelect(carModel);
                                     }}
                                     className="ml-2 text-gray-400 hover:text-orange-500 transition-colors"
                                   >

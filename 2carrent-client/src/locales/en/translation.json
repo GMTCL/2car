@@ -24,7 +24,13 @@
     "limitedDeals": "Limited Special Deals",
     "specialPriceCars": "Special Price Cars",
     "discount30": "30% OFF",
+    "discountUpTo": "Up to {{discount}}% OFF",
     "description": "Book quickly before time runs out. Quality cars at special prices with limited availability",
+    "loading": "Loading special deals...",
+    "noActiveDeals": "No active deals at the moment",
+    "checkBackLater": "Check back later",
+    "noDealsDescription": "No special promotions at the moment. Please check back later.",
+    "browseAllCars": "Browse All Cars",
     "countdown": {
       "days": "Days",
       "hours": "Hours",

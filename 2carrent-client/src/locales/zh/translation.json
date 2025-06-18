@@ -24,7 +24,13 @@
     "limitedDeals": "限时特价优惠",
     "specialPriceCars": "特价租车",
     "discount30": "7折优惠",
+    "discountUpTo": "最高{{discount}}%优惠",
     "description": "限时抢购，优质车辆特价出租，数量有限",
+    "loading": "正在加载特价优惠...",
+    "noActiveDeals": "目前没有活跃的优惠",
+    "checkBackLater": "稍后再来看看",
+    "noDealsDescription": "目前没有特别优惠。请稍后再来看看。",
+    "browseAllCars": "浏览所有车辆",
     "countdown": {
       "days": "天",
       "hours": "小时",

@@ -6,25 +6,29 @@ const baseUrl = process.env.BASE_IMG || '';
 // Create new CarModel
 CarModelModel.create = async (req, result) => {
     try {
-        console.log('CarModelModel.create - req.body:', req.body);
-        const { car_model_name, price_per_day, cover_image, category_id, is_active } = req.body;
+
+        const { car_model_name, image_path, price_per_day, cover_image, category_id } = req.body;
+
         const body = {
             car_model_name,
+            cover_image, // รูปปก
+            image_path: image_path.toString(),
             price_per_day,
-            category_id,
-            is_active: is_active || 1
+            category_id
         };
-        if (cover_image) body.cover_image = cover_image;
-        console.log('CarModelModel.create - body to insert:', body);
+
+        console.log("🚀 Insert body:", body);
+
+
         const [car_model_id] = await knex.knex(table).insert(body);
         console.log('CarModelModel.create - inserted car_model_id:', car_model_id);
         result(null, { car_model_id, ...body });
     } catch (error) {
-        console.error('CarModelModel.create - error:', error);
+
+        console.error("❌ Insert error:", error);
         result(error.message, null);
     }
 };
-
 // Get all car_models with pagination
 CarModelModel.getAll = async (req, result) => {
     try {
