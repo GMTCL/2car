@@ -6,6 +6,7 @@ import {
   getCarModelById,
   getConditionsIncluded,
   getConditionsNotIncluded,
+  getImage,
 } from "../services/api";
 import { getCarGalleryImages } from "../data/mockImg";
 import { getCarSpecifications } from "../data/CarDetail";
@@ -171,7 +172,7 @@ const CarDetail = () => {
             type: "รถยนต์",
             price: parseFloat(carData.price_per_day),
             description: carData.car_model_name,
-            images: getCarGalleryImages(carData.car_model_id),
+            images: carData.cover_image ? [getImage(carData.cover_image)] : [],
             features: specs.features.map((feature) => ({
               icon: getFeatureIcon(feature),
               text: feature,
