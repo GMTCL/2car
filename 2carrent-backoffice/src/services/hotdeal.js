@@ -1,5 +1,5 @@
 import axios from './axios';
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.2carrent.com/api/v1';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:7200/api/v1';
 
 // Create axios instance with default config
 const api = axios.create({
@@ -13,12 +13,12 @@ export const serviceCreateHotDeal = async (data, token) => {
     try {
         const response = await api.post(
             '/admins/hot-deals',
-            data
-            // {
-            //     headers: {
-            //         Authorization: `Bearer ${token}`
-            //     }
-            // }
+            data,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
         );
         return response;
     } catch (error) {
@@ -33,9 +33,9 @@ export const serviceGetHotDeals = async (params = {}, token) => {
             '/admins/hot-deals',
             {
                 params,
-                // headers: {
-                //     Authorization: `Bearer ${token}`
-                // }
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
             }
         );
         return response;
@@ -50,11 +50,11 @@ export const serviceGetHotDealById = async (hotDealId, token) => {
     try {
         const response = await api.get(
             `/admins/hot-deals/${hotDealId}`,
-            // {
-            //     headers: {
-            //         Authorization: `Bearer ${token}`
-            //     }
-            // }
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
         );
         return response;
     } catch (error) {
@@ -69,11 +69,11 @@ export const serviceUpdateHotDeal = async (hotDealId, data, token) => {
         const response = await api.patch(
             `/admins/hot-deals/${hotDealId}`,
             data,
-            // {
-            //     headers: {
-            //         Authorization: `Bearer ${token}`
-            //     }
-            // }
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
         );
         return response;
     } catch (error) {
@@ -87,11 +87,11 @@ export const serviceDeleteHotDeal = async (hotDealId, token) => {
     try {
         const response = await api.delete(
             `/admins/hot-deals/${hotDealId}`,
-            // {
-            //     headers: {
-            //         Authorization: `Bearer ${token}`
-            //     }
-            // }
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
         );
         return response;
     } catch (error) {
