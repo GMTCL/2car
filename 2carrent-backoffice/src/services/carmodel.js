@@ -19,8 +19,26 @@ export const serviceGetCarModelById = async (car_model_id) => {
 
 export const serviceCreateCarModel = async (body) => {
     const formData = new FormData();
-    for (const key in body) {
-        formData.append(key, body[key]);
+    formData.append("car_model_name", body.car_model_name);
+    formData.append("price_per_day", body.price_per_day);
+    formData.append("is_active", body.is_active);
+    formData.append("category_id", body.category_id);
+
+    if (body.image && body.image) {
+        formData.append("image", body.image);
+    } else {
+        console.warn("No image file to upload");
+    }
+
+    if (Array.isArray(body.imageMuti)) {
+        body.imageMuti.forEach((img, idx) => {
+            if (img) {
+                // key ต้องเหมือนกันใน backend เช่น "imageMuti" หรือ "imageMuti[]" ขึ้นกับรับใน backend
+                formData.append("imageMuti", img);
+            }
+        });
+    } else {
+        console.warn("No imageMuti files to upload");
     }
     try {
         const response = await axios.post(`/car_model`, formData, {

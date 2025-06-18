@@ -9,11 +9,13 @@ CarModelModel.create = async (req, result) => {
         const { car_model_name, image_detail, price_per_day, cover_image, category_id } = req.body;
         const body = {
             car_model_name,
-            image_detail,
+            image_detail: image_detail.toString(),
             price_per_day,
             cover_image,
             category_id
         };
+        console.log(body);
+        
         const [car_model_id] = await knex.knex(table).insert(body);
         result(null, { car_model_id, ...body });
     } catch (error) {

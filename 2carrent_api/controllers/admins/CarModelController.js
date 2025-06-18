@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
-var Model = require('../../models/admins/CarModelModels')
+var Model = require('../../models/admins/CarModelModels');
+const { log } = require('console');
 
 // Add this helper function at the top of the file
 const isImageFile = (file) => {
@@ -11,23 +12,55 @@ const isImageFile = (file) => {
 exports.create = [
     (req, res) => {
         try {
-            req.body["cover_image"] = null;
-            if (req.files) {
+
+        console.log(req.files);
+        console.log(req.files);
+        console.log("🧾 All uploaded file fields:", Object.keys(req.files));
+
+        req.body["cover_image"] = null;
+        if (req.files) {
+            // ✅ รูปภาพหลัก
+            if (req.files.image) {
                 let mvFile = req.files.image;
-                let imgname = new Date().getTime();
-                const savepath = "/car_model/" + imgname + ".jpg";
-                mvFile.mv("./public" + savepath);
+                let imgname = Date.now();
+                const savepath = `/car_model/${imgname}.jpg`;
+                mvFile.mv(`./public${savepath}`);
                 req.body["cover_image"] = savepath;
             }
-            Model.create(req, (err, data) => {
-                if (err) {
-                    res.status(500).send({ status: false, msg: err.toString() });
-                } else {
-                    res.status(200).send({ status: true, data });
-                }
-            });
+
+            // ✅ รูปภาพหลายรูป
+
+            if (req.files.imageMuti) {
+                let imageList = [];
+
+                // หากมีเพียง 1 รูป มันจะไม่เป็น array
+                let files = Array.isArray(req.files.imageMuti)
+                    ? req.files.imageMuti
+                    : [req.files.imageMuti];
+
+                files.forEach((file, idx) => {
+                    let imgname = `${Date.now()}_${idx}`;
+                    const savepath = `/car_model/${imgname}.jpg`;
+                    file.mv(`./public${savepath}`);
+                    imageList.push(savepath);
+                });
+
+                // ใส่เข้า body หรือบันทึกตามที่ต้องการ
+                req.body["image_detail"] = imageList;
+            }
+        }
+
+        res.status(200).send({});
+
+        Model.create(req, (err, data) => {
+            if (err) {
+                res.status(500).send({ status: false, msg: err.toString() });
+            } else {
+                res.status(200).send({ status: true, data });
+            }
+        });
         } catch (err) {
-            res.status(500).send(err);
+          res.status(500).send(err);
         }
     },
 ];
