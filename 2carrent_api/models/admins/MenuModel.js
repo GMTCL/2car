@@ -12,10 +12,6 @@ const UserRole = {
 
 MenuModel.getMenu = async (req, result) => {
     try {
-        // const res = await knex.knex("menus").select('*');
-        // const roleId = 2; // เปลี่ยนเป็น role_id ที่ต้องการ
-        // const roleId =UserRole[req.user.role]
-        //    console.log(req.user.role);
         const upperText = req.user.role.toUpperCase();
         console.log(UserRole[upperText]);
         const roleId = UserRole[upperText]
@@ -28,7 +24,8 @@ MenuModel.getMenu = async (req, result) => {
                 "m.id as id",
                 "m.name as name",
                 "m.href as href",
-                "m.icon as icon"
+                "m.icon as icon",
+                "m.parent_id as parent_id "
             ).whereNotNull("m.id")
             .groupBy("m.id", "m.name", "m.href", "m.icon"); // ✅ ป้องกันเมนูซ้ำ
         if (res) {
