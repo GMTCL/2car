@@ -1,10 +1,14 @@
 "use client";
 import { useState, useEffect } from "react";
-import { Sidebar } from '@/components/Sidebar'
-import { Navigation } from '@/components/Navbar'
+import { Sidebar } from '@/components/Sidebar';
+import { Navigation } from '@/components/Navbar';
 import { Modal, Form, Input, InputNumber, message } from 'antd';
-const API_URL = process.env.NEXT_PUBLIC_API_URL ;
-// const API_URL = process.env.NEXT_PUBLIC_API_URL || API_URL +'/api/v1';
+import {
+  serviceGetAllPackages,
+  serviceCreatePackage,
+  serviceUpdatePackage,
+  serviceDeletePackage
+} from '../../services/package'; // ปรับ path ให้ตรงกับโปรเจกต์ของคุณ
 
 export default function PackagePage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -17,21 +21,16 @@ export default function PackagePage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const resp = await fetch(API_URL +'/api/v1/package', {
-          method: 'get',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-        });
-        const result = await resp.json();
-        setPackages(result.data);
+        const resp = await serviceGetAllPackages();
+        setPackages(resp.data.data);
       } catch (error) {
         console.error('Error:', error);
+        message.error('โหลดข้อมูลแพ็คเกจล้มเหลว');
       }
     };
-
     fetchData();
   }, []);
+
   const handleAddPackage = () => {
     setIsEditing(false);
     setEditingPackage(null);
@@ -58,19 +57,18 @@ export default function PackagePage() {
       okText: 'ยืนยัน',
       cancelText: 'ยกเลิก',
       onOk: async () => {
-        const resp = await fetch(API_URL +'/api/v1/package/' + pkg.id, {
-          method: 'delete',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-        });
-        const result = await resp.json();
-
-        if (result.status == 'success') {
-          setPackages(packages.filter(p => p.id !== pkg.id));
-          message.success('ลบแพ็คเกจสำเร็จ');
-        } else {
-          message.error('ลบแพ็คเกจไม่สำเร็จ')
+        try {
+          const res = await serviceDeletePackage(pkg.id);
+          console.log('Delete response:', res.data); // ดูตรงนี้ว่าคืนอะไรกลับมา
+          if (res.data.status === 'success') {
+            setPackages(packages.filter(p => p.id !== pkg.id));
+            message.success('ลบแพ็คเกจสำเร็จ');
+          } else {
+            message.error('ลบแพ็คเกจไม่สำเร็จ');
+          }
+        } catch (error) {
+          console.error('Delete error:', error.response?.data || error.message);
+          message.error('เกิดข้อผิดพลาดระหว่างลบแพ็คเกจ');
         }
       },
     });
@@ -79,57 +77,21 @@ export default function PackagePage() {
   const handleSubmit = async (values) => {
     try {
       if (isEditing) {
-        console.log(values);
-        const resp = await fetch(API_URL +'/api/v1/package/' + values.id, {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            name: values.name,
-            price: values.price, // ถ้า API รับ string ก็ใช้ .toLocaleString()
-            details: values.details,
-          }),
+        await serviceUpdatePackage(values.id, {
+          name: values.name,
+          price: values.price,
+          details: values.details,
         });
-        const result = await resp.json();
-
-        if (result.status == 'success') {
-          await message.success('แก้ไขแพ็คเกจสำเร็จ');
-          window.location.reload();
-        } else {
-          message.error("เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง");
-        }
+        message.success('แก้ไขแพ็คเกจสำเร็จ');
       } else {
-        const resp = await fetch(API_URL +'/api/v1/package/create', {
-          method: 'post',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            name: values.name,
-            price: values.price, // ถ้า API รับ string ก็ใช้ .toLocaleString()
-            details: values.details,
-          }),
+        await serviceCreatePackage({
+          name: values.name,
+          price: values.price,
+          details: values.details,
         });
-        const result = await resp.json();
-        if (result.status == 'success') {
-          await message.success('แก้ไขแพ็คเกจสำเร็จ');
-          window.location.reload();
-          // setOpen(false);
-          // form.resetFields();
-        } else {
-          message.error("เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง");
-        }
-
-        // const newPackage = {
-        //   id: packages.length + 1,
-        //   name: values.name,
-        //   price: `${values.price.toLocaleString()} บาท/เดือน`,
-        //   details: values.details,
-        // };
-        // setPackages([...packages, newPackage]);
-        // message.success('เพิ่มแพ็คเกจสำเร็จ');
+        message.success('เพิ่มแพ็คเกจสำเร็จ');
       }
+      window.location.reload(); // หรือใช้ refetchData แทนถ้าไม่ต้อง reload
     } catch (error) {
       message.error('เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง');
     }
@@ -152,7 +114,7 @@ export default function PackagePage() {
               <div className="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
                 <button
                   onClick={handleAddPackage}
-                  className="block rounded-md bg-indigo-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                  className="block rounded-md bg-indigo-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-indigo-500"
                 >
                   + เพิ่มแพ็คเกจ
                 </button>
@@ -177,7 +139,7 @@ export default function PackagePage() {
                       <tbody className="divide-y divide-gray-200 bg-white">
                         {packages.map((pkg) => (
                           <tr key={pkg.id}>
-                            <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">{pkg.name}</td>
+                            <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm text-gray-900 sm:pl-6">{pkg.name}</td>
                             <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{pkg.price}</td>
                             <td className="px-3 py-4 text-sm text-gray-500">{pkg.details}</td>
                             <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
@@ -245,7 +207,7 @@ export default function PackagePage() {
             <InputNumber
               style={{ width: '100%' }}
               formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-              parser={value => value.replace(/\$\s?|(,*)/g, '')}
+              parser={value => value.replace(/(,*)/g, '')}
               min={0}
               placeholder="กรอกราคา"
             />
@@ -266,13 +228,13 @@ export default function PackagePage() {
                 setOpen(false);
                 form.resetFields();
               }}
-              className="rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
+              className="rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-gray-300 hover:bg-gray-50"
             >
               ยกเลิก
             </button>
             <button
               type="submit"
-              className="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500"
             >
               {isEditing ? 'บันทึก' : 'เพิ่ม'}
             </button>
@@ -281,4 +243,4 @@ export default function PackagePage() {
       </Modal>
     </div>
   );
-} 
+}
