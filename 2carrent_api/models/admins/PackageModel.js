@@ -94,11 +94,13 @@ PackageModel.deletedPackage = async (req, result) => {
                 is_deleted: 1
             })
             .where("id", id)
+            
         if (res) {
             result(null, res);
         } else {
             result("Pacakge not found", null);
         }
+        console.log('Soft delete result:', res); 
     } catch (error) {
         result(error, null);
     }
