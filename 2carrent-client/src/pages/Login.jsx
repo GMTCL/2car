@@ -12,14 +12,17 @@ import {
 import { FcGoogle } from 'react-icons/fc';
 import { FaFacebookF } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
-import { googleAuth } from '../services/api';
+import { googleAuth, facebookAuth } from '../services/api';
+import FacebookLogin from 'react-facebook-login';
 
 const Login = () => {
   const { t } = useTranslation();
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('login'); // 'login' or 'register'
   const [error, setError] = useState(null);
-  const { login, register, setUser } = useAuth();
+  const { login, register, setUser,
+    loginFacebook
+  } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const tabRef = useRef(null);
@@ -46,7 +49,19 @@ const Login = () => {
       navigate(location.pathname, { replace: true, state: {} });
     }
   }, [location, navigate]);
+  const componentClicked = () => {
+    console.log('click')
+  }
+  const responseFacebook = async (response) => {
+    const data = await loginFacebook(response)
+    if (data) {
+      navigate('/profile');
+    }
 
+
+
+
+  }
   const handleGoogleLogin = async () => {
     try {
       setError(null);
@@ -106,19 +121,9 @@ const Login = () => {
     }
   };
 
-  const handleFacebookLogin = async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      // TODO: Implement Facebook login
-      setError(t("login.error.facebookNotReady"));
-    } catch (err) {
-      console.error('Facebook auth error:', err);
-      setError(t("login.error.facebookAuthError"));
-    } finally {
-      setIsLoading(false);
-    }
-  };
+
+
+
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -200,6 +205,8 @@ const Login = () => {
     });
     setTimeout(() => setRipple({ show: false, x: 0, y: 0 }), 500);
   };
+
+
 
   return (
     <motion.div
@@ -341,24 +348,34 @@ const Login = () => {
                 {t(`login.socialLogin.google.${activeTab}`)}
               </span>
             </motion.button>
-            <motion.button
-              onClick={handleFacebookLogin}
-              disabled={isLoading}
-              className="w-full flex items-center justify-center gap-3 p-3 border border-gray-300 rounded-xl hover:border-blue-400 hover:bg-blue-50 transition-all duration-300 group disabled:opacity-50 disabled:cursor-not-allowed"
-              variants={buttonVariants}
-              whileHover="hover"
-              whileTap="tap"
-            >
-              <motion.div
-                whileHover={{ rotate: 360 }}
-                transition={{ duration: 0.5 }}
+            <FacebookLogin
+              appId="752550677335456"
+             
+
+              fields="name,email,picture"
+              onClick={componentClicked}
+              textButton={t(`login.socialLogin.facebook.${activeTab}`)}
+              icon={<FaFacebookF className="text-blue-600 text-xl" />}
+              cssClass="w-full flex items-center justify-center gap-3 p-3 border border-gray-300 rounded-xl hover:border-blue-400 hover:bg-blue-50 transition-all duration-300 group disabled:opacity-50 disabled:cursor-not-allowed"
+              callback={responseFacebook} >
+            </FacebookLogin> {/* <motion.button
+
+                disabled={isLoading}
+                className="w-full flex items-center justify-center gap-3 p-3 border border-gray-300 rounded-xl hover:border-blue-400 hover:bg-blue-50 transition-all duration-300 group disabled:opacity-50 disabled:cursor-not-allowed"
+                variants={buttonVariants}
+                whileHover="hover"
+                whileTap="tap"
               >
-                <FaFacebookF className="text-blue-600 text-xl" />
-              </motion.div>
-              <span className="text-gray-700">
-                {t(`login.socialLogin.facebook.${activeTab}`)}
-              </span>
-            </motion.button>
+                <motion.div
+                  whileHover={{ rotate: 360 }}
+                  transition={{ duration: 0.5 }}
+                >
+                  <FaFacebookF className="text-blue-600 text-xl" />
+                </motion.div>
+                <span className="text-gray-700">
+                  {t(`login.socialLogin.facebook.${activeTab}`)}
+                </span>
+              </motion.button> */}
           </div>
         </motion.div>
 

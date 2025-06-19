@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(),
-    tailwindcss(),
+  tailwindcss(),
   ],
   build: {
     chunkSizeWarningLimit: 1000,
@@ -21,8 +21,12 @@ export default defineConfig({
     }
   },
   server: {
+    allowedHosts: [
+      '1b12-124-121-173-103.ngrok-free.app' // ✅ เพิ่มตรงนี้
+    ],
     fs: {
       // Allow serving files from one level up to the project root
+
       allow: ['..']
     }
   },

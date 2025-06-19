@@ -11,7 +11,7 @@ const Navbar = () => {
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { currentUser, logout } = useAuth();
+  const { currentUser, logout,user } = useAuth();
   const { t, i18n } = useTranslation();
 
   // Language options
@@ -154,9 +154,12 @@ const Navbar = () => {
                 </div>
               )}
             </div>
-
-            {currentUser ? (
+ {/* <div>{user}</div> */}
+ {/* sdffffffffffffffffffffffffff */}
+            {user ? (
+              // <div>{user.email}</div>
               <div className="relative user-menu">
+{/* <div>{user.email}</div> */}
                 <button
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
                   className={`flex items-center px-4 py-2 rounded-lg font-medium transition-all duration-200 ${scrolled
@@ -166,10 +169,11 @@ const Navbar = () => {
                 >
                   <FaUserCircle className="mr-2 text-lg" />
                   <span className="max-w-[150px] truncate">
-                    {currentUser.name || `${currentUser.first_name} ${currentUser.last_name}`}
+                  {user.email}
+                    {/* {currentUser.name || `${currentUser.first_name} ${currentUser.last_name}`} */}
                   </span>
-                  <FaChevronDown className={`ml-2 text-xs transition-transform duration-200 ${userMenuOpen ? 'transform rotate-180' : ''
-                    }`} />
+                  {/* <FaChevronDown className={`ml-2 text-xs transition-transform duration-200 ${userMenuOpen ? 'transform rotate-180' : ''
+                    }`} /> */}
                 </button>
 
                 {userMenuOpen && (

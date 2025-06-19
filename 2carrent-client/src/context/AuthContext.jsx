@@ -1,10 +1,10 @@
 import { createContext, useState, useContext, useEffect } from 'react';
 import { login as apiLogin, register as apiRegister, getProfile } from '../services/api';
-
+import { googleAuth, facebookAuth } from '../services/api';
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-    const [user, setUser] = useState(null);
+    const [user, setUser] = useState(localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')) : null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -18,7 +18,7 @@ export const AuthProvider = ({ children }) => {
                 })
                 .catch(error => {
                     console.error('Error fetching profile:', error);
-                    localStorage.removeItem('token');
+                    // localStorage.removeItem('token');
                 })
                 .finally(() => {
                     setLoading(false);
@@ -39,11 +39,38 @@ export const AuthProvider = ({ children }) => {
             }
             return { success: false, message: response.data.msg };
         } catch (error) {
-            return { 
-                success: false, 
+            return {
+                success: false,
                 message: error.response?.data?.msg || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ'
             };
         }
+    };
+
+    const loginFacebook = async (response) => {
+        console.log(response);
+        if (response.id) {
+            const result = await facebookAuth({
+                token: response.accessToken,
+                userInfo: {
+                    email: response.email || `${response.id}@facebook.com`,
+                    firstName: response.name || '',
+                    lastName: response.name || '',
+                    profileImage: response.picture?.data?.url || '',
+                    id: response.id
+                }
+            });
+            const data = result.data.data
+            if (data) {
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                setUser(data.user);
+                //  setUser(user);  
+                return data
+            } else {
+                return null
+            }
+        }
+
     };
 
     const register = async (userData) => {
@@ -54,8 +81,8 @@ export const AuthProvider = ({ children }) => {
             }
             return { success: false, message: response.data.msg };
         } catch (error) {
-            return { 
-                success: false, 
+            return {
+                success: false,
                 message: error.response?.data?.msg || 'เกิดข้อผิดพลาดในการลงทะเบียน'
             };
         }
@@ -63,6 +90,7 @@ export const AuthProvider = ({ children }) => {
 
     const logout = () => {
         localStorage.removeItem('token');
+        localStorage.removeItem('user');
         setUser(null);
     };
 
@@ -70,6 +98,7 @@ export const AuthProvider = ({ children }) => {
         user,
         loading,
         login,
+        loginFacebook,
         register,
         logout
     };

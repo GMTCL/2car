@@ -13,6 +13,8 @@ router.post('/register', authController.register);
 // @access  Public
 router.post('/login', authController.login);
 
+router.post('/facebook', authController.facebook);
+
 // @route   GET /api/auth/me
 // @desc    Get current user
 // @access  Private

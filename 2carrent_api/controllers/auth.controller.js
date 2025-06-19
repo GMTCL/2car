@@ -1,13 +1,82 @@
 const User = require("../models/user.model");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-
+const knex = require("../config/knex.config");
 // @desc    Register user
 // @route   POST /api/auth/register
 // @access  Public
+const UserFacebook = function (user) {
+
+    this.password = user.password;
+    this.email = user.email;
+    this.role = "customer";
+    this.last_name = user.last_name;
+    this.first_name = user.first_name;
+    this.profile_image = "sdsd"
+
+};
+
+const token = (id, email) => jwt.sign(
+    {
+        id: id,
+        email: email,
+        role: "customer"
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: '24h' }
+);
+
+exports.facebook = async (req, res) => {
+    const userInfo = req.body.userInfo
+    const hashedPassword = bcrypt.hashSync(userInfo.id + "_facebook", 10);
+    const existingUser = await knex.knex("users").where("email", userInfo.email).first();
+    if (!existingUser) {
+        await knex.knex("users").insert({
+            email: userInfo.email,
+            password: hashedPassword,
+            first_name: userInfo.firstName,
+            last_name: userInfo.lastName,
+            profile_image: userInfo.profileImage,
+            role: "customer"
+        });
+        const toketas = token(userInfo.id, userInfo.email)
+        // res.status(201).json(toketas)
+        res.status(200).json({
+            success: true,
+            message: "เข้าสู่ระบบสำเร็จ",
+            data: {
+                token:toketas,
+                user: {
+                    id: userInfo.id,
+                    username: userInfo.first_name,
+                    email: userInfo.email,
+                    role: "customer",
+                    profile_image: userInfo.profileImage,
+                }
+            }
+        });
+    } else {
+        const toketas = token(userInfo.id, userInfo.email)
+        res.status(200).json({
+            success: true,
+            message: "เข้าสู่ระบบสำเร็จ",
+            data: {
+                token:toketas,
+                user: {
+                    id: userInfo.id,
+                    username: userInfo.first_name,
+                    email: userInfo.email,
+                    role: "customer",
+                    profile_image: userInfo.profileImage,
+                }
+            }
+        });
+    }
+}
+
 exports.register = async (req, res) => {
     try {
-        const {  password, email, role } = req.body;
+        const { password, email, role } = req.body;
 
         // Check if user exists
         const existingUser = await User.findByEmail(email);
@@ -24,7 +93,7 @@ exports.register = async (req, res) => {
             email,
             password,
             role: role || 'staff'
-            
+
         });
 
         const user = await User.create(newUser);
@@ -51,6 +120,7 @@ exports.register = async (req, res) => {
 // @desc    Login user
 // @route   POST /api/auth/login
 // @access  Public
+
 exports.login = async (req, res) => {
     try {
         const { email, password } = req.body;
@@ -91,7 +161,7 @@ exports.login = async (req, res) => {
 
         // Create token
         const token = jwt.sign(
-            { 
+            {
                 id: user.id,
                 email: user.email,
                 role: user.role
