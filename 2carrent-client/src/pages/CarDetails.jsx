@@ -57,7 +57,11 @@ const CarDetail = () => {
   const [showImageModal, setShowImageModal] = useState(false);
   const [includedConditions, setIncludedConditions] = useState([]);
   const [notIncludedConditions, setNotIncludedConditions] = useState([]);
+  const [carsData, setCarsData] = useState(); // State to hold car data
+  const [rawCarData, setRawCarData] = useState(null); // State to hold raw car data
 
+
+  const BASE_IMG_URL = "http://localhost:7200/public";
   // Add branches data
   const branches = [
     {
@@ -83,87 +87,24 @@ const CarDetail = () => {
         setLoading(true);
         setError(null);
 
-        // Mock data for Toyota Cross 2023 (ID: 99)
-        if (id === "99") {
-          const mockCar = {
-            id: 99,
-            name: "Toyota Corolla Cross 2023",
-            type: "รถยนต์อเนกประสงค์ (SUV)",
-            price: 2500,
-            discount: 2500,
-            discountPercent: 6,
-            description:
-              "Toyota Corolla Cross 2023 รุ่น Hybrid 1.8L ระบบขับเคลื่อน 2 ล้อ (2WD) สีขาวมุก เกียร์อัตโนมัติ CVT พร้อมระบบความปลอดภัย Toyota Safety Sense 2.0",
-            images: [
-              "/cross.jpg",
-              // 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80',
-              // 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80',
-              // 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80'
-            ],
-            features: [
-              { icon: FaMusic, text: "เครื่องเสียง 9 ลำโพง JBL Premium" },
-              { icon: FaEye, text: "จอทัชสกรีน 9 นิ้ว" },
-              { icon: FaEye, text: "กล้องมองหลัง 360 องศา" },
-              { icon: FaMapMarkerAlt, text: "GPS Navigation" },
-              { icon: FaCar, text: "เบาะหนังเทียม" },
-              { icon: FaCog, text: "พวงมาลัยไฟฟ้า" },
-              { icon: FaShieldAlt, text: "ระบบเบรก ABS, EBD, BA" },
-              { icon: FaShieldAlt, text: "ถุงลมนิรภัย 7 จุด" },
-              { icon: FaCar, text: "ระบบควบคุมการทรงตัว VSC" },
-              { icon: FaEye, text: "เซ็นเซอร์จอดรถ 8 จุด" },
-              { icon: FaCar, text: "ไฟ LED หน้า-หลัง" },
-              { icon: FaSnowflake, text: "ปรับอากาศอัตโนมัติ 2 โซน" },
-              { icon: FaWifi, text: "WiFi Hotspot" },
-              { icon: FaBluetooth, text: "Bluetooth" },
-            ],
-
-            seller: {
-              name: "2CARRENT สาขากรุงเทพ",
-              phone: "099-185-2000",
-              email: "bangkok@2carrent.com",
-              verified: true,
-              responseTime: "< 1 ชั่วโมง",
-              rating: 4.9,
-              totalCars: 125,
-            },
-            specifications: {
-              เครื่องยนต์: "Hybrid 1.8L 4 สูบ DOHC 16 วาล์ว",
-              กำลังสูงสุด: "122 แรงม้า",
-              แรงบิดสูงสุด: "142 นิวตัน-เมตร",
-              ระบบขับเคลื่อน: "2 ล้อ (2WD)",
-              เกียร์: "CVT",
-              สิ้นเปลืองน้ำมัน: "23.3 กม./ลิตร",
-              ความจุถังน้ำมัน: "43 ลิตร",
-              น้ำหนักรถ: "1,410 กิโลกรัม",
-              ขนาดรถ: "4,460 x 1,825 x 1,620 มม.",
-              ความจุแบตเตอรี่: "1.31 kWh",
-              ระยะทางวิ่ง: "1,000+ กม.",
-              เวลาในการชาร์จ: "ไม่ต้องชาร์จ (Self-charging)",
-            },
-            rating: 4.8,
-            reviewCount: 128,
-            location: "กรุงเทพมหานคร",
-            fuel: "Hybrid (ไฟฟ้า + เบนซิน)",
-            seats: 5,
-            is_active: true,
-            created_at: new Date().toLocaleDateString("th-TH", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            }),
-          };
-          setCar(mockCar);
-          setLoading(false);
-          return;
-        }
-
-        // Original API call for other IDs
+        // Original API call for all IDs
         const response = await getCarModelById(id);
+        setRawCarData(response.data.data); // เก็บ response ดิบ
 
         if (response.data.status) {
           const carData = response.data.data;
           // ดึงข้อมูล specifications ของรถ
           const specs = getCarSpecifications(carData.car_model_id);
+
+          // แปลง image_path เป็น array ของ url เต็ม
+          let galleryImages = [];
+          if (carData.image_path) {
+            galleryImages = carData.image_path
+              .split(',')
+              .map((img) => img.trim())
+              .filter((img) => img)
+              .map((img) => `${BASE_IMG_URL}${img}`);
+          }
 
           // แปลงข้อมูลจาก API เป็นรูปแบบที่ใช้แสดงผล
           const formattedCar = {
@@ -172,7 +113,7 @@ const CarDetail = () => {
             type: "รถยนต์",
             price: parseFloat(carData.price_per_day),
             description: carData.car_model_name,
-            images: carData.cover_image ? [getImage(carData.cover_image)] : [],
+            images: galleryImages.length > 0 ? galleryImages : (carData.cover_image ? [getImage(carData.cover_image)] : []),
             features: specs.features.map((feature) => ({
               icon: getFeatureIcon(feature),
               text: feature,
@@ -251,7 +192,7 @@ const CarDetail = () => {
     const fetchIncludedConditions = async () => {
       try {
         const response = await getConditionsIncluded();
-        console.log('included:', response);
+
         setIncludedConditions(response.data.data);
       } catch (error) {
         console.error('Error fetching included conditions:', error);
@@ -331,6 +272,8 @@ const CarDetail = () => {
     exit: { opacity: 0 },
   };
 
+  // console.log("rawCarData : ", rawCarData.cover_image);
+  // console.log("car : ", car);
   // Helper function to get icon for each feature
   const getFeatureIcon = (feature) => {
     if (feature.includes("เครื่องเสียง")) return FaMusic;
@@ -595,9 +538,15 @@ const CarDetail = () => {
                 transition={{ duration: 0.3 }}
               >
                 <img
-                  src={car.images[selectedImageIndex]}
+                  src={
+                    car.images && car.images.length > 0
+                      ? car.images[selectedImageIndex]
+                      : rawCarData && rawCarData.cover_image
+                        ? getImage(rawCarData.cover_image)
+                        : '/public/logo.jpg'
+                  }
                   alt={car.name}
-                  className="w-full h-full object-contain transition-all duration-700 ease-in-out"
+                  className="w-full h-full object-cover transition-all duration-700 ease-in-out"
                 />
 
                 {/* Image Navigation */}
@@ -633,7 +582,9 @@ const CarDetail = () => {
             </div>
 
             {/* Thumbnail Gallery */}
-            <div className="grid grid-cols-4 lg:grid-cols-1 gap-3">
+            <div
+              className="flex flex-row gap-3 max-h-28 overflow-x-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 lg:grid lg:grid-cols-1 lg:w-80 lg:max-h-[600px] lg:overflow-y-auto lg:overflow-x-hidden bg-white rounded-2xl shadow-lg p-2"
+            >
               {car.images.map((image, index) => (
                 <motion.button
                   key={index}
@@ -644,11 +595,12 @@ const CarDetail = () => {
                     } transition-all duration-300`}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
+                  style={{ marginLeft: index === 0 ? 0 : undefined, marginRight: 0 }}
                 >
                   <img
                     src={image}
                     alt={`${car.name} ${index + 1}`}
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover/thumb:scale-105"
                   />
                   <div
                     className={`absolute inset-0 transition-colors duration-300 ${selectedImageIndex === index
@@ -1115,7 +1067,7 @@ const CarDetail = () => {
       </div>
 
       {/* Image Modal */}
-      {showImageModal && (
+      {/* {showImageModal && (
         <motion.div
           className="fixed inset-0 bg-black/95 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
           initial={{ opacity: 0 }}
@@ -1124,7 +1076,8 @@ const CarDetail = () => {
           onClick={() => setShowImageModal(false)}
         >
           <motion.div
-            className="relative max-w-7xl w-full max-h-[90vh]"
+            className="relative max-w-7xl w-full max-h-[90vh] overflow-y-auto"
+            style={{ maxHeight: '90vh', overflowY: 'auto' }}
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
@@ -1134,7 +1087,7 @@ const CarDetail = () => {
             <img
               src={car.images[selectedImageIndex]}
               alt={car.name}
-              className="w-full h-full object-contain rounded-2xl"
+              className="w-full max-h-[80vh] object-contain rounded-2xl mx-auto"
             />
             <button
               onClick={() => setShowImageModal(false)}
@@ -1159,7 +1112,7 @@ const CarDetail = () => {
             </div>
           </motion.div>
         </motion.div>
-      )}
+      )} */}
     </div>
   );
 };
