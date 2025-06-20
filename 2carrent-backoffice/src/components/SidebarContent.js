@@ -80,14 +80,15 @@ export default function SidebarContent() {
     const [isLoading, setIsLoading] = useState(false)
     const [openSubMenu, setOpenSubMenu] = useState({});
 
-    const toggleSubMenu = (id) => {
-        const item = navigation.find(i => i.id === id);
-        if (!item) return;
+    const toggleSubMenu = (item) => {
+       
 
         if (item.children.length === 0) {
             router.push(item.href);
-        } else {
-            setOpenSubMenu(prev => ({ ...prev, [id]: !prev[id] }));
+        } else { 
+            const itemID = navigation.find(i => i.id === item.id);
+        // if (!item) return;
+            setOpenSubMenu(prev => ({ ...prev, [ item.id]: !prev[ item.id] }));
         }
     };
 
@@ -164,7 +165,7 @@ export default function SidebarContent() {
                                 <li key={item.id}>
                                     <div>
                                         <button
-                                            onClick={() => toggleSubMenu(item.id)}
+                                            onClick={() => toggleSubMenu(item)}
                                             className={classNames(
                                                 'group flex w-full items-center gap-x-3 rounded-md p-2 text-xs font-semibold hover:cursor-pointer',
                                                 pathname === item.href ? 'bg-gray-50 text-[#ff6f08]' : 'text-gray-700 hover:bg-gray-50 hover:text-[#ff6f08]'

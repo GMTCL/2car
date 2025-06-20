@@ -11,6 +11,7 @@ const cors = require("cors");
 const morgan = require("morgan");
 var bodyParser = require("body-parser");
 const fileUpload = require("express-fileupload");
+const {verifyRole} = require("./middleware/role.js");
 const path = require('path');
 require('dotenv').config()
 
@@ -81,16 +82,16 @@ const googleAuthRoutes = require('./routes/auth/google.routes');
 const packageRoutes = require('./routes/package/package.routes.js')
 
 // Admin API routes
-app.use('/api/v1/admins/location', admin_locarion);
-app.use('/api/v1/admins/booking', admin_booking);
-app.use('/api/v1/admins/categories', admin_categories);
-app.use('/api/v1/admins/car_model', admin_car_model);
+app.use('/api/v1/admins/location',verifyRole, admin_locarion);
+app.use('/api/v1/admins/booking',verifyRole, admin_booking);
+app.use('/api/v1/admins/categories',verifyRole, admin_categories);
+app.use('/api/v1/admins/car_model',verifyRole, admin_car_model);
 app.use('/api/v1/admin/menu', admin_menu)
-app.use('/api/v1/admin/role', admin_role)
-app.use('/api/v1/admins/profile', admin_profile)
+app.use('/api/v1/admin/role',verifyRole, admin_role)
+app.use('/api/v1/admins/profile',verifyRole, admin_profile)
 
-app.use('/api/v1/admins/car', admin_car);
-app.use('/api/v1/admins/hot-deals', admin_hot_deal);
+app.use('/api/v1/admins/car',verifyRole, admin_car);
+app.use('/api/v1/admins/hot-deals',verifyRole, admin_hot_deal);
 app.use('/api/v1/rental-conditions', rentalConditionRoutes);
 
 // Guest API routes

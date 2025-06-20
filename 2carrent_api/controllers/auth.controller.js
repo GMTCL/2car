@@ -2,6 +2,7 @@ const User = require("../models/user.model");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const knex = require("../config/knex.config");
+const { UserRole } = require("../enum");
 // @desc    Register user
 // @route   POST /api/auth/register
 // @access  Public
@@ -45,7 +46,7 @@ exports.facebook = async (req, res) => {
             success: true,
             message: "เข้าสู่ระบบสำเร็จ",
             data: {
-                token:toketas,
+                token: toketas,
                 user: {
                     id: userInfo.id,
                     username: userInfo.first_name,
@@ -61,7 +62,7 @@ exports.facebook = async (req, res) => {
             success: true,
             message: "เข้าสู่ระบบสำเร็จ",
             data: {
-                token:toketas,
+                token: toketas,
                 user: {
                     id: userInfo.id,
                     username: userInfo.first_name,
@@ -158,13 +159,25 @@ exports.login = async (req, res) => {
                 message: "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง"
             });
         }
+        const upperText = user.role.toUpperCase();
+        const roleId = UserRole[upperText];
+        const data = await knex.knex("role_menu_permissions as rmp")
+            .leftJoin("menus as m", function () {
+                this.on("rmp.menu_id", "=", "m.id")
+                    .andOn("rmp.role_id", "=", knex.knex.raw("?", [roleId]));
+            })
+            .select(
+                "rmp.*",
+                "m.href as menu_href",
 
-        // Create token
+            ).whereNotNull("m.id")
+        // UserRole[]
         const token = jwt.sign(
             {
                 id: user.id,
                 email: user.email,
-                role: user.role
+                role: user.role,
+                permission:data
             },
             process.env.JWT_SECRET,
             { expiresIn: '24h' }

@@ -7,7 +7,7 @@ import authService from '../services/auth.service';
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-    const [user, setUser] = useState(null);
+    const [user, setUser] = useState(localStorage.getItem("user")? JSON.parse( localStorage.getItem("user")) : null);
     const [loading, setLoading] = useState(true);
     const router = useRouter();
     const pathname = usePathname();
@@ -16,11 +16,11 @@ export const AuthProvider = ({ children }) => {
         checkAuthStatus();
     }, []);
 
-    useEffect(() => {
-        if (!loading) {
-            handleRouteProtection();
-        }
-    }, [loading, user, pathname]);
+    // useEffect(() => {
+    //     if (!loading) {
+    //         handleRouteProtection();
+    //     }
+    // }, [loading, user, pathname]);
 
     const checkAuthStatus = async () => {
         try {
@@ -55,7 +55,9 @@ export const AuthProvider = ({ children }) => {
 
     const handleRouteProtection = () => {
         const isLoginPage = pathname === '/login';
-        
+         console.log(">>>>>>>>>>>>>>>>>>>>>>");
+         console.log(user);
+         
         if (!user && !isLoginPage) {
             // User is not authenticated and trying to access protected route
             router.push('/login');
@@ -67,12 +69,12 @@ export const AuthProvider = ({ children }) => {
 
     const login = async (email, password) => {
         try {
-            setLoading(true);
+            // setLoading(true);
             const response = await authService.login(email, password);
             
             if (response.success) {
                 setUser(response.data);
-                router.push('/dashboard');
+                // router.push('/dashboard');
                 return { success: true };
             } else {
                 return { success: false, message: response.message };
@@ -82,8 +84,6 @@ export const AuthProvider = ({ children }) => {
                 success: false, 
                 message: error.message || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ'
             };
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -91,6 +91,7 @@ export const AuthProvider = ({ children }) => {
         authService.logout();
         setUser(null);
         router.push('/login');
+         handleRouteProtection();
     };
 
     const value = {

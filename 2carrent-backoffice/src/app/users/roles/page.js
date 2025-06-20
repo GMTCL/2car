@@ -8,8 +8,9 @@ import { Navigation } from '@/components/Navbar';
 import { Table, Button, Space, Popconfirm, App, Modal, Form, Input, Select, DatePicker, Checkbox } from 'antd';
 import dayjs from 'dayjs';
 import { ShieldCheckIcon } from 'lucide-react';
+import api from '@/services/axios';
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:7200/api/v1';
-
+import { useAuth } from '@/context/AuthContext';
 
 export default function Roles() {
     const router = useRouter();
@@ -27,6 +28,7 @@ export default function Roles() {
     const [permissionForm] = Form.useForm();
     const [modalLoading, setModalLoading] = useState(false);
     const [permissions, setPermissions] = useState({});
+    const { logout, user } = useAuth();
     const permissionTypes = [
         { key: 1, label: "ดู" },
         { key: 2, label: "เพิ่ม" },
@@ -39,32 +41,35 @@ export default function Roles() {
     }, []);
 
     const fetchStaff = async () => {
-        try {
-            const response = await fetch(API_URL +'/api/v1/admin/role', {
-                method: 'get',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-            });
-            if (!response.ok) {
-                throw new Error('Failed to fetch role data');
-            }
-            const resp = await response.json();
-            if (resp.status) {
-                setRole(resp.data);
-            } else {
-                message.error('เกิดข้อผิดพลาดในการดึงข้อมูลบทบาท');
-            }
-        } catch (error) {
-            message.error('เกิดข้อผิดพลาดในการดึงข้อมูลบทบาท');
-        } finally {
-            setLoading(false);
-        }
+        const data = await api.get("/admin/role")
+        setRole(data.data.data);
+
+        // try {
+        //     const response = await fetch(API_URL +'/api/v1/admin/role', {
+        //         method: 'get',
+        //         headers: {
+        //             'Content-Type': 'application/json'
+        //         },
+        //     });
+        //     if (!response.ok) {
+        //         throw new Error('Failed to fetch role data');
+        //     }
+        //     const resp = await response.json();
+        //     if (resp.status) {
+        //         setRole(resp.data);
+        //     } else {
+        //         message.error('เกิดข้อผิดพลาดในการดึงข้อมูลบทบาท');
+        //     }
+        // } catch (error) {
+        //     message.error('เกิดข้อผิดพลาดในการดึงข้อมูลบทบาท');
+        // } finally {
+        //     setLoading(false);
+        // }
     };
 
     const fetchMenu = async (id) => {
         try {
-            const response = await fetch(API_URL +'/api/v1/admin/menu/' + id, {
+            const response = await fetch(API_URL + '/api/v1/admin/menu/' + id, {
                 method: 'get',
                 headers: {
                     'Content-Type': 'application/json'
@@ -146,7 +151,7 @@ export default function Roles() {
         setModalLoading(true);
         try {
             // Simulate API call
-            const response = await fetch(API_URL +'/api/v1/admin/role', {
+            const response = await fetch(API_URL + '/api/v1/admin/role', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -179,17 +184,20 @@ export default function Roles() {
     const handleEditSubmit = async (values) => {
         setModalLoading(true);
         try {
+            const response = await api.patch("/admin/role/" + values.id, { permissions: permissions })
+            console.log(response);
+
             // Simulate API call
-            const response = await fetch(API_URL +'/api/v1/admin/role/' + values.id, {
-                method: 'patch',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    name: values.name,
-                    name_th: values.name_th
-                })
-            });
+            // const response = await fetch(API_URL +'/api/v1/admin/role/' + values.id, {
+            //     method: 'patch',
+            //     headers: {
+            //         'Content-Type': 'application/json'
+            //     },
+            //     body: JSON.stringify({
+            //         name: values.name,
+            //         name_th: values.name_th
+            //     })
+            // });
 
             if (!response.ok) {
                 throw new Error('Failed to fetch role data');
@@ -213,7 +221,7 @@ export default function Roles() {
 
     const handleDelete = async (id) => {
         try {
-            const response = await fetch(API_URL +'/api/v1/admin/role/' + id, {
+            const response = await fetch(API_URL + '/api/v1/admin/role/' + id, {
                 method: 'delete',
                 headers: {
                     'Content-Type': 'application/json'
@@ -240,24 +248,32 @@ export default function Roles() {
 
     const handleSubmit = async (values) => {
         try {
-            const response = await fetch(API_URL +'/api/v1/admin/role/' + values.id, {
-                method: 'post',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    permissions: permissions
-                })
-            });
+            const response = await api.post("/admin/role/" + values.id, { permissions: permissions })
 
-            if (!response.ok) {
-                throw new Error('Failed to save permission data');
-            }
-            const resp = await response.json();
+            //    console.log(response);
+            // const response = await fetch(API_URL +'/api/v1/admin/role/' + values.id, {
+            //     method: 'post',
+            //     headers: {
+            //         'Content-Type': 'application/json'
+            //     },
+            //     body: JSON.stringify({
+            //         permissions: permissions
+            //     })
+            // });
 
-            if (resp.status) {
-                message.success('บันทึกเรียบร้อย');
+            // if (!response.ok) {
+            //     throw new Error('Failed to save permission data');
+            // }
+            // const resp = await response.json();
+            console.log(response.data);
+
+            if (response.data.status) {
+                console.log('asdasasd');
+
+                // message.success('บันทึกเรียบร้อย');
                 fetchStaff();
+                setIsPermissionModalOpen(false);
+                logout()
             } else {
                 message.error('เกิดข้อผิดพลาดในการจัดการสิทธิ์');
             }

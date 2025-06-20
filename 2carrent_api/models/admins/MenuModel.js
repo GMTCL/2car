@@ -1,14 +1,7 @@
 const MenuModel = function () { };
 const knex = require("../../config/knex.config");
+const {UserRole} = require("../../enum");
 
-const UserRole = {
-    ADMIN: 1,
-    STAFF: 2,
-    CUSTOMER: 3,
-    MANAGER: 4,
-    DRIVER: 5,
-    RECEPTIONIST: 10,
-};
 
 MenuModel.getMenu = async (req, result) => {
     try {
