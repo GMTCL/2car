@@ -7,7 +7,7 @@ import authService from '../services/auth.service';
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-    const [user, setUser] = useState(localStorage.getItem("user")? JSON.parse( localStorage.getItem("user")) : null);
+    const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const router = useRouter();
     const pathname = usePathname();
@@ -16,6 +16,12 @@ export const AuthProvider = ({ children }) => {
         checkAuthStatus();
     }, []);
 
+    useEffect(() => {
+  const storedUser = localStorage.getItem("user");
+  if (storedUser) {
+    setUser(JSON.parse(storedUser));
+  }
+}, []);
     // useEffect(() => {
     //     if (!loading) {
     //         handleRouteProtection();
