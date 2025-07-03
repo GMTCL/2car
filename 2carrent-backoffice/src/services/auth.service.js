@@ -1,0 +1,85 @@
+import axios from 'axios';
+
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/v1` || 'http://localhost:7200/api/v1';
+
+// Create axios instance with default config
+const api = axios.create({
+    baseURL: API_URL,
+    headers: {
+        'Content-Type': 'application/json'
+    }
+});
+
+// Add request interceptor to add token to requests
+api.interceptors.request.use(
+    (config) => {
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (user?.token) {
+            config.headers.Authorization = `Bearer ${user.token}`;
+        }
+        return config;
+    },
+    (error) => {
+        return Promise.reject(error);
+    }
+);
+
+class AuthService {
+    async login(email, password) {
+        try {
+
+            const response = await api.post('/auth/login', {
+                email,
+                password
+            });
+
+            if (response.data.success) {
+                // Store user data and token
+                localStorage.setItem('user', JSON.stringify(response.data.data));
+                // Set default authorization header
+                api.defaults.headers.common['Authorization'] = `Bearer ${response.data.data.token}`;
+            }
+
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || {
+                success: false,
+                message: 'เกิดข้อผิดพลาดในการเชื่อมต่อกับเซิร์ฟเวอร์'
+            };
+        }
+    }
+
+    logout() {
+        localStorage.removeItem('user');
+        delete api.defaults.headers.common['Authorization'];
+    }
+
+    getCurrentUser() {
+        const userStr = localStorage.getItem('user');
+        if (!userStr) return null;
+        try {
+            return JSON.parse(userStr);
+        } catch (error) {
+            return null;
+        }
+    }
+
+    isAuthenticated() {
+        const user = this.getCurrentUser();
+        return !!user?.token;
+    }
+
+    async getProfile() {
+        try {
+            const response = await api.get('/auth/me');
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || {
+                success: false,
+                message: 'เกิดข้อผิดพลาดในการดึงข้อมูลผู้ใช้'
+            };
+        }
+    }
+}
+
+export default new AuthService(); 

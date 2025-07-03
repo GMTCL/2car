@@ -1,0 +1,195 @@
+import axios from './axios'
+
+
+export const serviceGetBookingAll = async (options = {}) => {
+    const { page, limit, search, getAll = false } = options;
+    const params = getAll ? { all: true } : { page, limit, search };
+    return axios.get('/booking', { params });
+}
+
+export const serviceGetBookingById = async (booking_id) => {
+    try {
+        const response = await axios.get(`/booking/${booking_id}`);
+        return response;
+    } catch (error) {
+        console.error('Error sending slip:', error);
+        throw error;
+    }
+}
+
+export const serviceCreateBooking = async (body) => {
+    try {
+        const response = await axios.post(`/booking`, body);
+        return response;
+    } catch (error) {
+        console.error('Error sending slip:', error);
+        throw error;
+    }
+}
+
+export const serviceUpdateBooking = async (body, booking_id) => {
+    const formData = new FormData();
+    for (const key in body) {
+        formData.append(key, body[key]);
+    }
+    try {
+        const response = await axios.patch(`/booking/${booking_id}`, formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
+        return response;
+    } catch (error) {
+        console.error('Error sending slip:', error);
+        throw error;
+    }
+}
+
+export const serviceDeleteBooking = async (booking_id) => {
+    try {
+        const response = await axios.delete(`/booking/${booking_id}`);
+        return response;
+    } catch (error) {
+        console.error('Error sending slip:', error);
+        throw error;
+    }
+}
+
+// แก้ไขเป็นเวอร์ชันจำลองข้อมูล (Mock Data) ที่รองรับการจองหลายรายการในวันเดียวกัน
+export const serviceGetCarBookings = async (car_id) => {
+    try {
+        // จำลองเวลารอการตอบกลับ
+        await new Promise(resolve => setTimeout(resolve, 500));
+
+        // สร้างวันที่ปัจจุบัน
+        const currentDate = new Date();
+        const currentMonth = currentDate.getMonth();
+        const currentYear = currentDate.getFullYear();
+
+        // สร้างข้อมูลจำลองสำหรับการจองในเดือนปัจจุบัน
+        const mockBookings = [
+            // การจองปกติหลายวัน
+            {
+                booking_id: 1001,
+                car_id: car_id,
+                customer_name: 'คุณสมชาย ใจดี',
+                rental_start_date: new Date(currentYear, currentMonth, 5).toISOString(),
+                rental_end_date: new Date(currentYear, currentMonth, 8).toISOString(),
+                pickup_time: '09:00',
+                return_time: '18:00',
+                booking_code: 'BK001',
+                status: 'confirmed'
+            },
+            {
+                booking_id: 1002,
+                car_id: car_id,
+                customer_name: 'คุณสุดา รักดี',
+                rental_start_date: new Date(currentYear, currentMonth, 12).toISOString(),
+                rental_end_date: new Date(currentYear, currentMonth, 15).toISOString(),
+                pickup_time: '10:00',
+                return_time: '17:00',
+                booking_code: 'BK002',
+                status: 'confirmed'
+            },
+
+            // จองวันเดียวกันแต่คนละช่วงเวลา - วันที่ 20
+            {
+                booking_id: 1003,
+                car_id: car_id,
+                customer_name: 'คุณมานะ พยายาม',
+                rental_start_date: new Date(currentYear, currentMonth, 20).toISOString(),
+                rental_end_date: new Date(currentYear, currentMonth, 20).toISOString(),
+                pickup_time: '09:00',
+                return_time: '13:00', // ช่วงเช้า
+                booking_code: 'BK003-1',
+                status: 'confirmed'
+            },
+            {
+                booking_id: 1004,
+                car_id: car_id,
+                customer_name: 'คุณวิภา สุขสันต์',
+                rental_start_date: new Date(currentYear, currentMonth, 20).toISOString(),
+                rental_end_date: new Date(currentYear, currentMonth, 20).toISOString(),
+                pickup_time: '14:00',
+                return_time: '19:00', // ช่วงบ่าย
+                booking_code: 'BK003-2',
+                status: 'confirmed'
+            },
+
+            // จองวันเดียวกันแต่คนละช่วงเวลา - วันที่ 25
+            {
+                booking_id: 1005,
+                car_id: car_id,
+                customer_name: 'คุณทรงพล วงศ์สกุล',
+                rental_start_date: new Date(currentYear, currentMonth, 25).toISOString(),
+                rental_end_date: new Date(currentYear, currentMonth, 25).toISOString(),
+                pickup_time: '08:00',
+                return_time: '12:00', // ช่วงเช้า
+                booking_code: 'BK004-1',
+                status: 'confirmed'
+            },
+            {
+                booking_id: 1006,
+                car_id: car_id,
+                customer_name: 'คุณนงนุช ใจงาม',
+                rental_start_date: new Date(currentYear, currentMonth, 25).toISOString(),
+                rental_end_date: new Date(currentYear, currentMonth, 25).toISOString(),
+                pickup_time: '13:00',
+                return_time: '17:00', // ช่วงบ่าย
+                booking_code: 'BK004-2',
+                status: 'confirmed'
+            },
+            {
+                booking_id: 1007,
+                car_id: car_id,
+                customer_name: 'คุณสมศรี คงทน',
+                rental_start_date: new Date(currentYear, currentMonth, 25).toISOString(),
+                rental_end_date: new Date(currentYear, currentMonth, 25).toISOString(),
+                pickup_time: '18:00',
+                return_time: '22:00', // ช่วงเย็น
+                booking_code: 'BK004-3',
+                status: 'confirmed'
+            },
+
+            // เพิ่มการจองในเดือนถัดไป
+            {
+                booking_id: 1008,
+                car_id: car_id,
+                customer_name: 'คุณวีระ ชัยมงคล',
+                rental_start_date: new Date(currentYear, currentMonth + 1, 3).toISOString(),
+                rental_end_date: new Date(currentYear, currentMonth + 1, 7).toISOString(),
+                pickup_time: '10:00',
+                return_time: '18:00',
+                booking_code: 'BK005',
+                status: 'confirmed'
+            }
+        ];
+
+        // สร้าง response แบบเดียวกับ API จริง
+        return {
+            status: true,
+            message: 'Car bookings retrieved successfully',
+            data: mockBookings
+        };
+    } catch (error) {
+        console.error('Error fetching car bookings:', error);
+        return {
+            status: false,
+            message: 'Failed to retrieve car bookings',
+            data: []
+        };
+    }
+};
+
+
+export const serviceFilterCheckAvailability = async (body) => {
+    try {
+        const response = await axios.post(`/booking/check-availability`, body);
+        return response;
+    } catch (error) {
+        console.error('Error sending slip:', error);
+        throw error;
+    }
+}
+
+

@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@font-face {
+    font-family: "SukhumvitSet";
+    src: url("/fonts/SukhumvitSet-Medium.ttf") format("truetype");
+}
+
+body {
+    font-family: SukhumvitSet;
+    font-size: 14px;
+    color: #666666;
+    margin: 0;
+    padding: 0;
+    scrollbar-gutter: stable;
+}
+
+a {
+    color: #666666 !important;
+}
