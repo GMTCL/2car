@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="none"/>
+  <g transform="translate(60, 100) scale(0.78)">
+    <!-- Car body shape -->
+    <path d="M400,200 C400,180 380,160 350,160 L150,160 C120,160 100,180 100,200 L80,270 C80,290 100,310 120,310 L380,310 C400,310 420,290 420,270 L400,200 Z" fill="#FF6B00"/>
+    
+    <!-- Windows -->
+    <path d="M150,160 L180,120 L320,120 L350,160 Z" fill="#FF8C38"/>
+    
+    <!-- Wheels -->
+    <circle cx="150" cy="310" r="40" fill="#333"/>
+    <circle cx="150" cy="310" r="20" fill="#666"/>
+    <circle cx="350" cy="310" r="40" fill="#333"/>
+    <circle cx="350" cy="310" r="20" fill="#666"/>
+    
+    <!-- Headlights -->
+    <circle cx="110" cy="210" r="15" fill="#FFF"/>
+    <circle cx="390" cy="210" r="15" fill="#FFF"/>
+    
+    <!-- Text -->
+    <text x="250" y="260" font-size="60" font-weight="bold" text-anchor="middle" fill="#FFF">2CR</text>
+  </g>
+</svg> 
