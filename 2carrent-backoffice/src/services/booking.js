@@ -2,27 +2,41 @@ import axios from './axios'
 
 
 export const serviceGetBookingAll = async (options = {}) => {
-    const { page, limit, search, getAll = false } = options;
-    const params = getAll ? { all: true } : { page, limit, search };
-    return axios.get('/booking', { params });
+    try {
+        console.log('🔍 serviceGetBookingAll - options:', options);
+        const { page, limit, search, getAll = false } = options;
+        const params = getAll ? { all: true } : { page, limit, search };
+        console.log('🔍 serviceGetBookingAll - params:', params);
+        
+        const response = await axios.get('/admins/booking', { params });
+        console.log('✅ serviceGetBookingAll - response:', response.data);
+        return response;
+    } catch (error) {
+        console.error('❌ serviceGetBookingAll - error:', error);
+        throw error;
+    }
 }
 
 export const serviceGetBookingById = async (booking_id) => {
     try {
-        const response = await axios.get(`/booking/${booking_id}`);
+        console.log('🔍 serviceGetBookingById - booking_id:', booking_id);
+        const response = await axios.get(`/admins/booking/${booking_id}`);
+        console.log('✅ serviceGetBookingById - response:', response.data);
         return response;
     } catch (error) {
-        console.error('Error sending slip:', error);
+        console.error('❌ serviceGetBookingById - error:', error);
         throw error;
     }
 }
 
 export const serviceCreateBooking = async (body) => {
     try {
-        const response = await axios.post(`/booking`, body);
+        console.log('🔍 serviceCreateBooking - body:', body);
+        const response = await axios.post(`/admins/booking`, body);
+        console.log('✅ serviceCreateBooking - response:', response.data);
         return response;
     } catch (error) {
-        console.error('Error sending slip:', error);
+        console.error('❌ serviceCreateBooking - error:', error);
         throw error;
     }
 }
@@ -184,10 +198,12 @@ export const serviceGetCarBookings = async (car_id) => {
 
 export const serviceFilterCheckAvailability = async (body) => {
     try {
-        const response = await axios.post(`/booking/check-availability`, body);
+        console.log('🔍 serviceFilterCheckAvailability - body:', body);
+        const response = await axios.post(`/admins/booking/check-availability`, body);
+        console.log('✅ serviceFilterCheckAvailability - response:', response.data);
         return response;
     } catch (error) {
-        console.error('Error sending slip:', error);
+        console.error('❌ serviceFilterCheckAvailability - error:', error);
         throw error;
     }
 }

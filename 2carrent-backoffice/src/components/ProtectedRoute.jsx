@@ -1,10 +1,23 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import LoadingSpinner from './LoadingSpinner';
 
 export default function ProtectedRoute({ children }) {
+    const router = useRouter();
     const { user, loading } = useAuth();
+
+    useEffect(() => {
+        // ตรวจสอบเฉพาะฝั่ง client
+        if (typeof window !== 'undefined') {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (!user || !user.token) {
+                router.push('/login');
+            }
+        }
+    }, [router]);
 
     if (loading) {
         return <LoadingSpinner message="กำลังตรวจสอบสิทธิ์การเข้าถึง..." />;

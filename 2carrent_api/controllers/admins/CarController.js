@@ -8,6 +8,14 @@ const isImageFile = (file) => {
   return allowedTypes.includes(file.mimetype);
 };
 
+// เพิ่ม helper สร้างโฟลเดอร์ car_model ถ้ายังไม่มี
+const ensureCarModelDir = () => {
+  const uploadDir = path.join(__dirname, '../../public/car_model');
+  if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+  }
+};
+
 exports.create = [
   async (req, res) => {
     try {
@@ -17,6 +25,7 @@ exports.create = [
       // Handle multiple image uploads
       let imagePaths = [];
       if (req.files) {
+        ensureCarModelDir(); // <-- สร้างโฟลเดอร์ก่อน
         console.log('Available files:', Object.keys(req.files));
         
         // Handle different possible file field names
@@ -37,7 +46,7 @@ exports.create = [
         
         for (const image of images) {
           if (isImageFile(image)) {
-            const imageName = "/car/" + Date.now() + "_" + Math.random().toString(36).substring(2) + ".jpg";
+            const imageName = "/car_model/" + Date.now() + "_" + Math.random().toString(36).substring(2) + ".jpg";
             console.log('Saving image:', imageName);
             await image.mv("./public" + imageName);
             imagePaths.push(imageName);
@@ -96,6 +105,7 @@ exports.update = [
       // Handle multiple image uploads
       let imagePaths = [];
       if (req.files) {
+        ensureCarModelDir(); // <-- สร้างโฟลเดอร์ก่อน
         console.log('Available files:', Object.keys(req.files));
         
         // Handle different possible file field names
@@ -116,7 +126,7 @@ exports.update = [
         
         for (const image of images) {
           if (isImageFile(image)) {
-            const imageName = "/car/" + Date.now() + "_" + Math.random().toString(36).substring(2) + ".jpg";
+            const imageName = "/car_model/" + Date.now() + "_" + Math.random().toString(36).substring(2) + ".jpg";
             console.log('Saving image:', imageName);
             await image.mv("./public" + imageName);
             imagePaths.push(imageName);

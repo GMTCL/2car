@@ -247,9 +247,36 @@ const handleRemoveImage = (indexToRemove) => {
                     category_id: data.category_id,
                     image: data.image
                 })
-                if (data.image_path) {
-                    setImageUrl(data.image_path);
+                
+                // ใช้ cover_image สำหรับรูปหลัก
+                if (data.cover_image) {
+                    // เพิ่ม baseUrl ถ้า path ไม่มี http อยู่แล้ว
+                    const imageUrl = data.cover_image.startsWith('http') 
+                        ? data.cover_image 
+                        : `http://localhost:7200${data.cover_image}`;
+                    setImageUrl(imageUrl);
                 }
+                
+                // จัดการ image_path สำหรับรูปหลายรูป (ถ้ามี)
+                if (data.image_path) {
+                    try {
+                        // ถ้า image_path เป็น JSON array
+                        const imagePaths = JSON.parse(data.image_path);
+                        if (Array.isArray(imagePaths)) {
+                            const imageUrls = imagePaths.map(path => 
+                                path.startsWith('http') ? path : `http://localhost:7200${path}`
+                            );
+                            setUrlFileMuti(imageUrls);
+                        }
+                    } catch (e) {
+                        // ถ้าไม่ใช่ JSON ให้ถือว่าเป็น string path เดียว
+                        const imageUrl = data.image_path.startsWith('http') 
+                            ? data.image_path 
+                            : `http://localhost:7200${data.image_path}`;
+                        setUrlFileMuti([imageUrl]);
+                    }
+                }
+                
                 setOpen(true);
             }
         } catch (error) {

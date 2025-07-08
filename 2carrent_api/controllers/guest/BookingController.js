@@ -4,10 +4,15 @@ const { validateCreateBooking } = require('../../middleware/validators/userValid
 exports.create = [
     validateCreateBooking,
     (req, res) => {
+        console.log('🔍 Guest Booking Create - Request Body:', req.body);
+        console.log('🔍 Guest Booking Create - Request Headers:', req.headers);
+        
         GuestBookingModel.create(req, (err, data) => {
             if (err) {
+                console.error('❌ Guest Booking Create Error:', err);
                 res.status(500).send({ status: false, msg: err.toString() });
             } else {
+                console.log('✅ Guest Booking Create Success:', data);
                 res.status(200).send({ status: true, data });
             }
         });

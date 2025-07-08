@@ -11,7 +11,7 @@ const Navbar = () => {
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { currentUser, logout,user } = useAuth();
+  const { user, logout } = useAuth();
   const { t, i18n } = useTranslation();
 
   // Language options
@@ -73,8 +73,17 @@ const Navbar = () => {
     { to: '/cars', label: t('nav.cars') },
     { to: '/corporate', label: t('nav.corporate') },
     { to: '/about', label: t('nav.about') },
-    { to: '/contact', label: t('nav.contact') }
+    { to: '/contact', label: t('nav.contact') },
   ];
+
+  // เพิ่มเมนู MyBookings เฉพาะเมื่อ login
+  const navLinksWithMyBookings = user
+    ? [
+        ...navLinks.slice(0, 2),
+        { to: '/my-bookings', label: 'การจองของฉัน' },
+        ...navLinks.slice(2)
+      ]
+    : navLinks;
 
   const getCurrentLanguageInfo = () => {
     return languages.find(lang => lang.code === i18n.language) || languages[0];
@@ -99,7 +108,7 @@ const Navbar = () => {
 
           {/* Desktop Menu */}
           <div className="hidden lg:flex items-center space-x-1">
-            {navLinks.map((link) => (
+            {navLinksWithMyBookings.map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
@@ -154,12 +163,9 @@ const Navbar = () => {
                 </div>
               )}
             </div>
- {/* <div>{user}</div> */}
- {/* sdffffffffffffffffffffffffff */}
+
             {user ? (
-              // <div>{user.email}</div>
               <div className="relative user-menu">
-{/* <div>{user.email}</div> */}
                 <button
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
                   className={`flex items-center px-4 py-2 rounded-lg font-medium transition-all duration-200 ${scrolled
@@ -169,11 +175,8 @@ const Navbar = () => {
                 >
                   <FaUserCircle className="mr-2 text-lg" />
                   <span className="max-w-[150px] truncate">
-                  {user.email}
-                    {/* {currentUser.name || `${currentUser.first_name} ${currentUser.last_name}`} */}
+                    {user.email}
                   </span>
-                  {/* <FaChevronDown className={`ml-2 text-xs transition-transform duration-200 ${userMenuOpen ? 'transform rotate-180' : ''
-                    }`} /> */}
                 </button>
 
                 {userMenuOpen && (
@@ -242,7 +245,7 @@ const Navbar = () => {
         : 'max-h-0 opacity-0 pointer-events-none'
         } overflow-hidden bg-white shadow-lg`}>
         <div className="px-4 py-3 space-y-1">
-          {navLinks.map((link) => (
+          {navLinksWithMyBookings.map((link) => (
             <Link
               key={link.to}
               to={link.to}
@@ -280,7 +283,7 @@ const Navbar = () => {
 
           <div className="border-t border-gray-100 my-2"></div>
 
-          {currentUser ? (
+          {user ? (
             <>
               <Link
                 to="/profile"

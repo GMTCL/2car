@@ -26,7 +26,12 @@ api.interceptors.request.use(
     const token = localStorage.getItem("token");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+      console.log('🔧 API Request - Token added:', `${token.substring(0, 20)}...`);
+    } else {
+      console.log('🔧 API Request - No token found');
     }
+    console.log('🔧 API Request - URL:', config.url);
+    console.log('🔧 API Request - Method:', config.method);
     return config;
   },
   (error) => {
@@ -90,6 +95,7 @@ export const login = (data) => api.post("/auth/login", data);
 export const register = (data) => api.post("/auth/register", data);
 export const getProfile = () => api.get("/auth/me");
 export const updateProfile = (data) => api.put("/auth/profile", data);
+export const getUserBookings = () => api.get("/auth/bookings");
 
 // Car API functions
 export const getCars = (params) => api.get("/cars", { params });

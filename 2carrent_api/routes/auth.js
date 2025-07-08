@@ -35,4 +35,9 @@ router.put('/change-password', verifyToken, authController.changePassword);
 // @access  Private
 router.post('/logout', verifyToken, authController.logout);
 
+// @route   GET /api/auth/bookings
+// @desc    Get user bookings
+// @access  Private
+router.get('/bookings', verifyToken, authController.getUserBookings);
+
 module.exports = router; 

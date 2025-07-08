@@ -101,8 +101,8 @@ export default function Page() {
                 formDataToSend.append('vin', null);
             }
 
-            // เพิ่มสถานะ (ส่งเป็น 0 หรือ 1)
-            formDataToSend.append('is_active', formData.is_active ? 1 : 0);
+            // เพิ่มสถานะ (ส่งเป็น 'true' หรือ 'false' string)
+            formDataToSend.append('is_active', formData.is_active ? 'true' : 'false');
 
             console.log('Image inputs:', imageInputs);
             imageInputs.forEach((input, index) => {

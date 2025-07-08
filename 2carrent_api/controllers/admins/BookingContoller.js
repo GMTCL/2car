@@ -16,10 +16,13 @@ exports.create = [
 
 exports.getAll = [
     (req, res) => {
+        console.log('🔍 BookingController.getAll - Request query:', req.query);
         Model.getAll(req, (err, data) => {
             if (err) {
+                console.error('❌ BookingController.getAll - Error:', err);
                 res.status(500).send({ status: false, msg: err.toString() });
             } else {
+                console.log('✅ BookingController.getAll - Success:', data);
                 res.status(200).send({ status: true, response: data });
             }
         });

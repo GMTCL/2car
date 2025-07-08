@@ -102,7 +102,7 @@ export const serviceUpdateCarModel = async (body, car_model_id) => {
 export const serviceDeleteCarModel = async (car_model_id) => {
     try {
         console.log('serviceDeleteCarModel called with car_model_id:', car_model_id);
-        const response = await axios.delete(`/car_model/${car_model_id}`);
+        const response = await axios.delete(`admins/car_model/${car_model_id}`);
         console.log('serviceDeleteCarModel response:', response);
         return response;
     } catch (error) {
@@ -113,7 +113,7 @@ export const serviceDeleteCarModel = async (car_model_id) => {
 
 export const serviceGetCarModelByCategory = async (category_id) => {
     try {
-        const response = await axios.get(`/admins/car_model/category/${category_id}`);
+        const response = await axios.get(`admins/car_model/category/${category_id}`);
         if (response.data && response.data.status === false) {
             throw new Error(response.data.msg || 'Failed to get car models');
         }
@@ -127,7 +127,7 @@ export const serviceGetCarModelByCategory = async (category_id) => {
 
 export const serviceFilterCarModel = async (body) => {
     try {
-        const response = await axios.post(`/car_model/filter`, body);
+        const response = await axios.post(`admins/car_model/filter`, body);
         return response;
     } catch (error) {
         console.error('Error filtering car models:', error);

@@ -19,6 +19,7 @@ const Register = lazy(() => import('./pages/Register'));
 const Profile = lazy(() => import('./pages/Profile'));
 const CorporateRental = lazy(() => import('./pages/CorporateRental'));
 const Contact = lazy(() => import('./pages/Contact'));
+const MyBookings = lazy(() => import('./pages/MyBookings'));
 
 // Loading component
 const PageLoader = () => (
@@ -53,6 +54,11 @@ function App() {
             <Route path="/profile" element={
               <Suspense fallback={<PageLoader />}>
                 <Profile />
+              </Suspense>
+            } />
+            <Route path="/my-bookings" element={
+              <Suspense fallback={<PageLoader />}>
+                <MyBookings />
               </Suspense>
             } />
             <Route path="/corporate" element={

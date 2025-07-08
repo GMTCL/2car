@@ -30,6 +30,8 @@ const calculateRentalDays = (startDate, endDate) => {
 
 GuestBookingModel.create = async (req, result) => {
     try {
+        console.log('🔍 GuestBookingModel.create - Request body:', req.body);
+        
         const {
             first_name,
             last_name,
@@ -56,26 +58,56 @@ GuestBookingModel.create = async (req, result) => {
             promotion_code
         } = req.body;
 
+        console.log('🔍 Parsed data:', {
+            first_name,
+            last_name,
+            phone_number,
+            car_model_id,
+            rental_start_date,
+            rental_end_date
+        });
+
         // Validate required fields
         if (!first_name || !last_name || !phone_number || !car_model_id || !rental_start_date || !rental_end_date) {
-            throw new Error('Missing required fields');
+            console.error('❌ Missing required fields:', {
+                first_name: !!first_name,
+                last_name: !!last_name,
+                phone_number: !!phone_number,
+                car_model_id: !!car_model_id,
+                rental_start_date: !!rental_start_date,
+                rental_end_date: !!rental_end_date
+            });
+            throw new Error('Missing required fields: first_name, last_name, phone_number, car_model_id, rental_start_date, rental_end_date');
+        }
+
+        // Validate ID card number
+        if (!id_card_number) {
+            throw new Error('ID card number is required');
+        }
+
+        // Validate car model ID is integer
+        if (!Number.isInteger(parseInt(car_model_id))) {
+            throw new Error('Car model ID must be an integer');
         }
 
         // Calculate rental days
         const rental_days = calculateRentalDays(rental_start_date, rental_end_date);
+        console.log('📅 Rental days:', rental_days);
 
         // Get car model price
         const carModel = await knex.knex("car_models")
             .select("price_per_day")
-            .where("car_model_id", car_model_id)
+            .where("car_model_id", parseInt(car_model_id))
             .first();
 
         if (!carModel) {
+            console.error('❌ Car model not found for ID:', car_model_id);
             throw new Error('Car model not found');
         }
 
         const price_per_day = carModel.price_per_day;
         let total_price = rental_days * price_per_day;
+        console.log('💰 Price calculation:', { price_per_day, rental_days, total_price });
 
         // Add delivery fee
         total_price += delivery_fee || 0;
@@ -89,6 +121,7 @@ GuestBookingModel.create = async (req, result) => {
                 return sum + (addon.price * (addon.quantity || 1) * rental_days);
             }, 0);
             total_price += addonTotal;
+            console.log('🔧 Addon total:', addonTotal);
         }
 
         // Apply promotion if provided
@@ -110,10 +143,12 @@ GuestBookingModel.create = async (req, result) => {
                 total_price -= discount;
                 promotion_info = { code: 'NEWUSER', discount_type: 'fixed', discount_value: 500 };
             }
+            console.log('🎫 Promotion applied:', { promotion_code, discount, total_price });
         }
 
         // Generate booking code
         const booking_code = generateBookingCode(location_id);
+        console.log('🎫 Generated booking code:', booking_code);
 
         const bookingData = {
             booking_code,
@@ -145,7 +180,10 @@ GuestBookingModel.create = async (req, result) => {
             created_at: new Date()
         };
 
+        console.log('💾 Inserting booking data:', bookingData);
+
         const [bookingId] = await knex.knex(table).insert(bookingData);
+        console.log('✅ Booking created with ID:', bookingId);
 
         // Insert addons if provided (skip for now until table is created)
         // if (addons && addons.length > 0) {
@@ -160,15 +198,19 @@ GuestBookingModel.create = async (req, result) => {
         //     await knex.knex("booking_addons").insert(addonData);
         // }
 
-        result(null, {
+        const resultData = {
             booking_id: bookingId,
             booking_code,
             total_price,
             discount,
             rental_days,
             ...bookingData
-        });
+        };
+
+        console.log('✅ Booking result:', resultData);
+        result(null, resultData);
     } catch (error) {
+        console.error('❌ GuestBookingModel.create error:', error);
         result(error.message, null);
     }
 };
@@ -295,7 +337,7 @@ GuestBookingModel.calculatePrice = async (req, result) => {
         // Get car model price
         const carModel = await knex.knex("car_models")
             .select("price_per_day")
-            .where("car_model_id", car_model_id)
+            .where("car_model_id", parseInt(car_model_id))
             .first();
 
         if (!carModel) {

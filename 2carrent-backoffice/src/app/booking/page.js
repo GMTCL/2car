@@ -155,9 +155,13 @@ export default function Page() {
 
     const onGetbooking = async (page = 1, pageSize = 20, search) => {
         try {
+            console.log('🔍 onGetbooking - params:', { page, pageSize, search });
             const res = await serviceGetBookingAll({ page, limit: pageSize, search })
+            console.log('🔍 onGetbooking - response:', res.data);
+            
             const { response, status } = res.data
             if (status) {
+                console.log('✅ onGetbooking - data:', response.data);
                 setbookingData(response.data)
                 setPagination(prev => ({
                     ...prev,
@@ -165,9 +169,13 @@ export default function Page() {
                     total: response.pagination.total,
                     pageSize: response.pagination.limit
                 }));
+            } else {
+                console.error('❌ onGetbooking - status false:', res.data);
+                message.error('ไม่สามารถดึงข้อมูลการจองได้');
             }
         } catch (error) {
-            console.log(error);
+            console.error('❌ onGetbooking - error:', error);
+            message.error('เกิดข้อผิดพลาดในการดึงข้อมูลการจอง');
         }
     }
 

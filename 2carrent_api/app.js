@@ -92,7 +92,7 @@ const packageRoutes = require('./routes/package/package.routes.js')
 
 // Admin API routes
 app.use('/api/v1/admins/location',verifyRole, admin_locarion);
-app.use('/api/v1/admins/booking',verifyRole, admin_booking);
+app.use('/api/v1/admins/booking', admin_booking);
 app.use('/api/v1/admins/categories', verifyToken, admin_categories);
 app.use('/api/v1/admins/car_model',verifyToken, admin_car_model);
 app.use('/api/v1/admin/menu', admin_menu)

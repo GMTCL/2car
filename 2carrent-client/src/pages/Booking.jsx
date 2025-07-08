@@ -1,7 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
-import { createGuestBooking, checkCarAvailability, calculateBookingPrice } from '../services/api';
-import { motion } from 'framer-motion';
+import { createGuestBooking } from '../services/api';
 import { useTranslation } from 'react-i18next';
 import {
   FaCar,
@@ -184,7 +183,11 @@ const Booking = () => {
     } else if (!/^\d{10}$/.test(formData.phone.replace(/[- ]/g, ''))) {
       newErrors.phone = t('booking.personalInfo.errors.phoneInvalid');
     }
-    if (!formData.idNumber.trim()) newErrors.idNumber = t('booking.personalInfo.errors.idNumber');
+    if (!formData.idNumber.trim()) {
+      newErrors.idNumber = t('booking.personalInfo.errors.idNumber');
+    } else if (!/^\d{13}$/.test(formData.idNumber.replace(/[- ]/g, ''))) {
+      newErrors.idNumber = 'หมายเลขบัตรประชาชนต้องมี 13 หลัก';
+    }
 
     // ตรวจสอบข้อมูลบัตรเครดิต/เดบิต
     if (formData.paymentMethod === 'credit') {
@@ -255,7 +258,11 @@ const Booking = () => {
         promotion_code: formData.promotionCode || null
       };
 
+      console.log('🚀 Sending booking data:', bookingData);
+
       const response = await createGuestBooking(bookingData);
+      
+      console.log('✅ Booking response:', response);
       
       if (response.data.status) {
         navigate('/booking-success', {
@@ -275,11 +282,23 @@ const Booking = () => {
           }
         });
       } else {
-        alert('เกิดข้อผิดพลาดในการจอง: ' + response.data.msg);
+        console.error('❌ Booking failed:', response.data);
+        if (response.data.errors) {
+          const errorMessages = response.data.errors.map(err => `${err.field}: ${err.msg}`).join('\n');
+          alert('เกิดข้อผิดพลาดในการจอง:\n' + errorMessages);
+        } else {
+          alert('เกิดข้อผิดพลาดในการจอง: ' + response.data.msg);
+        }
       }
     } catch (error) {
-      console.error('Booking error:', error);
-      alert('เกิดข้อผิดพลาดในการจอง กรุณาลองใหม่อีกครั้ง');
+      console.error('❌ Booking error:', error);
+      console.error('❌ Error response:', error.response?.data);
+      if (error.response?.data?.errors) {
+        const errorMessages = error.response.data.errors.map(err => `${err.field}: ${err.msg}`).join('\n');
+        alert('เกิดข้อผิดพลาดในการจอง:\n' + errorMessages);
+      } else {
+        alert('เกิดข้อผิดพลาดในการจอง กรุณาลองใหม่อีกครั้ง');
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -289,21 +308,16 @@ const Booking = () => {
     <div className="min-h-screen bg-gray-50 mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
-        <motion.div
+        <div
           className="flex items-center justify-between mb-8"
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
         >
           <div className="flex items-center">
-            <motion.button
+            <button
               onClick={() => navigate(-1)}
               className="mr-4 p-3 bg-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
-              whileHover={{ scale: 1.05, x: -5 }}
-              whileTap={{ scale: 0.95 }}
             >
               <FaArrowLeft className="text-gray-600" />
-            </motion.button>
+            </button>
             <div>
               <h1 className="text-3xl font-bold text-gray-900">{t('booking.page.title')}</h1>
               <p className="text-gray-600 mt-1">{t('booking.page.subtitle')}</p>
@@ -314,18 +328,15 @@ const Booking = () => {
             <FaHeadset className="mr-2" />
             <span className="font-medium">{t('booking.page.help')}</span>
           </div>
-        </motion.div>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Booking form */}
           <div className="lg:col-span-2 space-y-8">
             <form onSubmit={handleSubmit} className="space-y-8">
               {/* Personal information */}
-              <motion.div
+              <div
                 className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.1 }}
               >
                 <h2 className="text-2xl font-bold mb-6 flex items-center text-gray-900">
                   <div className="bg-orange-100 p-3 rounded-full mr-4">
@@ -346,14 +357,12 @@ const Booking = () => {
                       placeholder={t('booking.personalInfo.placeholders.firstName')}
                     />
                     {errors.firstName && (
-                      <motion.p
+                      <p
                         className="text-red-500 text-sm mt-1 flex items-center"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
                       >
                         <FaTimesCircle className="mr-1" />
                         {t('booking.personalInfo.errors.firstName')}
-                      </motion.p>
+                      </p>
                     )}
                   </div>
 
@@ -368,14 +377,12 @@ const Booking = () => {
                       placeholder={t('booking.personalInfo.placeholders.lastName')}
                     />
                     {errors.lastName && (
-                      <motion.p
+                      <p
                         className="text-red-500 text-sm mt-1 flex items-center"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
                       >
                         <FaTimesCircle className="mr-1" />
                         {t('booking.personalInfo.errors.lastName')}
-                      </motion.p>
+                      </p>
                     )}
                   </div>
 
@@ -393,14 +400,12 @@ const Booking = () => {
                       <FaEnvelope className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
                     </div>
                     {errors.email && (
-                      <motion.p
+                      <p
                         className="text-red-500 text-sm mt-1 flex items-center"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
                       >
                         <FaTimesCircle className="mr-1" />
                         {errors.email}
-                      </motion.p>
+                      </p>
                     )}
                   </div>
 
@@ -418,14 +423,12 @@ const Booking = () => {
                       <FaPhone className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
                     </div>
                     {errors.phone && (
-                      <motion.p
+                      <p
                         className="text-red-500 text-sm mt-1 flex items-center"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
                       >
                         <FaTimesCircle className="mr-1" />
                         {errors.phone}
-                      </motion.p>
+                      </p>
                     )}
                   </div>
 
@@ -443,25 +446,20 @@ const Booking = () => {
                       <FaIdCard className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
                     </div>
                     {errors.idNumber && (
-                      <motion.p
+                      <p
                         className="text-red-500 text-sm mt-1 flex items-center"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
                       >
                         <FaTimesCircle className="mr-1" />
-                        {t('booking.personalInfo.errors.idNumber')}
-                      </motion.p>
+                        {errors.idNumber}
+                      </p>
                     )}
                   </div>
                 </div>
-              </motion.div>
+              </div>
 
               {/* Additional Services */}
-              <motion.div
+              <div
                 className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
               >
                 <h2 className="text-2xl font-bold mb-6 flex items-center text-gray-900">
                   <div className="bg-orange-100 p-3 rounded-full mr-4">
@@ -473,10 +471,10 @@ const Booking = () => {
                   </span>
                 </h2>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {addOnServices.map((service, index) => (
-                    <motion.div
-                      key={service.id}
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {addOnServices.map((service) => (
+                      <div
+                        key={service.id}
                       className={`relative p-6 border-2 rounded-xl transition-all duration-300 cursor-pointer ${formData.addOns[service.id]
                           ? 'border-orange-500 bg-orange-50'
                           : 'border-gray-200 hover:border-orange-300 hover:shadow-md'
@@ -488,11 +486,6 @@ const Booking = () => {
                           checked: !formData.addOns[service.id]
                         }
                       })}
-                      whileHover={{ scale: 1.02, y: -2 }}
-                      whileTap={{ scale: 0.98 }}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.3, delay: index * 0.1 }}
                     >
                       {service.popular && (
                         <div className="absolute -top-2 -right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full">
@@ -526,17 +519,14 @@ const Booking = () => {
                           {t(`booking.addOns.${service.id}.total`, { total: (service.price * totalDays).toLocaleString() })}
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                   ))}
                 </div>
-              </motion.div>
+              </div>
 
               {/* Promotion Code */}
-              <motion.div
+              <div
                 className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.3 }}
               >
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-2xl font-bold flex items-center text-gray-900">
@@ -556,10 +546,7 @@ const Booking = () => {
                 </div>
 
                 {showPromotionCode && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    transition={{ duration: 0.3 }}
+                  <div
                     className="border-t border-gray-200 pt-6"
                   >
                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
@@ -584,9 +571,7 @@ const Booking = () => {
                     </div>
 
                     {promotionApplied && (
-                      <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
+                      <div
                         className="mt-4 bg-green-50 border border-green-200 rounded-xl p-4"
                       >
                         <div className="flex items-center text-green-700">
@@ -596,7 +581,7 @@ const Booking = () => {
                         <p className="text-green-600 text-sm mt-1">
                           {t('booking.promotion.savings', { amount: discount.toLocaleString() })}
                         </p>
-                      </motion.div>
+                      </div>
                     )}
 
                     <div className="mt-4 bg-blue-50 border border-blue-200 rounded-xl p-4">
@@ -613,16 +598,13 @@ const Booking = () => {
                         </div>
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 )}
-              </motion.div>
+              </div>
 
               {/* Payment Information */}
-              <motion.div
+              <div
                 className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.4 }}
               >
                 <h2 className="text-2xl font-bold mb-6 flex items-center text-gray-900">
                   <div className="bg-orange-100 p-3 rounded-full mr-4">
@@ -636,12 +618,11 @@ const Booking = () => {
                 </h2>
 
                 <div className="space-y-4 mb-6">
-                  <motion.label
+                  <label
                     className={`flex items-center p-6 border-2 rounded-xl cursor-pointer transition-all duration-300 ${formData.paymentMethod === 'credit'
                         ? 'border-orange-500 bg-orange-50 shadow-md'
                         : 'border-gray-200 hover:border-orange-300 hover:shadow-sm'
                       }`}
-                    whileHover={{ scale: 1.01 }}
                   >
                     <input
                       type="radio"
@@ -669,14 +650,13 @@ const Booking = () => {
                         </div>
                       )}
                     </div>
-                  </motion.label>
+                  </label>
 
-                  <motion.label
+                  <label
                     className={`flex items-center p-6 border-2 rounded-xl cursor-pointer transition-all duration-300 ${formData.paymentMethod === 'transfer'
                         ? 'border-orange-500 bg-orange-50 shadow-md'
                         : 'border-gray-200 hover:border-orange-300 hover:shadow-sm'
                       }`}
-                    whileHover={{ scale: 1.01 }}
                   >
                     <input
                       type="radio"
@@ -700,14 +680,13 @@ const Booking = () => {
                         </div>
                       )}
                     </div>
-                  </motion.label>
+                  </label>
 
-                  <motion.label
+                  <label
                     className={`flex items-center p-6 border-2 rounded-xl cursor-pointer transition-all duration-300 ${formData.paymentMethod === 'promptpay'
                         ? 'border-orange-500 bg-orange-50 shadow-md'
                         : 'border-gray-200 hover:border-orange-300 hover:shadow-sm'
                       }`}
-                    whileHover={{ scale: 1.01 }}
                   >
                     <input
                       type="radio"
@@ -731,16 +710,13 @@ const Booking = () => {
                         </div>
                       )}
                     </div>
-                  </motion.label>
+                  </label>
                 </div>
 
                 {/* Credit Card Form */}
                 {formData.paymentMethod === 'credit' && (
-                  <motion.div
+                  <div
                     className="border-t border-gray-200 pt-6"
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    transition={{ duration: 0.3 }}
                   >
                     <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
                       <div className="flex items-center text-blue-700">
@@ -764,14 +740,12 @@ const Booking = () => {
                           <FaCreditCard className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
                         </div>
                         {errors.cardNumber && (
-                          <motion.p
+                          <p
                             className="text-red-500 text-sm mt-1 flex items-center"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
                           >
                             <FaTimesCircle className="mr-1" />
                             {errors.cardNumber}
-                          </motion.p>
+                          </p>
                         )}
                       </div>
 
@@ -786,14 +760,12 @@ const Booking = () => {
                           className={`w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 uppercase ${errors.cardName ? 'border-red-500' : ''}`}
                         />
                         {errors.cardName && (
-                          <motion.p
+                          <p
                             className="text-red-500 text-sm mt-1 flex items-center"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
                           >
                             <FaTimesCircle className="mr-1" />
                             {errors.cardName}
-                          </motion.p>
+                          </p>
                         )}
                       </div>
 
@@ -811,14 +783,12 @@ const Booking = () => {
                           <FaCalendarAlt className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
                         </div>
                         {errors.expiry && (
-                          <motion.p
+                          <p
                             className="text-red-500 text-sm mt-1 flex items-center"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
                           >
                             <FaTimesCircle className="mr-1" />
                             {errors.expiry}
-                          </motion.p>
+                          </p>
                         )}
                       </div>
 
@@ -836,27 +806,22 @@ const Booking = () => {
                           <FaEye className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
                         </div>
                         {errors.cvv && (
-                          <motion.p
+                          <p
                             className="text-red-500 text-sm mt-1 flex items-center"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
                           >
                             <FaTimesCircle className="mr-1" />
                             {errors.cvv}
-                          </motion.p>
+                          </p>
                         )}
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 )}
 
                 {/* Bank Transfer Info */}
                 {formData.paymentMethod === 'transfer' && (
-                  <motion.div
+                  <div
                     className="border-t border-gray-200 pt-6"
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    transition={{ duration: 0.3 }}
                   >
                     <div className="bg-gradient-to-r from-blue-50 to-blue-100 p-6 rounded-xl border border-blue-200">
                       <h3 className="font-bold mb-4 flex items-center text-blue-800 text-lg">
@@ -888,16 +853,13 @@ const Booking = () => {
                         </p>
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 )}
 
                 {/* PromptPay QR */}
                 {formData.paymentMethod === 'promptpay' && (
-                  <motion.div
+                  <div
                     className="border-t border-gray-200 pt-6"
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    transition={{ duration: 0.3 }}
                   >
                     <div className="bg-gradient-to-r from-purple-50 to-purple-100 p-6 rounded-xl border border-purple-200 text-center">
                       <h3 className="font-bold mb-4 flex items-center justify-center text-purple-800 text-lg">
@@ -919,16 +881,13 @@ const Booking = () => {
                         </p>
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 )}
-              </motion.div>
+              </div>
 
               {/* Terms and agreement */}
-              <motion.div
+              <div
                 className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.5 }}
               >
                 <div className="flex items-start mb-6">
                   <div className="flex items-center h-5 mt-1">
@@ -954,24 +913,20 @@ const Booking = () => {
                       {t('booking.terms.companyText')}
                     </label>
                     {errors.agreement && (
-                      <motion.p
+                      <p
                         className="text-red-500 text-sm mt-2 flex items-center"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
                       >
                         <FaTimesCircle className="mr-1" />
                         {t('booking.terms.error')}
-                      </motion.p>
+                      </p>
                     )}
                   </div>
                 </div>
 
-                <motion.button
+                <button
                   type="submit"
                   disabled={isSubmitting}
                   className="w-full bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 disabled:from-gray-400 disabled:to-gray-500 text-white py-4 px-8 rounded-2xl font-bold text-lg flex items-center justify-center transition-all duration-300 shadow-lg hover:shadow-xl disabled:cursor-not-allowed"
-                  whileHover={!isSubmitting ? { scale: 1.02, y: -2 } : {}}
-                  whileTap={!isSubmitting ? { scale: 0.98 } : {}}
                 >
                   {isSubmitting ? (
                     <>
@@ -984,7 +939,7 @@ const Booking = () => {
                       {t('booking.submit.button')}
                     </>
                   )}
-                </motion.button>
+                </button>
 
                 <div className="mt-4 text-center">
                   <p className="text-sm text-gray-500 flex items-center justify-center">
@@ -992,17 +947,14 @@ const Booking = () => {
                     {t('booking.submit.securityMessage')}
                   </p>
                 </div>
-              </motion.div>
+              </div>
             </form>
           </div>
 
           {/* Order summary */}
           <div>
-            <motion.div
+            <div
               className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8 sticky top-8"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.6 }}
             >
               <h2 className="text-2xl font-bold mb-6 flex items-center text-gray-900">
                 <FaInfoCircle className="mr-3 text-orange-600" />
@@ -1102,7 +1054,7 @@ const Booking = () => {
                   <span>{t('booking.summary.vatIncluded')}</span>
                 </div>
               </div>
-            </motion.div>
+            </div>
           </div>
         </div>
       </div>

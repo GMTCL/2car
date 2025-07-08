@@ -202,6 +202,7 @@ BookingModel.create = async (req, result) => {
 
 BookingModel.getAll = async (req, result) => {
     try {
+        console.log('🔍 BookingModel.getAll - Request query:', req.query);
         const { page = 1, limit = 10, search, status } = req.query;
         const offset = (page - 1) * limit;
 
@@ -232,12 +233,15 @@ BookingModel.getAll = async (req, result) => {
 
         // Get total count for pagination
         const [{ count }] = await query.clone().count('* as count');
+        console.log('🔍 BookingModel.getAll - Total count:', count);
 
         // Get paginated results
         const bookings = await query
             .orderBy('bookings.created_at', 'desc')
             .limit(limit)
             .offset(offset);
+
+        console.log('🔍 BookingModel.getAll - Found bookings:', bookings.length);
 
         // Get addons for each booking (skip for now until table is created)
         for (let booking of bookings) {
@@ -246,7 +250,7 @@ BookingModel.getAll = async (req, result) => {
             booking.addons = [];
         }
 
-        result(null, {
+        const resultData = {
             data: bookings,
             pagination: {
                 page: parseInt(page),
@@ -254,8 +258,12 @@ BookingModel.getAll = async (req, result) => {
                 total: parseInt(count),
                 total_pages: Math.ceil(count / limit)
             }
-        });
+        };
+
+        console.log('✅ BookingModel.getAll - Result:', resultData);
+        result(null, resultData);
     } catch (error) {
+        console.error('❌ BookingModel.getAll - Error:', error);
         result(error.message, null);
     }
 };
@@ -336,8 +344,13 @@ BookingModel.checkCarAvailability = async (req, result) => {
             "cars.*",
             "car_models.car_model_name",
             "car_models.price_per_day",
-            knex.knex.raw(`IF(car_models.image_path IS NOT NULL AND car_models.image_path != '', CONCAT('${baseUrl}', car_models.image_path), NULL) AS car_model_image_path`),
-
+            knex.knex.raw(`IF(car_models.image_path IS NOT NULL AND car_models.image_path != '', 
+                CASE 
+                    WHEN car_models.image_path LIKE '%,%' 
+                    THEN CONCAT('${baseUrl}', SUBSTRING_INDEX(car_models.image_path, ',', 1))
+                    ELSE CONCAT('${baseUrl}', car_models.image_path)
+                END, 
+                NULL) AS car_model_image_path`),
         ]
 
         // Get all active cars for the specified model

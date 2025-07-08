@@ -457,7 +457,7 @@ export default function AvailableCarsPage() {
                                                         onClick={() => handleCarModelSelect(model)}
                                                         cover={
                                                             <div className="h-36 bg-gray-100 flex items-center justify-center overflow-hidden">
-                                                                {model.image_path ? (
+                                                                {model.image_path && !model.image_path.includes(',') ? (
                                                                     <Image
                                                                         width={512}
                                                                         height={512}
@@ -465,13 +465,9 @@ export default function AvailableCarsPage() {
                                                                         src={model.image_path}
                                                                         className="h-full w-full object-cover"
                                                                         onError={(e) => {
-                                                                            e.target.onerror = null; // ป้องกันการเกิด loop ถ้ารูป fallback ก็โหลดไม่ได้
-                                                                            e.target.src = '/images/app-logo.jpg'; // ใช้รูป fallback
-                                                                            // หรือใช้ icon แทน ถ้าไม่มีรูป fallback
-                                                                            if (e.target.src === '/images/app-logo.jpg') {
-                                                                                e.target.style.display = 'none';
-                                                                                e.target.parentNode.innerHTML = '<div class="flex items-center justify-center h-full"><CarOutlined style={{ fontSize: 48, color: "#d9d9d9" }} /></div>';
-                                                                            }
+                                                                            e.target.onerror = null;
+                                                                            e.target.style.display = 'none';
+                                                                            e.target.parentNode.innerHTML = '<div class="flex items-center justify-center h-full"><CarOutlined style={{ fontSize: 48, color: "#d9d9d9" }} /></div>';
                                                                         }}
                                                                     />
                                                                 ) : (
@@ -546,21 +542,27 @@ export default function AvailableCarsPage() {
                                     key={car.car_id}
                                     hoverable
                                     cover={
-                                        <Image
-                                            width={512}
-                                            height={512}
-                                            alt={car.car_model_name}
-                                            src={car.car_model_image_path}
-                                            className="h-full w-full object-cover"
-                                            onError={(e) => {
-                                                e.target.onerror = null;
-                                                e.target.src = '/images/app-logo.jpg';
-                                                if (e.target.src === '/images/app-logo.jpg') {
-                                                    e.target.style.display = 'none';
-                                                    e.target.parentNode.innerHTML = '<div class="flex items-center justify-center h-full"><CarOutlined style={{ fontSize: 48, color: "#d9d9d9" }} /></div>';
-                                                }
-                                            }}
-                                        />
+                                        <div className="h-36 bg-gray-100 flex items-center justify-center overflow-hidden">
+                                            {car.car_model_image_path && !car.car_model_image_path.includes(',') ? (
+                                                <Image
+                                                    width={512}
+                                                    height={512}
+                                                    alt={car.car_model_name}
+                                                    src={car.car_model_image_path}
+                                                    className="h-full w-full object-cover"
+                                                    onError={(e) => {
+                                                        e.target.onerror = null;
+                                                        e.target.style.display = 'none';
+                                                        e.target.parentNode.innerHTML = '<div class="flex items-center justify-center h-full"><CarOutlined style={{ fontSize: 48, color: "#d9d9d9" }} /></div>';
+                                                    }}
+                                                />
+                                            ) : (
+                                                <div className="flex flex-col items-center justify-center text-gray-400 w-full h-full">
+                                                    <CarOutlined style={{ fontSize: 48 }} />
+                                                    <span className="mt-2 text-xs">ไม่มีรูปภาพ</span>
+                                                </div>
+                                            )}
+                                        </div>
                                     }
                                     actions={[
                                         <Button

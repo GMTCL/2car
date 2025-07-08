@@ -3,57 +3,53 @@ import { Link, Navigate } from 'react-router-dom';
 import { FaCar, FaCalendarAlt, FaMapMarkerAlt, FaFileInvoiceDollar, FaCircle } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
 import { formatDate, formatCurrency } from '../utils/helpers';
+import { getUserBookings } from '../services/api';
 
 const MyBookings = () => {
-  const { currentUser, loading } = useAuth();
+  const { user, loading } = useAuth();
   const [bookings, setBookings] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     const fetchBookings = async () => {
-      if (!currentUser) return;
+      if (!user) return;
       
       setIsLoading(true);
+      setError(null);
+      
+      // Debug: Check token and user
+      const token = localStorage.getItem('token');
+      console.log('🔍 Debug MyBookings:');
+      console.log('   User:', user);
+      console.log('   Token exists:', !!token);
+      console.log('   Token preview:', token ? `${token.substring(0, 20)}...` : 'No token');
+      
       try {
-        // จำลองการเรียก API
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        const response = await getUserBookings();
         
-        // ข้อมูลตัวอย่าง
-        const mockBookings = [
-          {
-            id: 'B123456',
-            carName: 'Toyota Yaris',
-            carType: 'sedan',
-            pickupDate: '2023-12-10T10:00:00',
-            returnDate: '2023-12-15T10:00:00',
-            location: 'กรุงเทพมหานคร',
-            totalPrice: 5000,
-            status: 'completed',
-            bookedAt: '2023-12-01T14:30:00'
-          },
-          {
-            id: 'B789012',
-            carName: 'Honda City',
-            carType: 'sedan',
-            pickupDate: '2024-01-05T11:00:00',
-            returnDate: '2024-01-10T11:00:00',
-            location: 'เชียงใหม่',
-            totalPrice: 6500,
-            status: 'upcoming',
-            bookedAt: '2023-12-20T09:15:00'
-          }
-        ];
-        
-        setBookings(mockBookings);
+        if (response.data.success) {
+          setBookings(response.data.data);
+        } else {
+          setError(response.data.message || 'เกิดข้อผิดพลาดในการดึงข้อมูล');
+        }
       } catch (error) {
         console.error('Error fetching bookings:', error);
+        console.error('Error response:', error.response?.data);
+        console.error('Error status:', error.response?.status);
+        
+        if (error.response?.status === 401) {
+          setError('กรุณาเข้าสู่ระบบใหม่');
+        } else {
+          setError('ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง');
+        }
       } finally {
         setIsLoading(false);
       }
     };
 
     fetchBookings();
-  }, [currentUser]);
+  }, [user]);
 
   if (loading) {
     return (
@@ -64,18 +60,26 @@ const MyBookings = () => {
     );
   }
 
-  if (!currentUser && !loading) {
+  if (!user && !loading) {
     return <Navigate to="/login" replace />;
   }
 
   const getStatusColor = (status) => {
     switch (status) {
       case 'completed':
+      case 'เสร็จสิ้น':
         return 'text-green-600';
       case 'upcoming':
+      case 'กำลังจะถึง':
+      case 'active':
+      case 'กำลังดำเนินการ':
         return 'text-blue-600';
       case 'cancelled':
+      case 'ยกเลิก':
         return 'text-red-600';
+      case 'pending':
+      case 'รอดำเนินการ':
+        return 'text-yellow-600';
       default:
         return 'text-gray-600';
     }
@@ -86,9 +90,12 @@ const MyBookings = () => {
       case 'completed':
         return 'เสร็จสิ้น';
       case 'upcoming':
-        return 'กำลังจะถึง';
+      case 'active':
+        return 'กำลังดำเนินการ';
       case 'cancelled':
         return 'ยกเลิก';
+      case 'pending':
+        return 'รอดำเนินการ';
       default:
         return status;
     }
@@ -97,6 +104,12 @@ const MyBookings = () => {
   return (
     <div className="max-w-6xl mx-auto my-12 p-6">
       <h1 className="text-3xl font-bold mb-6">การจองของฉัน</h1>
+      
+      {error && (
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-6">
+          {error}
+        </div>
+      )}
       
       {isLoading ? (
         <div className="bg-white rounded-lg shadow-md p-6 text-center">
@@ -113,8 +126,8 @@ const MyBookings = () => {
               <div className="p-6">
                 <div className="flex flex-col md:flex-row md:items-center justify-between mb-4">
                   <div>
-                    <h3 className="font-bold text-xl">{booking.carName}</h3>
-                    <p className="text-gray-600">{booking.id}</p>
+                    <h3 className="font-bold text-xl">{booking.car_name}</h3>
+                    <p className="text-gray-600">รหัสการจอง: {booking.booking_code}</p>
                   </div>
                   <div className="flex items-center mt-2 md:mt-0">
                     <FaCircle className={`${getStatusColor(booking.status)} mr-2 text-sm`} />
@@ -127,7 +140,14 @@ const MyBookings = () => {
                     <FaCalendarAlt className="text-orange-600 mt-1 mr-2" />
                     <div>
                       <p className="text-sm text-gray-600">วันที่เช่า</p>
-                      <p className="font-medium">{formatDate(booking.pickupDate)} - {formatDate(booking.returnDate)}</p>
+                      <p className="font-medium">
+                        {formatDate(booking.pickup_date)} - {formatDate(booking.return_date)}
+                      </p>
+                      {booking.pickup_time && (
+                        <p className="text-sm text-gray-500">
+                          เวลา: {booking.pickup_time}
+                        </p>
+                      )}
                     </div>
                   </div>
                   
@@ -143,20 +163,25 @@ const MyBookings = () => {
                     <FaFileInvoiceDollar className="text-orange-600 mt-1 mr-2" />
                     <div>
                       <p className="text-sm text-gray-600">ราคารวม</p>
-                      <p className="font-medium">{formatCurrency(booking.totalPrice)}</p>
+                      <p className="font-medium">{formatCurrency(booking.total_price)}</p>
+                      {booking.rental_days && (
+                        <p className="text-sm text-gray-500">
+                          {booking.rental_days} วัน
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
                 
                 <div className="mt-6 flex flex-wrap gap-2">
                   <Link 
-                    to={`/booking/${booking.id}`}
+                    to={`/booking/${booking.booking_code}`}
                     className="px-4 py-2 bg-orange-600 text-white rounded-md hover:bg-orange-700 transition-colors"
                   >
                     ดูรายละเอียด
                   </Link>
                   
-                  {booking.status === 'upcoming' && (
+                  {(booking.status === 'pending' || booking.status === 'active') && (
                     <button
                       className="px-4 py-2 border border-red-600 text-red-600 rounded-md hover:bg-red-50 transition-colors"
                     >

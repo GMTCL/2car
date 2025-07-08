@@ -101,8 +101,33 @@ export default function SidebarContent() {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const resp = await fetch('https://api.2carrent.com/api/v1/admin/menu');
+                // ดึง token จาก localStorage
+                const user = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('user')) : null;
+                const token = user?.token;
+
+                const resp = await fetch('http://localhost:7200/api/v1/admin/menu', {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+                    }
+                });
+
+                if (!resp.ok) {
+                    if (resp.status === 401) {
+                        setNavigation([]);
+                        setIsLoading(true);
+                        return;
+                    }
+                    throw new Error(`HTTP error! status: ${resp.status}`);
+                }
+
                 const result = await resp.json();
+
+                if (!result.data || !Array.isArray(result.data)) {
+                    setNavigation([]);
+                    setIsLoading(true);
+                    return;
+                }
 
                 const menuItems = result.data;
                 const menuMap = {};
@@ -133,6 +158,8 @@ export default function SidebarContent() {
                 setIsLoading(true);
             } catch (error) {
                 console.error('Error:', error);
+                setNavigation([]);
+                setIsLoading(true);
             }
         };
 

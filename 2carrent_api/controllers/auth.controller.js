@@ -372,4 +372,62 @@ exports.logout = async (req, res) => {
             message: "เกิดข้อผิดพลาดในระบบ กรุณาลองใหม่อีกครั้ง"
         });
     }
+};
+
+// @desc    Get user bookings
+// @route   GET /api/auth/bookings
+// @access  Private
+exports.getUserBookings = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const knex = require('../config/knex.config');
+
+        console.log('🔍 getUserBookings - User ID:', userId);
+
+        // Get user's bookings with car and location details
+        const bookings = await knex.knex("bookings")
+            .select(
+                "bookings.*",
+                "car_models.name as car_name",
+                "car_models.image_path as car_image",
+                "locations.name as location_name"
+            )
+            .leftJoin("car_models", "bookings.car_model_id", "car_models.car_model_id")
+            .leftJoin("locations", "bookings.location_id", "locations.location_id")
+            .where("bookings.user_id", userId)
+            .orderBy("bookings.created_at", "desc");
+
+        console.log('🔍 getUserBookings - Found bookings:', bookings.length);
+
+        // Format the bookings data
+        const formattedBookings = bookings.map(booking => ({
+            id: booking.booking_id,
+            booking_code: booking.booking_code,
+            car_name: booking.car_name || 'ไม่ระบุ',
+            car_image: booking.car_image ? booking.car_image.split(',')[0] : null,
+            pickup_date: booking.rental_start_date,
+            return_date: booking.rental_end_date,
+            location: booking.location_name || 'ไม่ระบุ',
+            total_price: booking.total_price,
+            status: booking.status,
+            booked_at: booking.created_at,
+            pickup_time: booking.pickup_time,
+            return_time: booking.return_time,
+            rental_days: booking.rental_days,
+            deposit_fee: booking.deposit_fee,
+            delivery_fee: booking.delivery_fee
+        }));
+
+        res.status(200).json({
+            success: true,
+            message: "ดึงข้อมูลการจองสำเร็จ",
+            data: formattedBookings
+        });
+    } catch (error) {
+        console.error('Get user bookings error:', error);
+        res.status(500).json({
+            success: false,
+            message: "เกิดข้อผิดพลาดในระบบ กรุณาลองใหม่อีกครั้ง"
+        });
+    }
 }; 

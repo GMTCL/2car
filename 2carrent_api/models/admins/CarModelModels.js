@@ -38,7 +38,13 @@ CarModelModel.getAll = async (req, result) => {
             "car_models.*",
             "categories.category_name",
             knex.knex.raw(`IF(car_models.cover_image IS NOT NULL AND car_models.cover_image != '', CONCAT('${baseUrl}', car_models.cover_image), NULL) AS cover_image`),
-            knex.knex.raw(`IF(car_models.image_path IS NOT NULL AND car_models.image_path != '', car_models.image_path, NULL) AS image_path`),
+            knex.knex.raw(`IF(car_models.image_path IS NOT NULL AND car_models.image_path != '', 
+                CASE 
+                    WHEN car_models.image_path LIKE '%,%' 
+                    THEN CONCAT('${baseUrl}', SUBSTRING_INDEX(car_models.image_path, ',', 1))
+                    ELSE CONCAT('${baseUrl}', car_models.image_path)
+                END, 
+                NULL) AS image_path`),
             knex.knex.raw("COUNT(*) OVER() as total_records")
         ];
 
@@ -105,16 +111,15 @@ CarModelModel.getAll = async (req, result) => {
         const cleanModels = car_models.map(model => {
             const { total_records, ...cleanModel } = model;
             
-            // Parse image_path if it exists
-            if (cleanModel.image_path) {
-                try {
-                    cleanModel.image_path = JSON.parse(cleanModel.image_path);
-                } catch (e) {
-                    // If not JSON, treat as single image
-                    cleanModel.image_path = [cleanModel.image_path];
-                }
+            // Handle image_path - if it's already a URL, use it directly
+            if (cleanModel.image_path && cleanModel.image_path.startsWith('http')) {
+                // Already a full URL, use as is
+                cleanModel.image_path = cleanModel.image_path;
+            } else if (cleanModel.image_path) {
+                // It's a path, add base URL
+                cleanModel.image_path = `${baseUrl}${cleanModel.image_path}`;
             } else {
-                cleanModel.image_path = [];
+                cleanModel.image_path = null;
             }
             
             return cleanModel;
@@ -141,11 +146,14 @@ CarModelModel.getById = async (req, result) => {
         const { car_model_id } = req.params;
         let col = [
             "car_models.*",
-            knex.knex.raw(`IF(cover_image IS NOT NULL AND cover_image != '', CONCAT('${baseUrl}', cover_image), NULL) AS cover_image`),
+            "categories.category_name",
+            knex.knex.raw(`IF(car_models.cover_image IS NOT NULL AND car_models.cover_image != '', CONCAT('${baseUrl}', car_models.cover_image), NULL) AS cover_image`),
+            knex.knex.raw(`IF(car_models.image_path IS NOT NULL AND car_models.image_path != '', CONCAT('${baseUrl}', car_models.image_path), NULL) AS image_path`)
         ];
         const CarModel = await knex.knex(table)
             .select(col)
-            .where({ car_model_id, is_deleted: 0 })
+            .leftJoin('categories', 'car_models.category_id', 'categories.category_id')
+            .where({ 'car_models.car_model_id': car_model_id, 'car_models.is_deleted': 0 })
             .first();
         if (!CarModel) {
             result('CarModel not found', null);

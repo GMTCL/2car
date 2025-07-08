@@ -131,6 +131,7 @@ const validateFields = (fields) => {
 const handleValidation = (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
+        console.log('❌ Validation Errors:', errors.array());
         return res.status(400).json({
             status: false,
             errors: errors.array().map(err => ({ field: err.param, msg: err.msg })),
@@ -166,16 +167,26 @@ const validateCalculatorBooking = [
 ];
 
 const validateCreateBooking = [
-    ...validateFields([
-        'first_name',
-        'last_name',
-        'phone_number',
-        'id_card_number',
-        'car_model_id',
-        'rental_start_date',
-        'rental_end_date'
-    ]),
-    handleValidation,
+    body('first_name').notEmpty().withMessage('First name is required.'),
+    body('last_name').notEmpty().withMessage('Last name is required.'),
+    body('phone_number').notEmpty().withMessage('Phone number is required.'),
+    body('id_card_number').notEmpty().withMessage('ID card number is required.'),
+    body('car_model_id').isInt().withMessage('Car model ID must be an integer.'),
+    body('rental_start_date').isISO8601().withMessage('Rental start date must be a valid date.'),
+    body('rental_end_date').isISO8601().withMessage('Rental end date must be a valid date.'),
+    (req, res, next) => {
+        console.log('🔍 validateCreateBooking - Request body:', req.body);
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            console.log('❌ Validation Errors:', errors.array());
+            return res.status(400).json({
+                status: false,
+                errors: errors.array().map(err => ({ field: err.param, msg: err.msg })),
+            });
+        }
+        console.log('✅ Validation passed');
+        next();
+    }
 ];
 
 module.exports = {
