@@ -1,13 +1,10 @@
 import axios from 'axios'
 
 const api = axios.create({
-    // baseURL: `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:7200'}/api/v1/admins`
     baseURL: `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:7200'}/api/v1`,
     timeout: 30000,
     headers: {
         'Content-Type': 'application/json',
-        // 'Accept'
-        
     }
 })
 
@@ -15,8 +12,7 @@ api.interceptors.request.use(async (config) => {
     try {
         const user = JSON.parse(localStorage.getItem('user'));
         if (user?.token) {
-            config.headers['Authorization'] = `Bearer ${user.token} ${window.location.pathname}`;
-            // config.headers['Accept'] = window.location.pathname;
+            config.headers['Authorization'] = `Bearer ${user.token}`;
         }
         return config;
     } catch (error) {

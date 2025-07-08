@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { Sidebar } from '@/components/Sidebar'
 import { Navigation } from '@/components/Navbar'
 import { PhotoIcon } from '@heroicons/react/24/solid'
-import { Modal, Form, Input, Select, Upload, App, Button, Row, Col } from 'antd';
+import { Modal, Form, Input, Select, Upload, Button, Row, Col, message } from 'antd';
 import { PlusOutlined, LoadingOutlined } from '@ant-design/icons';
 import { serviceCreateCar, serviceGetCarAll, serviceGetCarById, serviceUpdateCar, serviceDeleteCar } from '../../services/car'
 import { serviceGetCarModelAll } from '../../services/carmodel'
@@ -12,7 +12,6 @@ import EmptyState from '@/components/EmptyState'
 import Pagination from '@/components/Pagination'
 
 export default function Page() {
-    const { message } = App.useApp();
     const [sidebarOpen, setSidebarOpen] = useState(false)
     const [open, setOpen] = useState(false)
     const [formData, setFormData] = useState({
@@ -52,6 +51,15 @@ export default function Page() {
     useEffect(() => {
         onGetCar()
         onGetCarModel()
+        
+        // Cleanup function to revoke object URLs when component unmounts
+        return () => {
+            imageInputs.forEach(input => {
+                if (input.preview && input.preview.startsWith('blob:')) {
+                    URL.revokeObjectURL(input.preview);
+                }
+            });
+        };
     }, [])
 
     useEffect(() => {
@@ -96,15 +104,17 @@ export default function Page() {
             // เพิ่มสถานะ (ส่งเป็น 0 หรือ 1)
             formDataToSend.append('is_active', formData.is_active ? 1 : 0);
 
-            console.log(imageInputs);
+            console.log('Image inputs:', imageInputs);
             imageInputs.forEach((input, index) => {
                 if (input.file) {
-                  // ตั้งชื่อ key เป็น 'images[]' เพื่อส่งไฟล์หลายไฟล์ (backend มักจะรองรับ)
+                  // ตั้งชื่อ key เป็น 'images[]' เพื่อส่งไฟล์หลายไฟล์
                   formDataToSend.append('images[]', input.file);
                 }
             });
-            console.log(formDataToSend);
-            // formDataToSend.append('image_path', JSON.stringify(imageInputs));
+            console.log('FormData entries:');
+            for (let [key, value] of formDataToSend.entries()) {
+                console.log(key, value);
+            }
 
             let response;
             if (isEditing) {
@@ -159,19 +169,32 @@ export default function Page() {
     // };
 
     const handleChange = (info, id) => {
-        const file = info.file.originFileObj || info.file;  // originFileObj คือไฟล์จริงจาก antd Upload
-        if (file) {
-          const preview = URL.createObjectURL(file);
-          setImageInputs(prev =>
-            prev.map(input =>
-              input.id === id ? { ...input, file, preview } : input
-            )
-          );
+        try {
+            const file = info.file.originFileObj || info.file;  // originFileObj คือไฟล์จริงจาก antd Upload
+            if (file) {
+                const preview = URL.createObjectURL(file);
+                setImageInputs(prev =>
+                    prev.map(input =>
+                        input.id === id ? { ...input, file, preview } : input
+                    )
+                );
+            }
+        } catch (error) {
+            console.error('Error creating object URL:', error);
+            message.error('เกิดข้อผิดพลาดในการประมวลผลรูปภาพ');
         }
     };
 
     const handleRemove = (id) => {
-        setImageInputs(prev => prev.filter(input => input.id !== id));
+        setImageInputs(prev => {
+            const filtered = prev.filter(input => input.id !== id);
+            // Cleanup object URL to prevent memory leaks
+            const removed = prev.find(input => input.id === id);
+            if (removed && removed.preview && removed.preview.startsWith('blob:')) {
+                URL.revokeObjectURL(removed.preview);
+            }
+            return filtered;
+        });
     };
 
     const handleAddInput = () => {
@@ -243,6 +266,13 @@ export default function Page() {
             const response = await serviceGetCarById(car_id);
             const { data, status } = response.data;
             if (status) {
+                // Cleanup existing object URLs before setting new ones
+                imageInputs.forEach(input => {
+                    if (input.preview && input.preview.startsWith('blob:')) {
+                        URL.revokeObjectURL(input.preview);
+                    }
+                });
+                
                 setIsEditing(true);
                 setFormData({
                     car_id: data.car_id,
@@ -252,8 +282,16 @@ export default function Page() {
                     is_active: data.is_active,
                     image: data.image
                 })
-                if (data.image_path) {
-                    setImageUrl(data.image_path);
+                if (data.image_path && data.image_path.length > 0) {
+                    // Set existing images to imageInputs
+                    const existingImages = data.image_path.map((path, index) => ({
+                        id: Date.now() + index,
+                        file: null,
+                        preview: path
+                    }));
+                    setImageInputs(existingImages);
+                } else {
+                    setImageInputs([{ id: Date.now(), file: null, preview: null }]);
                 }
                 setOpen(true);
             }
@@ -280,6 +318,13 @@ export default function Page() {
     }
 
     const resetForm = () => {
+        // Cleanup existing object URLs to prevent memory leaks
+        imageInputs.forEach(input => {
+            if (input.preview && input.preview.startsWith('blob:')) {
+                URL.revokeObjectURL(input.preview);
+            }
+        });
+        
         setFormData({
             car_id: '',
             car_model_id: '',
@@ -290,6 +335,7 @@ export default function Page() {
         })
         setImageUrl('')
         setFileList([])
+        setImageInputs([{ id: Date.now(), file: null, preview: null }])
         setIsEditing(false)
     };
 
@@ -409,10 +455,10 @@ export default function Page() {
                                                                         {((pagination.current - 1) * pagination.pageSize) + index + 1}
                                                                     </td>
                                                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                                                        {Car.image_path ? (
+                                                                        {Car.image_path && Car.image_path.length > 0 ? (
                                                                             <img
-                                                                                src={Car.image_path}
-                                                                                alt={Car.image_path}
+                                                                                src={Car.image_path[0]}
+                                                                                alt="Car image"
                                                                                 className="h-10 w-10 rounded-full object-cover"
                                                                             />
                                                                         ) : (
@@ -475,7 +521,7 @@ export default function Page() {
 
             <Modal
                 open={open}
-                title={isEditing ? 'แก้ไขประเภทรถ' : 'เพิ่มประเภทรถ'}
+                title={isEditing ? 'แก้ไขข้อมูลรถ' : 'เพิ่มข้อมูลรถ'}
                 onCancel={() => {
                     setOpen(false)
                     resetForm()
@@ -494,7 +540,7 @@ export default function Page() {
                                 car_model_id: value
                             }))}
                             style={{ width: '100%' }}
-                            placeholder="เลือกประเภทรถ"
+                            placeholder="เลือกโมเดลรถ"
                             required
                             showSearch
                             filterOption={(input, option) =>

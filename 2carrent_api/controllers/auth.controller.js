@@ -1,4 +1,4 @@
-const User = require("../models/user.model");
+const UserModels = require("../models/auth/UserModels");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const knex = require("../config/knex.config");
@@ -77,27 +77,33 @@ exports.facebook = async (req, res) => {
 
 exports.register = async (req, res) => {
     try {
-        const { password, email, role } = req.body;
+        const { password, email, role, first_name, last_name, phone } = req.body;
 
         // Check if user exists
-        const existingUser = await User.findByEmail(email);
-        console.log(existingUser);
-        if (existingUser.length > 0) {
+        const existingUser = await UserModels.findByEmail(email);
+        if (existingUser) {
             return res.status(400).json({
                 success: false,
                 message: "อีเมลนี้มีอยู่ในระบบแล้ว"
             });
         }
 
+        // Hash password
+        const hashedPassword = await bcrypt.hash(password, 12);
+
         // Create new user
-        const newUser = new User({
+        const newUser = {
             email,
-            password,
-            role: role || 'staff'
+            password: hashedPassword,
+            role: role || 'customer',
+            first_name: first_name || '',
+            last_name: last_name || '',
+            profile_image: null,
+            is_google_user: 0,
+            phone: phone || null
+        };
 
-        });
-
-        const user = await User.create(newUser);
+        const user = await UserModels.create(newUser);
 
         res.status(201).json({
             success: true,
@@ -105,7 +111,10 @@ exports.register = async (req, res) => {
             data: {
                 id: user.id,
                 email: user.email,
-                role: user.role
+                role: user.role,
+                first_name: user.first_name,
+                last_name: user.last_name,
+                phone: user.phone
             }
         });
 
@@ -135,7 +144,7 @@ exports.login = async (req, res) => {
         }
 
         // Find user
-        const user = await User.findByEmail(email);
+        const user = await UserModels.findByEmail(email);
         if (!user) {
             return res.status(401).json({
                 success: false,
@@ -183,6 +192,13 @@ exports.login = async (req, res) => {
             { expiresIn: '24h' }
         );
 
+        // Save token to access_token table
+        await knex.knex("access_token").insert({
+            user_id: user.id,
+            token: token,
+            update_as: new Date()
+        });
+
         res.status(200).json({
             success: true,
             message: "เข้าสู่ระบบสำเร็จ",
@@ -190,9 +206,12 @@ exports.login = async (req, res) => {
                 token,
                 user: {
                     id: user.id,
-                    username: user.username,
+                    first_name: user.first_name,
+                    last_name: user.last_name,
                     email: user.email,
-                    role: user.role
+                    role: user.role,
+                    profile_image: user.profile_image,
+                    phone: user.phone
                 }
             }
         });
@@ -210,7 +229,7 @@ exports.login = async (req, res) => {
 // @access  Private
 exports.getCurrentUser = async (req, res) => {
     try {
-        const user = await User.findById(req.user.id);
+        const user = await UserModels.findByEmail(req.user.email);
         if (!user) {
             return res.status(404).json({
                 success: false,
@@ -220,12 +239,14 @@ exports.getCurrentUser = async (req, res) => {
 
         res.status(200).json({
             success: true,
-            data: {
+            response: {
                 id: user.id,
-                username: user.username,
+                first_name: user.first_name,
+                last_name: user.last_name,
                 email: user.email,
                 role: user.role,
-                status: user.status
+                profile_image: user.profile_image,
+                phone: user.phone
             }
         });
     } catch (error) {
@@ -242,8 +263,8 @@ exports.getCurrentUser = async (req, res) => {
 // @access  Private
 exports.updateProfile = async (req, res) => {
     try {
-        const { email } = req.body;
-        const user = await User.findById(req.user.id);
+        const { first_name, last_name, profile_image, phone } = req.body;
+        const user = await UserModels.findByEmail(req.user.email);
 
         if (!user) {
             return res.status(404).json({
@@ -252,21 +273,25 @@ exports.updateProfile = async (req, res) => {
             });
         }
 
-        // Update email if provided
-        if (email) {
-            user.email = email;
-        }
-
-        await user.save();
+        // Update user data
+        const updatedUser = await UserModels.update(user.id, {
+            first_name: first_name || user.first_name,
+            last_name: last_name || user.last_name,
+            profile_image: profile_image || user.profile_image,
+            phone: phone || user.phone
+        });
 
         res.status(200).json({
             success: true,
             message: "อัปเดตข้อมูลสำเร็จ",
             data: {
-                id: user.id,
-                username: user.username,
-                email: user.email,
-                role: user.role
+                id: updatedUser.id,
+                first_name: updatedUser.first_name,
+                last_name: updatedUser.last_name,
+                email: updatedUser.email,
+                role: updatedUser.role,
+                profile_image: updatedUser.profile_image,
+                phone: updatedUser.phone
             }
         });
     } catch (error) {
@@ -284,7 +309,7 @@ exports.updateProfile = async (req, res) => {
 exports.changePassword = async (req, res) => {
     try {
         const { currentPassword, newPassword } = req.body;
-        const user = await User.findById(req.user.id);
+        const user = await UserModels.findByEmail(req.user.email);
 
         if (!user) {
             return res.status(404).json({
@@ -303,9 +328,12 @@ exports.changePassword = async (req, res) => {
         }
 
         // Hash new password
-        const salt = await bcrypt.genSalt(10);
-        user.password = await bcrypt.hash(newPassword, salt);
-        await user.save();
+        const hashedPassword = await bcrypt.hash(newPassword, 12);
+        
+        // Update password in database
+        await knex.knex("users")
+            .where("id", user.id)
+            .update({ password: hashedPassword });
 
         res.status(200).json({
             success: true,
@@ -313,6 +341,32 @@ exports.changePassword = async (req, res) => {
         });
     } catch (error) {
         console.error(error);
+        res.status(500).json({
+            success: false,
+            message: "เกิดข้อผิดพลาดในระบบ กรุณาลองใหม่อีกครั้ง"
+        });
+    }
+};
+
+// @desc    Logout user
+// @route   POST /api/auth/logout
+// @access  Private
+exports.logout = async (req, res) => {
+    try {
+        const token = req.headers.authorization?.split(' ')[1];
+        const knex = require('../config/knex.config');
+        if (token) {
+            // Remove token from access_token table
+            await knex.knex("access_token")
+                .where({ token: token })
+                .del();
+        }
+        res.status(200).json({
+            success: true,
+            message: "ออกจากระบบสำเร็จ"
+        });
+    } catch (error) {
+        console.error('Logout error:', error);
         res.status(500).json({
             success: false,
             message: "เกิดข้อผิดพลาดในระบบ กรุณาลองใหม่อีกครั้ง"

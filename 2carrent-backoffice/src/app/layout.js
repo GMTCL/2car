@@ -4,16 +4,26 @@
 // import { Inter } from 'next/font/google'
 // import './globals.css'
 
-// const inter = Inter({ subsets: ['latin'] })
+import { AntdRegistry } from '@ant-design/nextjs-registry'
+import './globals.css'
 
-// export default function RootLayout({ children }) {
-//   return (
-//     <html lang="en">
-//       <body className={inter.className}>
-//         <AntdApp>
-//           {children}
-//         </AntdApp>
-//       </body>
-//     </html>
-//   )
-// }
+// Apply React 19 compatibility patch
+if (typeof window !== 'undefined') {
+  try {
+    require('@ant-design/v5-patch-for-react-19');
+  } catch (error) {
+    console.warn('Antd React 19 patch not available:', error.message);
+  }
+}
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body>
+        <AntdRegistry>
+          {children}
+        </AntdRegistry>
+      </body>
+    </html>
+  )
+}

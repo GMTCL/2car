@@ -94,6 +94,11 @@ HotDealModel.getAll = async (req, result) => {
             query = query.where('hot_deals.is_active', is_active);
         }
 
+        // Filter by current date to show only active deals
+        const now = new Date();
+        query = query.where('hot_deals.start_date', '<=', now)
+                     .where('hot_deals.end_date', '>=', now);
+
         const hot_deals = await query
             .orderBy('hot_deals.created_at', 'desc')
             .limit(parseInt(limit))

@@ -62,3 +62,27 @@ exports.checkCarAvailability = [
     },
 ];
 
+exports.updateStatus = [
+    (req, res) => {
+        Model.updateStatus(req, (err, data) => {
+            if (err) {
+                res.status(500).send({ status: false, msg: err.toString() });
+            } else {
+                res.status(200).send({ status: true, data });
+            }
+        });
+    },
+];
+
+exports.getBookingStats = [
+    (req, res) => {
+        Model.getBookingStats(req, (err, data) => {
+            if (err) {
+                res.status(500).send({ status: false, msg: err.toString() });
+            } else {
+                res.status(200).send({ status: true, data });
+            }
+        });
+    },
+];
+

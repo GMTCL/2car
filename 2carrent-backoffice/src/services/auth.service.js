@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/v1` || 'http://localhost:7200/api/v1';
+const API_URL = process.env.NEXT_PUBLIC_API_URL + "/api/v1" || 'http://localhost:7200/api/v1';
 
 // Create axios instance with default config
 const api = axios.create({
@@ -49,9 +49,17 @@ class AuthService {
         }
     }
 
-    logout() {
-        localStorage.removeItem('user');
-        delete api.defaults.headers.common['Authorization'];
+    async logout() {
+        try {
+            // Call logout API to remove token from server
+            await api.post('/auth/logout');
+        } catch (error) {
+            console.error('Logout API error:', error);
+        } finally {
+            // Always clear local storage and headers
+            localStorage.removeItem('user');
+            delete api.defaults.headers.common['Authorization'];
+        }
     }
 
     getCurrentUser() {

@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
+import { createGuestBooking, checkCarAvailability, calculateBookingPrice } from '../services/api';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
@@ -213,7 +214,7 @@ const Booking = () => {
     return newErrors;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     // ตรวจสอบข้อมูล
@@ -231,26 +232,57 @@ const Booking = () => {
     // แสดง loading
     setIsSubmitting(true);
 
-    // จำลองการส่งข้อมูล
-    setTimeout(() => {
+    try {
+      // ส่งข้อมูลการจองไปยัง API
+      const bookingData = {
+        first_name: formData.firstName,
+        last_name: formData.lastName,
+        phone_number: formData.phone,
+        id_card_number: formData.idNumber,
+        id_type: 'id_card',
+        pickup_time: '10:00:00', // Default time
+        return_time: '10:00:00', // Default time
+        pickup_location: 'กรุงเทพมหานคร', // Default location
+        car_model_id: parseInt(carId),
+        rental_start_date: pickupDate,
+        rental_end_date: returnDate,
+        addons: Object.keys(formData.addOns).filter(key => formData.addOns[key]).map(key => ({
+          type: key,
+          name: key === 'childSeat' ? 'Child Seat' : key,
+          price: key === 'childSeat' ? 300 : 0,
+          quantity: 1
+        })),
+        promotion_code: formData.promotionCode || null
+      };
+
+      const response = await createGuestBooking(bookingData);
+      
+      if (response.data.status) {
+        navigate('/booking-success', {
+          state: {
+            bookingRef: response.data.data.booking_code,
+            carName,
+            pickupDate,
+            returnDate,
+            totalDays,
+            totalPrice: response.data.data.total_price,
+            customerName: `${formData.firstName} ${formData.lastName}`,
+            customerEmail: formData.email,
+            customerPhone: formData.phone,
+            addOns: formData.addOns,
+            promotionApplied,
+            discount: response.data.data.discount || 0
+          }
+        });
+      } else {
+        alert('เกิดข้อผิดพลาดในการจอง: ' + response.data.msg);
+      }
+    } catch (error) {
+      console.error('Booking error:', error);
+      alert('เกิดข้อผิดพลาดในการจอง กรุณาลองใหม่อีกครั้ง');
+    } finally {
       setIsSubmitting(false);
-      navigate('/booking-success', {
-        state: {
-          bookingRef: 'B' + Math.floor(100000 + Math.random() * 900000),
-          carName,
-          pickupDate,
-          returnDate,
-          totalDays,
-          totalPrice: calculateTotal(),
-          customerName: `${formData.firstName} ${formData.lastName}`,
-          customerEmail: formData.email,
-          customerPhone: formData.phone,
-          addOns: formData.addOns,
-          promotionApplied,
-          discount
-        }
-      });
-    }, 1500);
+    }
   };
 
   return (

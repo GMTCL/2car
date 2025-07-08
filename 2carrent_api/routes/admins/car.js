@@ -4,6 +4,9 @@ var controller = require("../../controllers/admins/CarController");
 var { verifyToken } = require("../../middleware/auth");
 var { validateCreateCar, validateUpdateCar } = require("../../middleware/validators/carValidator");
 
+// Apply authentication middleware to all routes
+router.use(verifyToken);
+
 router.get("/", controller.getAll);
 router.get("/car_model/:car_model_id", controller.getByCarModel);
 router.get("/:car_id", controller.getById);

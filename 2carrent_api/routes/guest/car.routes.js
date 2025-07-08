@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const carController = require('../../controllers/guest/CarController');
 
-// Get all cars
+// Get all cars with query parameters
 router.get('/', carController.getAll);
 
 // Get car by category

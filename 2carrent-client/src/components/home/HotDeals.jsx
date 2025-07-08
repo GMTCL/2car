@@ -107,13 +107,41 @@ const HotDeals = () => {
       const response = await getHotDeals({ is_active: 1 });
       console.log('🔥 Full API Response:', response);
       
-      const deals = response.data?.data || [];
+      // Ensure we have a valid array of deals
+      let deals = [];
+      console.log('🔥 Response structure:', {
+        hasResponse: !!response,
+        hasData: !!response?.data,
+        hasSuccess: !!response?.data?.success,
+        dataType: typeof response?.data,
+        isDataArray: Array.isArray(response?.data),
+        dataDataType: typeof response?.data?.data,
+        isDataDataArray: Array.isArray(response?.data?.data)
+      });
+      
+      if (response?.data?.success && Array.isArray(response.data.data)) {
+        deals = response.data.data;
+        console.log('🔥 Using response.data.data (success case)');
+      } else if (Array.isArray(response?.data)) {
+        deals = response.data;
+        console.log('🔥 Using response.data (direct array)');
+      } else {
+        console.log('🔥 No valid deals data found, using empty array');
+        deals = [];
+      }
+      
       console.log('🔥 Raw deals data:', deals);
+      console.log('🔥 Raw deals data type:', typeof deals);
       console.log('🔥 Raw deals data (expanded):', JSON.stringify(deals, null, 2));
 
       // Filter only active deals (currently running)
       const now = dayjs();
       const activeDeals = deals.filter(deal => {
+        if (!deal || !deal.start_date || !deal.end_date) {
+          console.log('🔥 Invalid deal data:', deal);
+          return false;
+        }
+        
         const startDate = dayjs(deal.start_date);
         const endDate = dayjs(deal.end_date);
         const isActive = now.isAfter(startDate) && now.isBefore(endDate);

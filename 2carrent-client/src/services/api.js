@@ -2,13 +2,18 @@ import axios from "axios";
 
 // Create axios instance with default config
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:7200/api/v1";
-const IMAGE_BASE_URL = import.meta.env.VITE_IMAGE_BASE_URL || 'https://api.2carrent.com/public/';
+// Hardcode the API URL to fix the undefined issue
+const API_URL = "http://localhost:7200/api/v1";
+const IMAGE_BASE_URL = 'https://api.2carrent.com/public/';
+
+// Debug: Log the API URL to help troubleshoot
+console.log('🔧 API_URL:', API_URL);
+console.log('🔧 Using hardcoded API URL to fix undefined issue');
 
 
 const api = axios.create({
   baseURL: API_URL,
-  timeout: 30000,
+  timeout: 15000, // Reduce timeout to 15 seconds
   headers: {
     "Content-Type": "application/json",
   },
@@ -36,6 +41,8 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
+    console.error('API Error:', error.message);
+    
     if (error.code === "ERR_NETWORK") {
       console.error(
         "Network Error: Please check if the backend server is running"
@@ -43,20 +50,32 @@ api.interceptors.response.use(
       return Promise.reject({
         data: {
           status: false,
-          msg: "ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง",
+          msg: "ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต",
         },
       });
     }
+    
     if (error.code === "ECONNABORTED") {
       console.error("Request Timeout: Server is taking too long to respond");
       return Promise.reject({
         data: {
           status: false,
-          msg: "เซิร์ฟเวอร์ใช้เวลาตอบสนองนานเกินไป กรุณาลองใหม่อีกครั้ง",
+          msg: "การเชื่อมต่อใช้เวลานานเกินไป กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตและลองใหม่อีกครั้ง",
         },
       });
     }
-    return Promise.reject(error);
+    
+    // Handle server errors
+    if (error.response) {
+      return Promise.reject(error.response);
+    }
+    
+    return Promise.reject({
+      data: {
+        status: false,
+        msg: "เกิดข้อผิดพลาดที่ไม่คาดคิด กรุณาลองใหม่อีกครั้ง",
+      },
+    });
   }
 );
 
@@ -86,6 +105,12 @@ export const createBooking = (data) => api.post("/bookings", data);
 export const updateBooking = (id, data) => api.put(`/bookings/${id}`, data);
 export const deleteBooking = (id) => api.delete(`/bookings/${id}`);
 
+// Guest Booking API functions
+export const createGuestBooking = (data) => api.post("/guest/bookings/create", data);
+export const checkCarAvailability = (data) => api.post("/guest/bookings/check-availability", data);
+export const getBookingByCode = (code) => api.get(`/guest/bookings/${code}`);
+export const calculateBookingPrice = (data) => api.post("/guest/bookings/calculate-price", data);
+
 // Category API functions
 export const getAdminCategories = (params) =>
   api.get("/categories", { params });
@@ -95,8 +120,8 @@ export const updateCategory = (id, data) => api.put(`/categories/${id}`, data);
 export const deleteCategory = (id) => api.delete(`/categories/${id}`);
 
 // Car Model API functions
-export const getCarModels = (params) => api.get("/admins/car_model", { params });
-export const getCarModelById = (id) => api.get(`/admins/car_model/${id}`);
+export const getCarModels = (params) => api.get("/guest/cars", { params });
+export const getCarModelById = (id) => api.get(`/guest/cars/${id}`);
 export const createCarModel = (data) => api.post("/admins/car_model", data);
 export const updateCarModel = (id, data) => api.put(`/admins/car_model/${id}`, data);
 export const deleteCarModel = (id) => api.delete(`/admins/car_model/${id}`);
@@ -112,6 +137,7 @@ export const getConditionsNotIncluded = (params) => api.get('/rental-conditions/
 // Image API functions
 export const getImage = (path) => `${IMAGE_BASE_URL}${path}`;
 
-// Hot Deal API function
-export const getHotDeals = (params) => api.get("/admins/hot-deals", { params });
+// Hot Deal API functions
+export const getHotDeals = (params) => api.get("/guest/hot-deals", { params });
+export const getAdminHotDeals = (params) => api.get("/admins/hot-deals", { params });
 export default api;

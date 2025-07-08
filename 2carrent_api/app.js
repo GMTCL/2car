@@ -12,6 +12,7 @@ const morgan = require("morgan");
 var bodyParser = require("body-parser");
 const fileUpload = require("express-fileupload");
 const {verifyRole} = require("./middleware/role.js");
+const {verifyToken} = require("./middleware/auth.js");
 const path = require('path');
 require('dotenv').config()
 
@@ -37,8 +38,14 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(morgan("dev"));
 
-app.use("/public/car_model", express.static(path.join(__dirname, "public")));
-app.use("/public/car", express.static(path.join(__dirname, "public")));
+// Serve static files for images
+app.use("/public", express.static(path.join(__dirname, "public")));
+
+// Serve car_model images specifically
+app.use("/car_model", express.static(path.join(__dirname, "public/car_model")));
+
+// Serve category images specifically
+app.use("/category", express.static(path.join(__dirname, "public/category")));
 
 
 // Configure file upload
@@ -73,6 +80,8 @@ var admin_profile = require('./routes/admins/profile.routes')
 // Guest routes
 var guest_car = require('./routes/guest/car.routes');
 const guestCategoryRoutes = require('./routes/guest/category.routes');
+const guestHotDealRoutes = require('./routes/guest/hotdeal.routes');
+const guestBookingRoutes = require('./routes/guest/booking.routes');
 
 // Client/User routes
 var authRoutes = require('./routes/auth');
@@ -84,19 +93,21 @@ const packageRoutes = require('./routes/package/package.routes.js')
 // Admin API routes
 app.use('/api/v1/admins/location',verifyRole, admin_locarion);
 app.use('/api/v1/admins/booking',verifyRole, admin_booking);
-app.use('/api/v1/admins/categories',verifyRole, admin_categories);
-app.use('/api/v1/admins/car_model',verifyRole, admin_car_model);
+app.use('/api/v1/admins/categories', verifyToken, admin_categories);
+app.use('/api/v1/admins/car_model',verifyToken, admin_car_model);
 app.use('/api/v1/admin/menu', admin_menu)
 app.use('/api/v1/admin/role',verifyRole, admin_role)
 app.use('/api/v1/admins/profile',verifyRole, admin_profile)
 
-app.use('/api/v1/admins/car',verifyRole, admin_car);
+app.use('/api/v1/admins/car',verifyToken, admin_car);
 app.use('/api/v1/admins/hot-deals',verifyRole, admin_hot_deal);
 app.use('/api/v1/rental-conditions', rentalConditionRoutes);
 
 // Guest API routes
 app.use('/api/v1/guest/cars', guest_car);
 app.use('/api/v1/guest/categories', guestCategoryRoutes);
+app.use('/api/v1/guest/hot-deals', guestHotDealRoutes);
+app.use('/api/v1/guest/bookings', guestBookingRoutes);
 
 // Client/User API routes
 app.use('/api/v1/auth', authRoutes);

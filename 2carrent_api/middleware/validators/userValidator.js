@@ -28,7 +28,7 @@ const validateFields = (fields) => {
     }
 
     if (fields.includes('phone_number')) {
-        validations.push(body('phone')
+        validations.push(body('phone_number')
             .isLength({ min: 10, max: 10 })
             .withMessage('Phone number must be 10 digits.')
             .matches(/^[0-9]+$/).withMessage('Phone number must contain only digits.'));
@@ -169,18 +169,11 @@ const validateCreateBooking = [
     ...validateFields([
         'first_name',
         'last_name',
+        'phone_number',
         'id_card_number',
-        'id_card_expiry_date',
-        // 'driver_license_number',
-        'driver_license_expiry_date',
-        // 'phone_number',
-        'pickup_time',
-        'pickup_location',
         'car_model_id',
         'rental_start_date',
-        'rental_end_date',
-        // 'rental_days',
-        // 'rental_price_per_day'
+        'rental_end_date'
     ]),
     handleValidation,
 ];

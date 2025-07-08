@@ -18,10 +18,11 @@ import {
   FaPhoneAlt
 } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
+import { updateProfile as apiUpdateProfile } from '../services/api';
 
 const Profile = () => {
   const { t } = useTranslation();
-  const { currentUser, loading, updateProfile } = useAuth();
+  const { user, loading, setUser } = useAuth();
   const [activeTab, setActiveTab] = useState('profile');
   const [formData, setFormData] = useState({
     firstName: '',
@@ -75,16 +76,16 @@ const Profile = () => {
 
   // Set initial form data when user data is loaded
   useEffect(() => {
-    if (currentUser) {
-      const nameParts = currentUser.name?.split(' ') || ['', ''];
+    if (user) {
+      console.log('🔄 Setting form data from user:', user);
       setFormData({
-        firstName: nameParts[0] || '',
-        lastName: nameParts.slice(1).join(' ') || '',
-        email: currentUser.email || '',
-        phone: currentUser.phone || ''
+        firstName: user.first_name || '',
+        lastName: user.last_name || '',
+        email: user.email || '',
+        phone: user.phone || ''
       });
     }
-  }, [currentUser]);
+  }, [user]);
 
   if (loading) {
     return (
@@ -100,10 +101,10 @@ const Profile = () => {
     );
   }
 
-  // Comment out profile check
-  // if (!currentUser && !loading) {
-  //   return <Navigate to="/login" replace />;
-  // }
+  // Redirect to login if not authenticated
+  if (!user && !loading) {
+    return <Navigate to="/login" replace />;
+  }
 
   const handleProfileChange = (e) => {
     const { name, value } = e.target;
@@ -131,16 +132,29 @@ const Profile = () => {
   const handleProfileSubmit = async (e) => {
     e.preventDefault();
     try {
-      await updateProfile({
-        name: `${formData.firstName} ${formData.lastName}`.trim(),
-        email: formData.email,
+      console.log('🔄 Updating profile with data:', formData);
+      const response = await apiUpdateProfile({
+        first_name: formData.firstName,
+        last_name: formData.lastName,
         phone: formData.phone
       });
-      setMessage({ type: 'success', text: t('profile.messages.profileUpdateSuccess') });
-      setIsEditing(false);
-      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+      
+      if (response.data.success) {
+        // Update user in context
+        const updatedUser = { ...user, ...response.data.data };
+        setUser(updatedUser);
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+        
+        setMessage({ type: 'success', text: 'อัพเดตข้อมูลสำเร็จ' });
+        setIsEditing(false);
+        setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+      } else {
+        setMessage({ type: 'error', text: response.data.message || 'เกิดข้อผิดพลาดในการอัพเดต' });
+      }
     } catch (error) {
-      setMessage({ type: 'error', text: t('profile.messages.profileUpdateError') });
+      console.error('❌ Profile update error:', error);
+      setMessage({ type: 'error', text: error.response?.data?.message || 'เกิดข้อผิดพลาดในการอัพเดต' });
+      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
     }
   };
 
@@ -193,6 +207,19 @@ const Profile = () => {
     }
   };
 
+  // Get user display name
+  const getUserDisplayName = () => {
+    if (user?.first_name || user?.last_name) {
+      return `${user.first_name || ''} ${user.last_name || ''}`.trim();
+    }
+    return user?.email?.split('@')[0] || 'User';
+  };
+
+  const getUserInitial = () => {
+    const name = getUserDisplayName();
+    return name.charAt(0).toUpperCase();
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 pt-20 via-amber-50 to-yellow-50">
       <div className="max-w-6xl mx-auto pt-8 pb-12 px-4 sm:px-6 lg:px-8">
@@ -227,14 +254,19 @@ const Profile = () => {
               <div className="bg-gradient-to-r from-orange-500 to-amber-500 px-6 py-8 text-white text-center">
                 <div className="relative inline-block">
                   <div className="w-24 h-24 rounded-full bg-white bg-opacity-20 flex items-center justify-center mx-auto mb-4 text-4xl font-bold backdrop-blur-sm border-2 border-white border-opacity-30">
-                    {currentUser?.name?.charAt(0) || '?'}
+                    {getUserInitial()}
                   </div>
                   <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-green-400 rounded-full border-3 border-white flex items-center justify-center">
                     <div className="w-3 h-3 bg-white rounded-full"></div>
                   </div>
                 </div>
-                <h3 className="text-xl font-bold mb-1">{currentUser?.name || 'Guest'}</h3>
-                <p className="text-orange-100 text-sm">{currentUser?.email}</p>
+                <h3 className="text-xl font-bold mb-1">{getUserDisplayName()}</h3>
+                <p className="text-orange-100 text-sm">{user?.email}</p>
+                {user?.role && (
+                  <span className="inline-block mt-2 px-3 py-1 bg-white bg-opacity-20 rounded-full text-xs font-medium">
+                    {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+                  </span>
+                )}
               </div>
 
               {/* Navigation */}
@@ -293,7 +325,7 @@ const Profile = () => {
                           : 'bg-gradient-to-r from-orange-500 to-amber-500 text-white hover:from-orange-600 hover:to-amber-600 shadow-md hover:shadow-lg'
                         }`}
                     >
-                      {isEditing ? t('profile.personalInfo.cancelButton') : t('profile.personalInfo.editButton')}
+                      {isEditing ? 'ยกเลิก' : 'แก้ไข'}
                     </button>
                   </div>
 
@@ -302,7 +334,7 @@ const Profile = () => {
                       <div className="space-y-2">
                         <label className="flex items-center text-sm font-semibold text-gray-700">
                           <FaUser className="mr-2 text-orange-500" />
-                          {t('profile.personalInfo.firstName')}
+                          ชื่อ
                         </label>
                         <input
                           type="text"
@@ -320,7 +352,7 @@ const Profile = () => {
                       <div className="space-y-2">
                         <label className="flex items-center text-sm font-semibold text-gray-700">
                           <FaUser className="mr-2 text-orange-500" />
-                          {t('profile.personalInfo.lastName')}
+                          นามสกุล
                         </label>
                         <input
                           type="text"
@@ -339,25 +371,22 @@ const Profile = () => {
                     <div className="space-y-2">
                       <label className="flex items-center text-sm font-semibold text-gray-700">
                         <FaEnvelope className="mr-2 text-orange-500" />
-                        {t('profile.personalInfo.email')}
+                        อีเมล
                       </label>
                       <input
                         type="email"
                         name="email"
                         value={formData.email}
-                        onChange={handleProfileChange}
-                        disabled={!isEditing}
-                        className={`w-full px-4 py-3 border-2 rounded-lg transition-all duration-200 ${!isEditing
-                            ? 'bg-gray-50 border-gray-200 text-gray-600'
-                            : 'border-gray-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 focus:outline-none'
-                          }`}
+                        disabled={true} // Email should not be editable
+                        className="w-full px-4 py-3 border-2 rounded-lg bg-gray-50 border-gray-200 text-gray-600"
                       />
+                      <p className="text-xs text-gray-500">อีเมลไม่สามารถแก้ไขได้</p>
                     </div>
 
                     <div className="space-y-2">
                       <label className="flex items-center text-sm font-semibold text-gray-700">
-                        <FaPhoneAlt className="mr-2 text-orange-500" />
-                        {t('profile.personalInfo.phone')}
+                        <FaPhone className="mr-2 text-orange-500" />
+                        เบอร์โทรศัพท์
                       </label>
                       <input
                         type="tel"
@@ -365,6 +394,7 @@ const Profile = () => {
                         value={formData.phone}
                         onChange={handleProfileChange}
                         disabled={!isEditing}
+                        placeholder="0812345678"
                         className={`w-full px-4 py-3 border-2 rounded-lg transition-all duration-200 ${!isEditing
                             ? 'bg-gray-50 border-gray-200 text-gray-600'
                             : 'border-gray-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 focus:outline-none'
@@ -378,7 +408,7 @@ const Profile = () => {
                           type="submit"
                           className="bg-gradient-to-r from-orange-500 to-amber-500 text-white px-8 py-3 rounded-lg font-medium hover:from-orange-600 hover:to-amber-600 transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105"
                         >
-                          {t('profile.personalInfo.saveButton')}
+                          บันทึกข้อมูล
                         </button>
                       </div>
                     )}

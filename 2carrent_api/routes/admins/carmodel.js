@@ -3,6 +3,9 @@ var router = express.Router();
 var controller = require("../../controllers/admins/CarModelController");
 var { verifyToken } = require("../../middleware/auth");
 
+// Apply authentication middleware to all routes
+router.use(verifyToken);
+
 router.get("/", controller.getAll);
 router.get("/category/:category_id", controller.getByCategory); // Add this new route
 

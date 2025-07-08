@@ -1,7 +1,7 @@
 const CategoryModel = function () { };
 const knex = require("../../config/knex.config");
 const table = "categories"
-const baseUrl = process.env.BASE_IMG || '';
+const baseUrl = process.env.BASE_IMG || 'http://localhost:7200';
 
 // Create new category
 CategoryModel.create = async (req, result) => {
@@ -99,7 +99,7 @@ CategoryModel.delete = async (req, result) => {
         
         console.log('Model delete - Input:', { category_id });
         
-        const [deleted] = await knex.knex(table)
+        const deleted = await knex.knex(table)
             .where({ category_id, is_deleted: 0 })
             .update({ 
                 is_deleted: 1,

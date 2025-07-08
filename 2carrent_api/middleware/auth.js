@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 require('dotenv').config();
 
-const verifyToken = (req, res, next) => {
+const verifyToken = async (req, res, next) => {
     try {
         // Get token from header
         const token = req.headers.authorization?.split(' ')[1];
@@ -13,12 +13,25 @@ const verifyToken = (req, res, next) => {
             });
         }
 
-        // Verify token
+        // Check if token exists in access_token table
+        const knex = require("../config/knex.config");
+        const tokenRecord = await knex.knex("access_token")
+            .where({ token: token })
+            .first();
+
+        if (!tokenRecord) {
+            return res.status(401).json({
+                success: false,
+                message: "โทเค็นไม่ถูกต้องหรือหมดอายุ"
+            });
+        }
+
+        // Verify JWT token
         const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key');
         req.user = decoded;
         next();
     } catch (error) {
-        console.error(error);
+        console.error('Token verification error:', error);
         res.status(401).json({
             success: false,
             message: "โทเค็นไม่ถูกต้องหรือหมดอายุ"

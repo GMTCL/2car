@@ -120,13 +120,25 @@ export default function Page() {
 
     const onGetCategory = async () => {
         try {
+            console.log('Fetching categories...');
             const response = await serviceGetCategoryAll()
+            console.log('Categories response:', response);
             const { data, status } = response.data
+            console.log('Categories data:', data);
+            console.log('Categories status:', status);
             if (status) {
                 setCategoryData(data)
+            } else {
+                console.error('Categories API returned false status');
             }
         } catch (error) {
-            console.log(error);
+            console.error('Error fetching categories:', error);
+            console.error('Error details:', {
+                message: error.message,
+                response: error.response?.data,
+                status: error.response?.status,
+                statusText: error.response?.statusText
+            });
         }
     }
 

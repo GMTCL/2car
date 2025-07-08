@@ -55,18 +55,46 @@ export const serviceCreateCarModel = async (body) => {
 
 export const serviceUpdateCarModel = async (body, car_model_id) => {
     const formData = new FormData();
-    for (const key in body) {
-        formData.append(key, body[key]);
+    
+    // Add basic fields
+    formData.append("car_model_name", body.car_model_name);
+    formData.append("price_per_day", body.price_per_day);
+    formData.append("is_active", body.is_active);
+    formData.append("category_id", body.category_id);
+
+    // Add image if exists
+    if (body.image && body.image instanceof File) {
+        formData.append("image", body.image);
     }
+
+    // Add multiple images if exists
+    if (Array.isArray(body.imageMuti)) {
+        body.imageMuti.forEach((img, idx) => {
+            if (img && img instanceof File) {
+                formData.append("imageMuti", img);
+            }
+        });
+    }
+
     try {
         const response = await axios.patch(`admins/car_model/${car_model_id}`, formData, {
             headers: {
-                'Content-Type': 'multipart/form-data',
-            },
+                'Accept': 'application/json'
+            }
         });
         return response;
     } catch (error) {
-        console.error('Error updating car model:', error);
+        console.log('=== Update CarModel Error Details ===');
+        if (error.response) {
+            console.log('Status:', error.response.status);
+            console.log('Data:', error.response.data);
+            console.log('Headers:', error.response.headers);
+        } else if (error.request) {
+            console.log('Request:', error.request);
+        } else {
+            console.log('Error Message:', error.message);
+        }
+        console.log('=====================================');
         throw error;
     }
 }

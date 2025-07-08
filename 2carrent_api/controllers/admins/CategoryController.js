@@ -21,9 +21,10 @@ exports.create = [
                     fs.mkdirSync(uploadDir, { recursive: true });
                 }
 
-                // Generate unique filename
+                // Generate unique filename with sanitized name
                 const timestamp = new Date().getTime();
-                const filename = `${timestamp}_${file.name}`;
+                const originalName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_'); // Sanitize filename
+                const filename = `${timestamp}_${originalName}`;
                 const savepath = `/category/${filename}`;
                 const fullPath = path.join(__dirname, '../../public', savepath);
 
@@ -123,9 +124,10 @@ exports.update = [
                     fs.mkdirSync(uploadDir, { recursive: true });
                 }
 
-                // Generate unique filename
+                // Generate unique filename with sanitized name
                 const timestamp = new Date().getTime();
-                const filename = `${timestamp}_${file.name}`;
+                const originalName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_'); // Sanitize filename
+                const filename = `${timestamp}_${originalName}`;
                 const savepath = `/category/${filename}`;
                 const fullPath = path.join(__dirname, '../../public', savepath);
 

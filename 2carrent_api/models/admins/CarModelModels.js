@@ -1,7 +1,7 @@
 const CarModelModel = function () { };
 const knex = require("../../config/knex.config");
 const table = "car_models"
-const baseUrl = process.env.BASE_IMG || '';
+const baseUrl = process.env.BASE_IMG || 'http://localhost:7200';
 
 // Create new CarModel
 CarModelModel.create = async (req, result) => {
@@ -32,12 +32,13 @@ CarModelModel.create = async (req, result) => {
 // Get all car_models with pagination
 CarModelModel.getAll = async (req, result) => {
     try {
-        const { page, limit, search, all } = req.query;
+        const { page, limit, search, all, category_id, is_active, priceRange } = req.query;
 
         let col = [
             "car_models.*",
             "categories.category_name",
             knex.knex.raw(`IF(car_models.cover_image IS NOT NULL AND car_models.cover_image != '', CONCAT('${baseUrl}', car_models.cover_image), NULL) AS cover_image`),
+            knex.knex.raw(`IF(car_models.image_path IS NOT NULL AND car_models.image_path != '', car_models.image_path, NULL) AS image_path`),
             knex.knex.raw("COUNT(*) OVER() as total_records")
         ];
 
@@ -52,6 +53,24 @@ CarModelModel.getAll = async (req, result) => {
                 this.where('car_model_name', 'LIKE', `%${search}%`)
                     .orWhere('categories.category_name', 'LIKE', `%${search}%`);
             });
+        }
+
+        // Add category filter
+        if (category_id) {
+            query = query.where('car_models.category_id', category_id);
+        }
+
+        // Add active status filter
+        if (is_active !== undefined) {
+            query = query.where('car_models.is_active', is_active);
+        }
+
+        // Add price range filter
+        if (priceRange && Array.isArray(priceRange) && priceRange.length === 2) {
+            const [minPrice, maxPrice] = priceRange;
+            if (minPrice !== undefined && maxPrice !== undefined) {
+                query = query.whereBetween('car_models.price_per_day', [minPrice, maxPrice]);
+            }
         }
 
         // If all=true, return all records without pagination
@@ -85,6 +104,19 @@ CarModelModel.getAll = async (req, result) => {
         // Clean up results by removing window function columns
         const cleanModels = car_models.map(model => {
             const { total_records, ...cleanModel } = model;
+            
+            // Parse image_path if it exists
+            if (cleanModel.image_path) {
+                try {
+                    cleanModel.image_path = JSON.parse(cleanModel.image_path);
+                } catch (e) {
+                    // If not JSON, treat as single image
+                    cleanModel.image_path = [cleanModel.image_path];
+                }
+            } else {
+                cleanModel.image_path = [];
+            }
+            
             return cleanModel;
         });
 
@@ -129,7 +161,7 @@ CarModelModel.getById = async (req, result) => {
 CarModelModel.update = async (req, result) => {
     try {
         const { car_model_id } = req.params;
-        const { car_model_name, price_per_day, is_active, category_id, cover_image } = req.body;
+        const { car_model_name, price_per_day, is_active, category_id, cover_image, image_path } = req.body;
         const body = {
             car_model_name,
             price_per_day,
@@ -137,6 +169,10 @@ CarModelModel.update = async (req, result) => {
         };
         body.is_active = is_active;
         if (cover_image) body.cover_image = cover_image;
+        if (image_path) body.image_path = image_path;
+        
+        console.log('Updating car model with body:', body);
+        
         const updated = await knex.knex(table)
             .where({ car_model_id, is_deleted: 0 })
             .update(body);
@@ -146,6 +182,7 @@ CarModelModel.update = async (req, result) => {
         }
         result(null, { car_model_id, ...body });
     } catch (error) {
+        console.error('Update error:', error);
         result(error.message, null);
     }
 };

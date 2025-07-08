@@ -556,7 +556,8 @@
         "freeCancellation": "24小时内免费取消"
       },
       "validation": {
-        "completeInfo": "请填写所有必填信息"
+        "completeInfo": "请填写所有必填信息",
+        "loginRequired": "请先登录再进行预订"
       }
     },
     "branches": {

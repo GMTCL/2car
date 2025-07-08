@@ -5,6 +5,7 @@ import { Navigation } from '@/components/Navbar'
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { Card, Statistic, Table, Calendar, Badge, Progress, Spin, Empty, DatePicker } from 'antd';
 import { Column, Pie } from '@ant-design/plots';
+import ChartErrorBoundary from '@/components/ChartErrorBoundary';
 import {
     CarOutlined,
     DollarOutlined,
@@ -171,9 +172,7 @@ export default function DashboardPage() {
         data: data.revenueByDate,
         xField: 'date',
         yField: 'revenue',
-        seriesField: 'date',
-        colorField: 'date',
-        color: ['#6366F1'],
+        color: '#6366F1',
         meta: {
             revenue: {
                 alias: 'รายได้ (บาท)',
@@ -184,21 +183,14 @@ export default function DashboardPage() {
                 formatter: (value) => moment(value).format('DD/MM/YYYY'),
             },
         },
-        tooltip: {
-            customContent: (title, items) => {
-                return (
-                    <div className="custom-tooltip">
-                        <div className="tooltip-title">{moment(title).format('DD/MM/YYYY')}</div>
-                        <div className="tooltip-value">
-                            รายได้: {items[0]?.data?.revenue.toLocaleString()} บาท
-                        </div>
-                    </div>
-                );
-            },
-        },
         xAxis: {
             label: {
                 formatter: (text) => moment(text).format('DD/MM'),
+            },
+        },
+        yAxis: {
+            label: {
+                formatter: (value) => `${(value / 1000).toFixed(0)}K`,
             },
         },
     };
@@ -211,25 +203,17 @@ export default function DashboardPage() {
         label: {
             type: 'outer',
             content: '{name} {percentage}',
-            style: {
-                fontSize: 14,
-                textAlign: 'center',
-            },
         },
         legend: {
             position: 'bottom',
         },
-        interactions: [
-            {
-                type: 'element-active',
-            },
-        ],
     };
 
     if (loading) {
         return (
             <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255, 255, 255, 0.8)' }}>
-                <Spin size="large" tip="กำลังโหลดข้อมูล..." />
+                <Spin size="large" />
+                <div style={{ marginTop: 16, fontSize: 16 }}>กำลังโหลดข้อมูล...</div>
             </div>
         );
     }
@@ -330,7 +314,9 @@ export default function DashboardPage() {
                                     {/* Revenue Chart */}
                                     <Card title="รายได้" className="h-80">
                                         {data.revenueByDate.length > 0 ? (
-                                            <Column {...revenueConfig} />
+                                            <ChartErrorBoundary>
+                                                <Column {...revenueConfig} />
+                                            </ChartErrorBoundary>
                                         ) : (
                                             <Empty description="ไม่มีข้อมูลรายได้" />
                                         )}
@@ -356,7 +342,9 @@ export default function DashboardPage() {
                                     {/* Pie Chart */}
                                     <Card title="การจองตามประเภทรถ" className="h-80">
                                         {data.bookingsByCarType.length > 0 ? (
-                                            <Pie {...pieConfig} />
+                                            <ChartErrorBoundary>
+                                                <Pie {...pieConfig} />
+                                            </ChartErrorBoundary>
                                         ) : (
                                             <Empty description="ไม่มีข้อมูลการจอง" />
                                         )}

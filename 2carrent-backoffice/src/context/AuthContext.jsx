@@ -17,16 +17,10 @@ export const AuthProvider = ({ children }) => {
     }, []);
 
     useEffect(() => {
-  const storedUser = localStorage.getItem("user");
-  if (storedUser) {
-    setUser(JSON.parse(storedUser));
-  }
-}, []);
-    // useEffect(() => {
-    //     if (!loading) {
-    //         handleRouteProtection();
-    //     }
-    // }, [loading, user, pathname]);
+        if (!loading) {
+            handleRouteProtection();
+        }
+    }, [loading, user, pathname]);
 
     const checkAuthStatus = async () => {
         try {
@@ -61,9 +55,7 @@ export const AuthProvider = ({ children }) => {
 
     const handleRouteProtection = () => {
         const isLoginPage = pathname === '/login';
-         console.log(">>>>>>>>>>>>>>>>>>>>>>");
-         console.log(user);
-         
+        
         if (!user && !isLoginPage) {
             // User is not authenticated and trying to access protected route
             router.push('/login');
@@ -75,12 +67,12 @@ export const AuthProvider = ({ children }) => {
 
     const login = async (email, password) => {
         try {
-            // setLoading(true);
+            setLoading(true);
             const response = await authService.login(email, password);
             
             if (response.success) {
                 setUser(response.data);
-                // router.push('/dashboard');
+                router.push('/dashboard');
                 return { success: true };
             } else {
                 return { success: false, message: response.message };
@@ -90,14 +82,15 @@ export const AuthProvider = ({ children }) => {
                 success: false, 
                 message: error.message || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ'
             };
+        } finally {
+            setLoading(false);
         }
     };
 
-    const logout = () => {
-        authService.logout();
+    const logout = async () => {
+        await authService.logout();
         setUser(null);
         router.push('/login');
-         handleRouteProtection();
     };
 
     const value = {

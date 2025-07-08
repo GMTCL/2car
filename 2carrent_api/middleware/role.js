@@ -5,7 +5,16 @@ const knex = require("../config/knex.config");
 
 
 const verifyRole = async (req, res, next) => {
+  try {
   const token = req.headers.authorization?.split(' ')[1];
+    
+    if (!token) {
+      return res.status(401).json({
+        success: false,
+        message: "กรุณาเข้าสู่ระบบ"
+      });
+    }
+
   const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key');
   req.user = decoded;
   const upperText = req.user.role.toUpperCase();
@@ -30,13 +39,20 @@ const verifyRole = async (req, res, next) => {
   // });
   // console.log("data", data);
   // console.log("permission", req.user.permission);
-  const path = req.headers.authorization?.split(' ')[2];
 
+    // Use the actual request path instead of trying to extract from authorization header
+    const path = req.originalUrl.replace('/api/v1/', '');
 
   let data = await knex.knex("menus").where({
     href: path
   })
 
+    if (!data || data.length === 0) {
+      return res.status(403).json({
+        success: false,
+        message: "ไม่พบข้อมูลเมนูสำหรับเส้นทางนี้"
+      });
+    }
 
   const menuId = data[0].id;
   
@@ -53,9 +69,16 @@ const verifyRole = async (req, res, next) => {
   if (filtered.length > 0) {
     next()
   } else {
-    res.status(200).json({
+      res.status(403).json({
+        success: false,
+        message: "role ของคุณไม่มีสิทธิเข้าถึง"
+      });
+    }
+  } catch (error) {
+    console.error('Role verification error:', error);
+    return res.status(401).json({
       success: false,
-      message: "role ของคุณไม่สิทธิเข้าถึง"
+      message: "โทเค็นไม่ถูกต้องหรือหมดอายุ"
     });
   }
 

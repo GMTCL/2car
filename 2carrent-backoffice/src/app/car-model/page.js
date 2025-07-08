@@ -79,8 +79,8 @@ export default function Page() {
                 price_per_day: parseFloat(formData.price_per_day),
                 is_active: parseInt(formData.is_active),
                 category_id: formData.category_id,
-                image: fileList[0] ? fileList[0] : "",
-                imageMuti: fileMuti
+                image: fileList[0] && fileList[0] instanceof File ? fileList[0] : null,
+                imageMuti: fileMuti.filter(file => file instanceof File)
             }
             let response;
             if (isEditing) {

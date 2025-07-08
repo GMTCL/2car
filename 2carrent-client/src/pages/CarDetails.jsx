@@ -8,8 +8,8 @@ import {
   getConditionsNotIncluded,
   getImage,
 } from "../services/api";
-import { getCarGalleryImages } from "../data/mockImg";
 import { getCarSpecifications } from "../data/CarDetail";
+import { useAuth } from "../context/AuthContext";
 import {
   FaGasPump,
   FaUsers,
@@ -43,6 +43,7 @@ const CarDetail = () => {
   const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [car, setCar] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -57,7 +58,6 @@ const CarDetail = () => {
   const [showImageModal, setShowImageModal] = useState(false);
   const [includedConditions, setIncludedConditions] = useState([]);
   const [notIncludedConditions, setNotIncludedConditions] = useState([]);
-  const [carsData, setCarsData] = useState(); // State to hold car data
   const [rawCarData, setRawCarData] = useState(null); // State to hold raw car data
 
 
@@ -214,6 +214,13 @@ const CarDetail = () => {
   }, []);
 
   const handleBooking = () => {
+    // ตรวจสอบสถานะการล็อกอิน
+    if (!user) {
+      alert(t("carDetails.booking.validation.loginRequired"));
+      navigate("/login");
+      return;
+    }
+
     if (
       !pickupDate ||
       !returnDate ||

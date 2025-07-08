@@ -7,6 +7,10 @@ export default defineConfig({
   plugins: [react(),
   tailwindcss(),
   ],
+  define: {
+    'import.meta.env.VITE_API_URL': JSON.stringify('http://localhost:7200/api/v1'),
+    'import.meta.env.VITE_IMAGE_BASE_URL': JSON.stringify('https://api.2carrent.com/public/'),
+  },
   build: {
     chunkSizeWarningLimit: 1000,
     rollupOptions: {

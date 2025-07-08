@@ -16,9 +16,15 @@ HotDealController.create = async (req, res) => {
 HotDealController.getAll = async (req, res) => {
     HotDealModel.getAll(req, (error, data) => {
         if (error) {
-            return res.status(400).json({ error });
+            return res.status(400).json({ 
+                success: false, 
+                message: error 
+            });
         }
-        res.json(data);
+        res.json({
+            success: true,
+            data: data
+        });
     });
 };
 
@@ -26,9 +32,15 @@ HotDealController.getAll = async (req, res) => {
 HotDealController.getById = async (req, res) => {
     HotDealModel.getById(req, (error, data) => {
         if (error) {
-            return res.status(404).json({ error });
+            return res.status(404).json({ 
+                success: false, 
+                message: error 
+            });
         }
-        res.json(data);
+        res.json({
+            success: true,
+            data: data
+        });
     });
 };
 

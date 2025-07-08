@@ -4,18 +4,16 @@ import { useState, useEffect } from 'react';
 import { Spin, message } from 'antd';
 import { useAuth } from '@/context/AuthContext';
 import LoadingSpinner from '@/components/LoadingSpinner';
-import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
     const { login, user, loading: authLoading } = useAuth();
     const [formData, setFormData] = useState({
-        email: '',
+        email: '',  
         password: ''
     });
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
 
-     const router = useRouter();
     // ถ้า login แล้ว redirect ไป dashboard ทันที
     useEffect(() => {
         if (user) {
@@ -35,29 +33,25 @@ export default function LoginPage() {
         e.preventDefault();
         setError('');
         setLoading(true);
-
+    
         try {
             console.log('formData', formData);
             console.log('email', formData.email);
             console.log('password', formData.password);
-
+            
             const result = await login(formData.email, formData.password);
-           console.log(result);
-           
+            
             if (result.success) {
-                  router.push('/dashboard');
                 message.success('เข้าสู่ระบบสำเร็จ');
-                
                 // Redirect will be handled by AuthProvider
             } else {
-
-                setLoading(false);
                 setError(result.message || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ');
             }
         } catch (error) {
-            setLoading(false);
             setError(error.message || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ');
             console.log("Error:", error);
+        } finally {
+            setLoading(false);
         }
     };
 

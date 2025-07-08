@@ -18,7 +18,7 @@ const generateBookingCode = (locationId) => {
     }
 
     const locationPart = locationId.toString().padStart(2, '0');
-    const bookingCode = `${locationPart}${year}${month}${day}${randomPart}`;
+    const bookingCode = `BK${locationPart}${year}${month}${day}${randomPart}`;
 
     return bookingCode;
 };
@@ -86,6 +86,9 @@ BookingModel.create = async (req, result) => {
         body.id_type = id_type
         body.price_per_day = price_per_day
         body.status = 0
+
+        // Generate booking code
+        body.booking_code = generateBookingCode(location_id);
 
         const res = await knex.knex(table).insert(body);
         result(null, {
@@ -199,12 +202,11 @@ BookingModel.create = async (req, result) => {
 
 BookingModel.getAll = async (req, result) => {
     try {
-        const { page = 1, limit = 10, search } = req.query;
+        const { page = 1, limit = 10, search, status } = req.query;
         const offset = (page - 1) * limit;
 
         let col = [
             "bookings.*",
-            "cars.car_id",
             "car_models.car_model_name",
             "car_models.price_per_day",
             knex.knex.raw("CONCAT(first_name, ' ', last_name) as full_name")
@@ -212,15 +214,20 @@ BookingModel.getAll = async (req, result) => {
 
         let query = knex.knex(table)
             .select(col)
-            .leftJoin('cars', 'bookings.car_id', 'cars.car_id')
-            .leftJoin('car_models', 'cars.car_model_id', 'car_models.car_model_id');
+            .leftJoin('car_models', 'bookings.car_model_id', 'car_models.car_model_id');
 
         // Add search condition for full name or booking code
         if (search) {
             query = query.where(function () {
                 this.whereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", [`%${search}%`])
-                    .orWhere('booking_code', 'LIKE', `%${search}%`);
+                    .orWhereRaw("COALESCE(booking_code, '') LIKE ?", [`%${search}%`])
+                    .orWhere('phone_number', 'LIKE', `%${search}%`);
             });
+        }
+
+        // Filter by status
+        if (status) {
+            query = query.where('bookings.status', status);
         }
 
         // Get total count for pagination
@@ -231,6 +238,13 @@ BookingModel.getAll = async (req, result) => {
             .orderBy('bookings.created_at', 'desc')
             .limit(limit)
             .offset(offset);
+
+        // Get addons for each booking (skip for now until table is created)
+        for (let booking of bookings) {
+            // const addons = await knex.knex("booking_addons")
+            //     .where("booking_id", booking.booking_id);
+            booking.addons = [];
+        }
 
         result(null, {
             data: bookings,
@@ -251,16 +265,19 @@ BookingModel.getById = async (req, result) => {
         const { booking_id } = req.params;
         let col = [
             "bookings.*",
+            "car_models.car_model_name",
+            "car_models.price_per_day"
         ];
-        const CarModel = await knex.knex(table)
+        const booking = await knex.knex(table)
             .select(col)
+            .leftJoin('car_models', 'bookings.car_model_id', 'car_models.car_model_id')
             .where({ booking_id })
             .first();
-        if (!CarModel) {
-            result('CarModel not found', null);
+        if (!booking) {
+            result('Booking not found', null);
             return;
         }
-        result(null, CarModel);
+        result(null, booking);
     } catch (error) {
         result(error.message, null);
     }
@@ -271,15 +288,18 @@ BookingModel.getByCarId = async (req, result) => {
         const { car_id } = req.params;
         let col = [
             "bookings.*",
+            "car_models.car_model_name",
+            "car_models.price_per_day"
         ];
-        const CarModel = await knex.knex(table)
+        const bookings = await knex.knex(table)
             .select(col)
-            .where({ car_id })
-        if (!CarModel) {
-            result('CarModel not found', null);
+            .leftJoin('car_models', 'bookings.car_model_id', 'car_models.car_model_id')
+            .where({ car_id });
+        if (!bookings || bookings.length === 0) {
+            result('No bookings found for this car', null);
             return;
         }
-        result(null, CarModel);
+        result(null, bookings);
     } catch (error) {
         result(error.message, null);
     }
@@ -371,6 +391,92 @@ BookingModel.checkCarAvailability = async (req, result) => {
         });
     } catch (error) {
         console.error('Error in checkCarAvailability:', error);
+        result(error.message, null);
+    }
+};
+
+BookingModel.updateStatus = async (req, result) => {
+    try {
+        const { booking_id } = req.params;
+        const { status } = req.body;
+
+        if (!status) {
+            throw new Error('Status is required');
+        }
+
+        const updated = await knex.knex(table)
+            .where("booking_id", booking_id)
+            .update({ status });
+
+        if (updated === 0) {
+            throw new Error('Booking not found');
+        }
+
+        result(null, { message: 'Booking status updated successfully' });
+    } catch (error) {
+        result(error.message, null);
+    }
+};
+
+BookingModel.getBookingStats = async (req, result) => {
+    try {
+        const { period = 'month' } = req.query;
+        
+        let dateFilter;
+        const now = new Date();
+        
+        switch (period) {
+            case 'week':
+                dateFilter = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                break;
+            case 'month':
+                dateFilter = new Date(now.getFullYear(), now.getMonth(), 1);
+                break;
+            case 'year':
+                dateFilter = new Date(now.getFullYear(), 0, 1);
+                break;
+            default:
+                dateFilter = new Date(now.getFullYear(), now.getMonth(), 1);
+        }
+
+        // Total bookings
+        const [{ total_bookings }] = await knex.knex(table)
+            .where('created_at', '>=', dateFilter)
+            .count('* as total_bookings');
+
+        // Total revenue
+        const [{ total_revenue }] = await knex.knex(table)
+            .where('created_at', '>=', dateFilter)
+            .sum('total_price as total_revenue');
+
+        // Status breakdown
+        const statusBreakdown = await knex.knex(table)
+            .select('status')
+            .count('* as count')
+            .where('created_at', '>=', dateFilter)
+            .groupBy('status');
+
+        // Recent bookings
+        const recentBookings = await knex.knex(table)
+            .select([
+                'booking_id',
+                'booking_code',
+                'first_name',
+                'last_name',
+                'total_price',
+                'status',
+                'created_at'
+            ])
+            .orderBy('created_at', 'desc')
+            .limit(5);
+
+        result(null, {
+            total_bookings: parseInt(total_bookings),
+            total_revenue: parseFloat(total_revenue || 0),
+            status_breakdown: statusBreakdown,
+            recent_bookings: recentBookings
+        });
+    } catch (error) {
         result(error.message, null);
     }
 };

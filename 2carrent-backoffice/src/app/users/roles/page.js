@@ -8,9 +8,8 @@ import { Navigation } from '@/components/Navbar';
 import { Table, Button, Space, Popconfirm, App, Modal, Form, Input, Select, DatePicker, Checkbox } from 'antd';
 import dayjs from 'dayjs';
 import { ShieldCheckIcon } from 'lucide-react';
-import api from '@/services/axios';
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:7200/api/v1';
-import { useAuth } from '@/context/AuthContext';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.2carrent.com/api/v1';
+
 
 export default function Roles() {
     const router = useRouter();
@@ -28,7 +27,6 @@ export default function Roles() {
     const [permissionForm] = Form.useForm();
     const [modalLoading, setModalLoading] = useState(false);
     const [permissions, setPermissions] = useState({});
-    const { logout, user } = useAuth();
     const permissionTypes = [
         { key: 1, label: "ดู" },
         { key: 2, label: "เพิ่ม" },
@@ -41,35 +39,32 @@ export default function Roles() {
     }, []);
 
     const fetchStaff = async () => {
-        const data = await api.get("/admin/role")
-        setRole(data.data.data);
-
-        // try {
-        //     const response = await fetch(API_URL +'/api/v1/admin/role', {
-        //         method: 'get',
-        //         headers: {
-        //             'Content-Type': 'application/json'
-        //         },
-        //     });
-        //     if (!response.ok) {
-        //         throw new Error('Failed to fetch role data');
-        //     }
-        //     const resp = await response.json();
-        //     if (resp.status) {
-        //         setRole(resp.data);
-        //     } else {
-        //         message.error('เกิดข้อผิดพลาดในการดึงข้อมูลบทบาท');
-        //     }
-        // } catch (error) {
-        //     message.error('เกิดข้อผิดพลาดในการดึงข้อมูลบทบาท');
-        // } finally {
-        //     setLoading(false);
-        // }
+        try {
+            const response = await fetch(API_URL +'/api/v1/admin/role', {
+                method: 'get',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+            });
+            if (!response.ok) {
+                throw new Error('Failed to fetch role data');
+            }
+            const resp = await response.json();
+            if (resp.status) {
+                setRole(resp.data);
+            } else {
+                message.error('เกิดข้อผิดพลาดในการดึงข้อมูลบทบาท');
+            }
+        } catch (error) {
+            message.error('เกิดข้อผิดพลาดในการดึงข้อมูลบทบาท');
+        } finally {
+            setLoading(false);
+        }
     };
 
     const fetchMenu = async (id) => {
         try {
-            const response = await fetch(API_URL + '/api/v1/admin/menu/' + id, {
+            const response = await fetch(API_URL +'/api/v1/admin/menu/' + id, {
                 method: 'get',
                 headers: {
                     'Content-Type': 'application/json'
@@ -150,32 +145,27 @@ export default function Roles() {
     const handleAddSubmit = async (values) => {
         setModalLoading(true);
         try {
-            const response = await api.post("/admin/role", {
-                name: values.name,
-                name_th: values.name_th
-            })
             // Simulate API call
-            // const response = await fetch(API_URL + '/api/v1/admin/role', {
-            //     method: 'POST',
-            //     headers: {
-            //         'Content-Type': 'application/json'
-            //     },
-            //     body: JSON.stringify({
-            //         name: values.name,
-            //         name_th: values.name_th
-            //     })
-            // });
+            const response = await fetch(API_URL +'/api/v1/admin/role', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name: values.name,
+                    name_th: values.name_th
+                })
+            });
 
-            // if (!response.ok) {
-            //     throw new Error('Failed to fetch role data');
-            // }
-            // const resp = await response.json();
-            if (response.data.status) { 
-                fetchStaff();
-                // message.success('เพิ่มบทบาทเรียบร้อยแล้ว');
+            if (!response.ok) {
+                throw new Error('Failed to fetch role data');
+            }
+            const resp = await response.json();
+            if (resp.status) {
+                message.success('เพิ่มบทบาทเรียบร้อยแล้ว');
                 setIsAddModalOpen(false);
                 form.resetFields();
-               
+                fetchStaff();
             } else {
                 message.error('เกิดข้อผิดพลาดในการดึงข้อมูลบทบาท');
             }
@@ -189,31 +179,28 @@ export default function Roles() {
     const handleEditSubmit = async (values) => {
         setModalLoading(true);
         try {
-            const response = await api.patch("/admin/role/" + values.id, {   name: values.name, name_th: values.name_th })
-            console.log(response);
-
             // Simulate API call
-            // const response = await fetch(API_URL +'/api/v1/admin/role/' + values.id, {
-            //     method: 'patch',
-            //     headers: {
-            //         'Content-Type': 'application/json'
-            //     },
-            //     body: JSON.stringify({
-            //         name: values.name,
-            //         name_th: values.name_th
-            //     })
-            // });
+            const response = await fetch(API_URL +'/api/v1/admin/role/' + values.id, {
+                method: 'patch',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name: values.name,
+                    name_th: values.name_th
+                })
+            });
 
-            // if (!response.ok) {
-            //     throw new Error('Failed to fetch role data');
-            // }
-            // const resp = await response.json();
-            if (response.data.status) {fetchStaff();
-                // message.success('แก้ไขข้อมูลบทบาทเรียบร้อยแล้ว');
+            if (!response.ok) {
+                throw new Error('Failed to fetch role data');
+            }
+            const resp = await response.json();
+            if (resp.status) {
+                message.success('แก้ไขข้อมูลบทบาทเรียบร้อยแล้ว');
                 setIsEditModalOpen(false);
                 editForm.resetFields();
                 setEditingRole(null);
-                
+                fetchStaff();
             } else {
                 message.error('เกิดข้อผิดพลาดในการดึงข้อมูลบทบาท');
             }
@@ -225,63 +212,52 @@ export default function Roles() {
     };
 
     const handleDelete = async (id) => {
-        console.log('assaas');
-        
-        // try {
-            const response = await api.delete("/admin/role/" + id)
-            // const response = await fetch(API_URL + '/api/v1/admin/role/' + id, {
-            //     method: 'delete',
-            //     headers: {
-            //         'Content-Type': 'application/json'
-            //     },
-            // });
+        try {
+            const response = await fetch(API_URL +'/api/v1/admin/role/' + id, {
+                method: 'delete',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+            });
 
-            // if (!response.ok) {
-            //     throw new Error('Failed to fetch role data');
-            // }
-            // const resp = await response.json();
+            if (!response.ok) {
+                throw new Error('Failed to fetch role data');
+            }
+            const resp = await response.json();
 
-            if (response.data.status) {
-                // message.success('ลบบทบาทเรียบร้อยแล้ว');
+            if (resp.status) {
+                message.success('ลบบทบาทเรียบร้อยแล้ว');
                 fetchStaff();
                 permissionForm.resetFields();
                 setIsPermissionModalOpen(false)
             } else {
-                console.error('เกิดข้อผิดพลาดในการลบบทบาท');
+                message.error('เกิดข้อผิดพลาดในการลบบทบาท');
             }
-        // } catch (error) {
-        //     console.error('เกิดข้อผิดพลาดในการลบบทบาท');
-        // }
+        } catch (error) {
+            message.error('เกิดข้อผิดพลาดในการลบบทบาท');
+        }
     };
 
     const handleSubmit = async (values) => {
         try {
-            const response = await api.post("/admin/role/" + values.id, { permissions: permissions })
+            const response = await fetch(API_URL +'/api/v1/admin/role/' + values.id, {
+                method: 'post',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    permissions: permissions
+                })
+            });
 
-            //    console.log(response);
-            // const response = await fetch(API_URL +'/api/v1/admin/role/' + values.id, {
-            //     method: 'post',
-            //     headers: {
-            //         'Content-Type': 'application/json'
-            //     },
-            //     body: JSON.stringify({
-            //         permissions: permissions
-            //     })
-            // });
+            if (!response.ok) {
+                throw new Error('Failed to save permission data');
+            }
+            const resp = await response.json();
 
-            // if (!response.ok) {
-            //     throw new Error('Failed to save permission data');
-            // }
-            // const resp = await response.json();
-            console.log(response.data);
-
-            if (response.data.status) {
-                console.log('asdasasd');
-
-                // message.success('บันทึกเรียบร้อย');
+            if (resp.status) {
+                message.success('บันทึกเรียบร้อย');
                 fetchStaff();
-                setIsPermissionModalOpen(false);
-                logout()
             } else {
                 message.error('เกิดข้อผิดพลาดในการจัดการสิทธิ์');
             }

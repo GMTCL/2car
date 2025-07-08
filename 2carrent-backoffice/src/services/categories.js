@@ -2,10 +2,13 @@ import axios from './axios'
 
 export const serviceGetCategoryAll = async () => {
     try {
+        console.log('Making API call to:', `${axios.defaults.baseURL}/admins/categories`);
         const response = await axios.get(`admins/categories`);
+        console.log('API response:', response);
         return response;
     } catch (error) {
         console.error('Error fetching categories:', error);
+        console.error('Error response:', error.response);
         throw error;
     }
 }

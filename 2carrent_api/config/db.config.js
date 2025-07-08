@@ -1,4 +1,4 @@
-const mysql = require('mysql2/promise'); 
+const mysql = require('mysql2/promise');
 
 const pool = mysql.createPool({
     host: "thsv73.hostatom.com",
@@ -13,7 +13,7 @@ const pool = mysql.createPool({
 module.exports = pool;
 
 
-
+//Production on cusotmer hosting
 // const mysql = require('mysql2/promise'); 
 
 // const pool = mysql.createPool({

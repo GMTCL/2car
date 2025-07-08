@@ -19,17 +19,22 @@ exports.create = [
         if (req.files) {
             // ✅ รูปภาพหลัก
             if (req.files.image) {
-
                 let mvFile = req.files.image;
                 let imgname = Date.now();
                 const savepath = `/car_model/${imgname}.jpg`;
+                
+                // Create directory if it doesn't exist
+                const uploadDir = path.join(__dirname, '../../public/car_model');
+                if (!fs.existsSync(uploadDir)) {
+                    fs.mkdirSync(uploadDir, { recursive: true });
+                }
+                
                 mvFile.mv(`./public${savepath}`);
                 req.body["cover_image"] = savepath;
                 console.log('Image saved to:', savepath);
             }
 
             // ✅ รูปภาพหลายรูป
-
             if (req.files.imageMuti) {
                 let imageList = [];
                 // หากมีเพียง 1 รูป มันจะไม่เป็น array
@@ -90,25 +95,60 @@ exports.getById = [
 
 // Update the exports.update array
 exports.update = [
-    (req, res) => {
+    async (req, res) => {
         try {
+            console.log('Update car model request:', {
+                body: req.body,
+                files: req.files ? Object.keys(req.files) : 'No files'
+            });
+
             req.body["cover_image"] = null;
             if (req.files && req.files.image) {
                 let mvFile = req.files.image;
                 let imgname = new Date().getTime();
                 const savepath = "/car_model/" + imgname + ".jpg";
-                mvFile.mv("./public" + savepath);
+                
+                // Create directory if it doesn't exist
+                const uploadDir = path.join(__dirname, '../../public/car_model');
+                if (!fs.existsSync(uploadDir)) {
+                    fs.mkdirSync(uploadDir, { recursive: true });
+                }
+                
+                await mvFile.mv("./public" + savepath);
                 req.body["cover_image"] = savepath;
+                console.log('Cover image saved:', savepath);
             }
+
+            // Handle multiple images
+            if (req.files && req.files.imageMuti) {
+                let imageList = [];
+                let files = Array.isArray(req.files.imageMuti) 
+                    ? req.files.imageMuti 
+                    : [req.files.imageMuti];
+
+                for (const file of files) {
+                    let imgname = `${Date.now()}_${Math.random().toString(36).substring(2)}`;
+                    const savepath = `/car_model/${imgname}.jpg`;
+                    await file.mv(`./public${savepath}`);
+                    imageList.push(savepath);
+                }
+
+                req.body["image_path"] = JSON.stringify(imageList);
+                console.log('Multiple images saved:', imageList);
+            }
+
             Model.update(req, (err, data) => {
                 if (err) {
+                    console.error('Model update error:', err);
                     res.status(500).send({ status: false, msg: err.toString() });
                 } else {
+                    console.log('Update successful:', data);
                     res.status(200).send({ status: true, data });
                 }
             });
         } catch (err) {
-            res.status(500).send(err);
+            console.error('Update car model error:', err);
+            res.status(500).send({ status: false, msg: err.toString() });
         }
     },
 ];

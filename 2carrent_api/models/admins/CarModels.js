@@ -1,7 +1,7 @@
 const CarModel = function () {};
 const knex = require("../../config/knex.config");
 const table = "cars";
-const baseUrl = process.env.BASE_IMG || '';
+const baseUrl = process.env.BASE_IMG || 'http://localhost:7200';
 
 // Create new Car
 CarModel.create = async (req, result) => {
@@ -82,9 +82,21 @@ CarModel.getAll = async (req, result) => {
     // Clean up results
     const cleanCars = cars.map((car) => {
       const { total_records, ...cleanCar } = car;
+      
+      // Parse image_path if it exists
+      let imagePaths = [];
+      if (car.image_path) {
+        try {
+          imagePaths = JSON.parse(car.image_path);
+        } catch (e) {
+          // If not JSON, treat as single image
+          imagePaths = [car.image_path];
+        }
+      }
+      
       return {
         ...cleanCar,
-        image_path: car.image_path ? JSON.parse(car.image_path) : [],
+        image_path: imagePaths,
       };
     });
 
@@ -132,8 +144,18 @@ CarModel.getById = async (req, result) => {
     }
     console.log(Car);
 
-    image_path: Car.image_path ? JSON.parse(Car.image_path) : [],
-      result(null, Car);
+    // Parse image_path if it exists
+    if (Car.image_path) {
+      try {
+        Car.image_path = JSON.parse(Car.image_path);
+      } catch (e) {
+        Car.image_path = [Car.image_path]; // If not JSON, treat as single image
+      }
+    } else {
+      Car.image_path = [];
+    }
+    
+    result(null, Car);
   } catch (error) {
     result(error.message, null);
   }

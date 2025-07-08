@@ -8,7 +8,23 @@ AuthModel.login = async (req, result) => {
         const res = await knex.knex("admins").where({ email, password }).first();
         if (res) {
             delete res.password;
-            result(null, { token: generateToken(res.admin_id), user_data: res });
+            
+            // Generate token
+            const token = generateToken(res.admin_id);
+            
+            // Remove old tokens for this user
+            await knex.knex("access_token")
+                .where({ user_id: res.admin_id })
+                .del();
+            
+            // Store new token in access_token table
+            await knex.knex("access_token").insert({
+                token: token,
+                user_id: res.admin_id,
+                update_as: new Date()
+            });
+            
+            result(null, { token: token, user_data: res });
         } else {
             result("Invalid email or password", null);
         }
@@ -27,6 +43,21 @@ AuthModel.checkToken = async (req, result) => {
             .where("admin_id", user_id)
             .first();
         result(null, res);
+    } catch (error) {
+        result(error, null);
+    }
+};
+
+AuthModel.logout = async (req, result) => {
+    try {
+        const token = req.headers.authorization?.split(' ')[1];
+        if (token) {
+            // Remove token from access_token table
+            await knex.knex("access_token")
+                .where({ token: token })
+                .del();
+        }
+        result(null, { message: "ออกจากระบบสำเร็จ" });
     } catch (error) {
         result(error, null);
     }

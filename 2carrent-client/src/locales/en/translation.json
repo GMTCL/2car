@@ -580,7 +580,8 @@
         "freeCancellation": "Free cancellation within 24 hours"
       },
       "validation": {
-        "completeInfo": "Please fill in all required information"
+        "completeInfo": "Please fill in all required information",
+        "loginRequired": "Please login before making a reservation"
       }
     },
     "branches": {

@@ -30,4 +30,9 @@ router.put('/profile', verifyToken, authController.updateProfile);
 // @access  Private
 router.put('/change-password', verifyToken, authController.changePassword);
 
+// @route   POST /api/auth/logout
+// @desc    Logout user
+// @access  Private
+router.post('/logout', verifyToken, authController.logout);
+
 module.exports = router; 
