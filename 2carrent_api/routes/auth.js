@@ -40,4 +40,14 @@ router.post('/logout', verifyToken, authController.logout);
 // @access  Private
 router.get('/bookings', verifyToken, authController.getUserBookings);
 
+// @route   GET /api/auth/bookings/:bookingCode
+// @desc    Get user booking by booking code
+// @access  Private
+router.get('/bookings/:bookingCode', verifyToken, authController.getUserBookingByCode);
+
+// @route   PUT /api/auth/bookings/:bookingCode/cancel
+// @desc    Cancel user booking
+// @access  Private
+router.put('/bookings/:bookingCode/cancel', verifyToken, authController.cancelUserBooking);
+
 module.exports = router; 

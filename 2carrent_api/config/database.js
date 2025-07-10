@@ -9,32 +9,23 @@ const pool = mysql.createPool({
     database: process.env.DB_NAME || 'nakade_2carrent_prod',
     waitForConnections: true,
     connectionLimit: 10,
-    queueLimit: 0,
-    acquireTimeout: 60000, // 60 seconds
-    timeout: 60000, // 60 seconds
-    reconnect: true,
-    idleTimeout: 300000, // 5 minutes
-    maxIdle: 10
+    queueLimit: 0
 });
 
-// Test database connection with timeout
-const testConnection = async () => {
-    try {
-        const connection = await pool.getConnection();
+// Test database connection
+pool.getConnection()
+    .then(connection => {
         console.log('Database connected successfully');
         connection.release();
-    } catch (err) {
-        console.error('Error connecting to the database:', err.message);
-        console.error('Please check your database credentials and network connection');
-    }
-};
-
-testConnection();
+    })
+    .catch(err => {
+        console.error('Error connecting to the database:', err);
+    });
 
 module.exports = pool; 
 
 
-
+//production
 // const mysql = require('mysql2/promise');
 // require('dotenv').config();
 

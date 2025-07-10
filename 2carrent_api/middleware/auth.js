@@ -17,12 +17,25 @@ const verifyToken = async (req, res, next) => {
 
         // Check if token exists in access_token table
         const knex = require("../config/knex.config");
+        
+        // Debug: Check all tokens in database
+        const allTokens = await knex.knex("access_token")
+            .select('id', 'user_id', 'token', 'update_as')
+            .orderBy('update_as', 'desc')
+            .limit(5);
+        
+        console.log('🔍 verifyToken - Tokens in database:', allTokens.length);
+        allTokens.forEach((t, i) => {
+            console.log(`   ${i + 1}. User ID: ${t.user_id}, Token: ${t.token.substring(0, 20)}..., Created: ${t.update_as}`);
+        });
+        
         const tokenRecord = await knex.knex("access_token")
             .where({ token: token })
             .first();
 
         if (!tokenRecord) {
             console.log('❌ verifyToken - Token not found in database');
+            console.log('🔍 verifyToken - Looking for token:', token.substring(0, 20) + '...');
             return res.status(401).json({
                 success: false,
                 message: "โทเค็นไม่ถูกต้องหรือหมดอายุ"

@@ -3,13 +3,14 @@ import { Link, Navigate } from 'react-router-dom';
 import { FaCar, FaCalendarAlt, FaMapMarkerAlt, FaFileInvoiceDollar, FaCircle } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
 import { formatDate, formatCurrency } from '../utils/helpers';
-import { getUserBookings } from '../services/api';
+import { getUserBookings, cancelUserBooking } from '../services/api';
 
 const MyBookings = () => {
   const { user, loading } = useAuth();
   const [bookings, setBookings] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [cancellingBooking, setCancellingBooking] = useState(null);
 
   useEffect(() => {
     const fetchBookings = async () => {
@@ -50,6 +51,35 @@ const MyBookings = () => {
 
     fetchBookings();
   }, [user]);
+
+  const handleCancelBooking = async (bookingCode) => {
+    if (!confirm('คุณแน่ใจหรือไม่ที่จะยกเลิกการจองนี้?')) {
+      return;
+    }
+
+    setCancellingBooking(bookingCode);
+    try {
+      const response = await cancelUserBooking(bookingCode);
+      if (response.data.success) {
+        // Update the booking status in the state
+        setBookings(prevBookings => 
+          prevBookings.map(booking => 
+            booking.booking_code === bookingCode 
+              ? { ...booking, status: 'cancelled' }
+              : booking
+          )
+        );
+        alert('ยกเลิกการจองสำเร็จ');
+      } else {
+        alert(response.data.message || 'เกิดข้อผิดพลาดในการยกเลิกการจอง');
+      }
+    } catch (error) {
+      console.error('Error cancelling booking:', error);
+      alert(error.response?.data?.message || 'เกิดข้อผิดพลาดในการยกเลิกการจอง');
+    } finally {
+      setCancellingBooking(null);
+    }
+  };
 
   if (loading) {
     return (
@@ -181,11 +211,13 @@ const MyBookings = () => {
                     ดูรายละเอียด
                   </Link>
                   
-                  {(booking.status === 'pending' || booking.status === 'active') && (
+                  {(booking.status === 'pending' || booking.status === 'active' || booking.status === 'upcoming') && (
                     <button
-                      className="px-4 py-2 border border-red-600 text-red-600 rounded-md hover:bg-red-50 transition-colors"
+                      onClick={() => handleCancelBooking(booking.booking_code)}
+                      disabled={cancellingBooking === booking.booking_code}
+                      className="px-4 py-2 border border-red-600 text-red-600 rounded-md hover:bg-red-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      ยกเลิกการจอง
+                      {cancellingBooking === booking.booking_code ? 'กำลังยกเลิก...' : 'ยกเลิกการจอง'}
                     </button>
                   )}
                 </div>

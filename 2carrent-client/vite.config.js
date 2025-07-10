@@ -8,8 +8,15 @@ export default defineConfig({
   tailwindcss(),
   ],
   define: {
+    // Development URLs (localhost)
     'import.meta.env.VITE_API_URL': JSON.stringify('http://localhost:7200/api/v1'),
     'import.meta.env.VITE_IMAGE_BASE_URL': JSON.stringify('https://api.2carrent.com/public/'),
+    'import.meta.env.VITE_GOOGLE_CLIENT_ID': JSON.stringify('78474214935-ok2ot7rth48ckh776s4suagc30kjdil3.apps.googleusercontent.com'),
+    
+    // Production URLs (commented out)
+    // 'import.meta.env.VITE_API_URL': JSON.stringify('https://api.2carrent.com/api/v1'),
+    // 'import.meta.env.VITE_IMAGE_BASE_URL': JSON.stringify('https://api.2carrent.com/public/'),
+    // 'import.meta.env.VITE_GOOGLE_CLIENT_ID': JSON.stringify('78474214935-ok2ot7rth48ckh776s4suagc30kjdil3.apps.googleusercontent.com'),
   },
   build: {
     chunkSizeWarningLimit: 1000,

@@ -28,49 +28,67 @@ const token = (id, email) => jwt.sign(
 );
 
 exports.facebook = async (req, res) => {
-    const userInfo = req.body.userInfo
-    const hashedPassword = bcrypt.hashSync(userInfo.id + "_facebook", 10);
-    const existingUser = await knex.knex("users").where("email", userInfo.email).first();
-    if (!existingUser) {
-        await knex.knex("users").insert({
-            email: userInfo.email,
-            password: hashedPassword,
-            first_name: userInfo.firstName,
-            last_name: userInfo.lastName,
-            profile_image: userInfo.profileImage,
-            role: "customer"
+    try {
+        const userInfo = req.body.userInfo
+        const hashedPassword = bcrypt.hashSync(userInfo.id + "_facebook", 10);
+        const existingUser = await knex.knex("users").where("email", userInfo.email).first();
+        
+        let user;
+        if (!existingUser) {
+            // Create new user
+            const [userId] = await knex.knex("users").insert({
+                email: userInfo.email,
+                password: hashedPassword,
+                first_name: userInfo.firstName,
+                last_name: userInfo.lastName,
+                profile_image: userInfo.profileImage,
+                role: "customer"
+            });
+            
+            // Get the created user
+            user = await knex.knex("users").where("id", userId).first();
+        } else {
+            user = existingUser;
+        }
+
+        // Generate token
+        const toketas = jwt.sign(
+            {
+                id: user.id,
+                email: user.email,
+                role: user.role
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: '24h' }
+        );
+
+        // Save token to access_token table
+        await knex.knex("access_token").insert({
+            user_id: user.id,
+            token: toketas,
+            update_as: new Date()
         });
-        const toketas = token(userInfo.id, userInfo.email)
-        // res.status(201).json(toketas)
+
         res.status(200).json({
             success: true,
             message: "เข้าสู่ระบบสำเร็จ",
             data: {
                 token: toketas,
                 user: {
-                    id: userInfo.id,
-                    username: userInfo.first_name,
-                    email: userInfo.email,
-                    role: "customer",
-                    profile_image: userInfo.profileImage,
+                    id: user.id,
+                    first_name: user.first_name,
+                    last_name: user.last_name,
+                    email: user.email,
+                    role: user.role,
+                    profile_image: user.profile_image,
                 }
             }
         });
-    } else {
-        const toketas = token(userInfo.id, userInfo.email)
-        res.status(200).json({
-            success: true,
-            message: "เข้าสู่ระบบสำเร็จ",
-            data: {
-                token: toketas,
-                user: {
-                    id: userInfo.id,
-                    username: userInfo.first_name,
-                    email: userInfo.email,
-                    role: "customer",
-                    profile_image: userInfo.profileImage,
-                }
-            }
+    } catch (error) {
+        console.error('Facebook login error:', error);
+        res.status(500).json({
+            success: false,
+            message: "เกิดข้อผิดพลาดในการเข้าสู่ระบบ กรุณาลองใหม่อีกครั้ง"
         });
     }
 }
@@ -374,6 +392,116 @@ exports.logout = async (req, res) => {
     }
 };
 
+// @desc    Get user booking by booking code
+// @route   GET /api/auth/bookings/:bookingCode
+// @access  Private
+exports.getUserBookingByCode = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const bookingCode = req.params.bookingCode;
+        const knex = require('../config/knex.config');
+
+        console.log('🔍 getUserBookingByCode - User ID:', userId, 'Booking Code:', bookingCode);
+
+        // Get user information to verify booking ownership
+        const user = await knex.knex("users")
+            .select("email", "first_name", "last_name", "phone")
+            .where("id", userId)
+            .first();
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "ไม่พบข้อมูลผู้ใช้"
+            });
+        }
+
+        // Get specific booking with car and location details
+        const booking = await knex.knex("bookings")
+            .select(
+                "bookings.*",
+                "car_models.car_model_name as car_name",
+                "car_models.image_path as car_image",
+                "car_models.price_per_day as car_price_per_day",
+                "locations.location_name as location_name"
+            )
+            .leftJoin("car_models", "bookings.car_model_id", "car_models.car_model_id")
+            .leftJoin("locations", "bookings.location_id", "locations.location_id")
+            .where("bookings.booking_code", bookingCode)
+            .where(function() {
+                // Verify booking belongs to this user by matching their information
+                this.where("bookings.phone_number", user.phone)
+                    .orWhere(function() {
+                        this.where("bookings.first_name", user.first_name)
+                            .andWhere("bookings.last_name", user.last_name);
+                    });
+            })
+            .first();
+
+        if (!booking) {
+            return res.status(404).json({
+                success: false,
+                message: "ไม่พบข้อมูลการจอง"
+            });
+        }
+
+        // Determine status display
+        let statusDisplay = booking.status;
+        const now = new Date();
+        const pickupDate = new Date(booking.rental_start_date);
+        const returnDate = new Date(booking.rental_end_date);
+
+        if (booking.status === 'confirmed') {
+            if (now < pickupDate) {
+                statusDisplay = 'upcoming';
+            } else if (now >= pickupDate && now <= returnDate) {
+                statusDisplay = 'active';
+            } else if (now > returnDate) {
+                statusDisplay = 'completed';
+            }
+        }
+
+        // Format the booking data
+        const formattedBooking = {
+            id: booking.booking_id,
+            booking_code: booking.booking_code,
+            car_name: booking.car_name || 'ไม่ระบุ',
+            car_image: booking.car_image ? booking.car_image.split(',') : [],
+            car_price_per_day: booking.car_price_per_day,
+            pickup_date: booking.rental_start_date,
+            return_date: booking.rental_end_date,
+            pickup_location: booking.pickup_location || booking.location_name || 'ไม่ระบุ',
+            total_price: booking.total_price,
+            status: statusDisplay,
+            original_status: booking.status,
+            booked_at: booking.created_at,
+            pickup_time: booking.pickup_time,
+            return_time: booking.return_time,
+            rental_days: booking.rental_days,
+            deposit_fee: booking.deposit_fee,
+            delivery_fee: booking.delivery_fee,
+            first_name: booking.first_name,
+            last_name: booking.last_name,
+            phone_number: booking.phone_number,
+            id_card_number: booking.id_card_number,
+            id_type: booking.id_type,
+            notes: booking.notes
+        };
+
+        res.status(200).json({
+            success: true,
+            message: "ดึงข้อมูลการจองสำเร็จ",
+            data: formattedBooking
+        });
+    } catch (error) {
+        console.error('Get user booking by code error:', error);
+        res.status(500).json({
+            success: false,
+            message: "เกิดข้อผิดพลาดในระบบ กรุณาลองใหม่อีกครั้ง"
+        });
+    }
+};
+
 // @desc    Get user bookings
 // @route   GET /api/auth/bookings
 // @access  Private
@@ -384,39 +512,82 @@ exports.getUserBookings = async (req, res) => {
 
         console.log('🔍 getUserBookings - User ID:', userId);
 
-        // Get user's bookings with car and location details
+        // Get user information to find their bookings
+        const user = await knex.knex("users")
+            .select("email", "first_name", "last_name", "phone")
+            .where("id", userId)
+            .first();
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "ไม่พบข้อมูลผู้ใช้"
+            });
+        }
+
+        // Get user's bookings by matching their information
         const bookings = await knex.knex("bookings")
             .select(
                 "bookings.*",
-                "car_models.name as car_name",
+                "car_models.car_model_name as car_name",
                 "car_models.image_path as car_image",
-                "locations.name as location_name"
+                "locations.location_name as location_name"
             )
             .leftJoin("car_models", "bookings.car_model_id", "car_models.car_model_id")
             .leftJoin("locations", "bookings.location_id", "locations.location_id")
-            .where("bookings.user_id", userId)
+            .where(function() {
+                // Try to match by phone number or name
+                this.where("bookings.phone_number", user.phone)
+                    .orWhere(function() {
+                        this.where("bookings.first_name", user.first_name)
+                            .andWhere("bookings.last_name", user.last_name);
+                    });
+            })
             .orderBy("bookings.created_at", "desc");
 
         console.log('🔍 getUserBookings - Found bookings:', bookings.length);
 
         // Format the bookings data
-        const formattedBookings = bookings.map(booking => ({
-            id: booking.booking_id,
-            booking_code: booking.booking_code,
-            car_name: booking.car_name || 'ไม่ระบุ',
-            car_image: booking.car_image ? booking.car_image.split(',')[0] : null,
-            pickup_date: booking.rental_start_date,
-            return_date: booking.rental_end_date,
-            location: booking.location_name || 'ไม่ระบุ',
-            total_price: booking.total_price,
-            status: booking.status,
-            booked_at: booking.created_at,
-            pickup_time: booking.pickup_time,
-            return_time: booking.return_time,
-            rental_days: booking.rental_days,
-            deposit_fee: booking.deposit_fee,
-            delivery_fee: booking.delivery_fee
-        }));
+        const formattedBookings = bookings.map(booking => {
+            // Determine status display
+            let statusDisplay = booking.status;
+            const now = new Date();
+            const pickupDate = new Date(booking.rental_start_date);
+            const returnDate = new Date(booking.rental_end_date);
+
+            if (booking.status === 'confirmed') {
+                if (now < pickupDate) {
+                    statusDisplay = 'upcoming';
+                } else if (now >= pickupDate && now <= returnDate) {
+                    statusDisplay = 'active';
+                } else if (now > returnDate) {
+                    statusDisplay = 'completed';
+                }
+            }
+
+            return {
+                id: booking.booking_id,
+                booking_code: booking.booking_code,
+                car_name: booking.car_name || 'ไม่ระบุ',
+                car_image: booking.car_image ? booking.car_image.split(',')[0] : null,
+                pickup_date: booking.rental_start_date,
+                return_date: booking.rental_end_date,
+                location: booking.pickup_location || booking.location_name || 'ไม่ระบุ',
+                total_price: booking.total_price,
+                status: statusDisplay,
+                original_status: booking.status,
+                booked_at: booking.created_at,
+                pickup_time: booking.pickup_time,
+                return_time: booking.return_time,
+                rental_days: booking.rental_days,
+                deposit_fee: booking.deposit_fee,
+                delivery_fee: booking.delivery_fee,
+                first_name: booking.first_name,
+                last_name: booking.last_name,
+                phone_number: booking.phone_number,
+                id_card_number: booking.id_card_number
+            };
+        });
 
         res.status(200).json({
             success: true,
@@ -425,6 +596,98 @@ exports.getUserBookings = async (req, res) => {
         });
     } catch (error) {
         console.error('Get user bookings error:', error);
+        res.status(500).json({
+            success: false,
+            message: "เกิดข้อผิดพลาดในระบบ กรุณาลองใหม่อีกครั้ง"
+        });
+    }
+};
+
+// @desc    Cancel user booking
+// @route   PUT /api/auth/bookings/:bookingCode/cancel
+// @access  Private
+exports.cancelUserBooking = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const bookingCode = req.params.bookingCode;
+        const knex = require('../config/knex.config');
+
+        console.log('🔍 cancelUserBooking - User ID:', userId, 'Booking Code:', bookingCode);
+
+        // Get user information to verify booking ownership
+        const user = await knex.knex("users")
+            .select("email", "first_name", "last_name", "phone")
+            .where("id", userId)
+            .first();
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "ไม่พบข้อมูลผู้ใช้"
+            });
+        }
+
+        // Find the booking
+        const booking = await knex.knex("bookings")
+            .where("booking_code", bookingCode)
+            .where(function() {
+                // Verify booking belongs to this user by matching their information
+                this.where("bookings.phone_number", user.phone)
+                    .orWhere(function() {
+                        this.where("bookings.first_name", user.first_name)
+                            .andWhere("bookings.last_name", user.last_name);
+                    });
+            })
+            .first();
+
+        if (!booking) {
+            return res.status(404).json({
+                success: false,
+                message: "ไม่พบข้อมูลการจอง"
+            });
+        }
+
+        // Check if booking can be cancelled
+        if (booking.status === 'cancelled') {
+            return res.status(400).json({
+                success: false,
+                message: "การจองนี้ถูกยกเลิกแล้ว"
+            });
+        }
+
+        if (booking.status === 'completed') {
+            return res.status(400).json({
+                success: false,
+                message: "ไม่สามารถยกเลิกการจองที่เสร็จสิ้นแล้ว"
+            });
+        }
+
+        // Check if booking is too close to pickup date (e.g., within 24 hours)
+        const now = new Date();
+        const pickupDate = new Date(booking.rental_start_date);
+        const hoursUntilPickup = (pickupDate - now) / (1000 * 60 * 60);
+
+        if (hoursUntilPickup < 24) {
+            return res.status(400).json({
+                success: false,
+                message: "ไม่สามารถยกเลิกการจองได้ เนื่องจากเหลือเวลาน้อยกว่า 24 ชั่วโมงก่อนวันรับรถ"
+            });
+        }
+
+        // Update booking status to cancelled
+        await knex.knex("bookings")
+            .where("booking_id", booking.booking_id)
+            .update({
+                status: 'cancelled',
+                updated_at: new Date()
+            });
+
+        res.status(200).json({
+            success: true,
+            message: "ยกเลิกการจองสำเร็จ"
+        });
+    } catch (error) {
+        console.error('Cancel user booking error:', error);
         res.status(500).json({
             success: false,
             message: "เกิดข้อผิดพลาดในระบบ กรุณาลองใหม่อีกครั้ง"

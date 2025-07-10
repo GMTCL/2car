@@ -74,6 +74,7 @@ const Login = () => {
       const client = google.accounts.oauth2.initTokenClient({
         client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
         scope: 'email profile',
+        redirect_uri: window.location.origin, // Add redirect URI for production
         callback: async (response) => {
           try {
             if (response.error) {

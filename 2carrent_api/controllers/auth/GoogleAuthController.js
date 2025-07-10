@@ -80,6 +80,14 @@ exports.googleAuth = async (req, res) => {
             { expiresIn: '24h' }
         );
 
+        // Save token to access_token table
+        const knex = require('../../config/knex.config');
+        await knex.knex("access_token").insert({
+            user_id: user.id,
+            token: jwtToken,
+            update_as: new Date()
+        });
+
         res.status(200).send({
             status: true,
             response: {

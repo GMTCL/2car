@@ -2,13 +2,17 @@ import axios from "axios";
 
 // Create axios instance with default config
 
-// Hardcode the API URL to fix the undefined issue
+// Development API URL (localhost)
 const API_URL = "http://localhost:7200/api/v1";
 const IMAGE_BASE_URL = 'https://api.2carrent.com/public/';
 
+// Production API URL (commented out)
+// const API_URL = "https://api.2carrent.com/api/v1";
+// const IMAGE_BASE_URL = 'https://api.2carrent.com/public/';
+
 // Debug: Log the API URL to help troubleshoot
 console.log('🔧 API_URL:', API_URL);
-console.log('🔧 Using hardcoded API URL to fix undefined issue');
+console.log('🔧 Using localhost for development');
 
 
 const api = axios.create({
@@ -96,6 +100,8 @@ export const register = (data) => api.post("/auth/register", data);
 export const getProfile = () => api.get("/auth/me");
 export const updateProfile = (data) => api.put("/auth/profile", data);
 export const getUserBookings = () => api.get("/auth/bookings");
+export const getUserBookingByCode = (bookingCode) => api.get(`/auth/bookings/${bookingCode}`);
+export const cancelUserBooking = (bookingCode) => api.put(`/auth/bookings/${bookingCode}/cancel`);
 
 // Car API functions
 export const getCars = (params) => api.get("/cars", { params });
