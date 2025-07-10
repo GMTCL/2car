@@ -99,11 +99,18 @@ const CarDetail = () => {
           // แปลง image_path เป็น array ของ url เต็ม
           let galleryImages = [];
           if (carData.image_path) {
-            galleryImages = carData.image_path
-              .split(',')
-              .map((img) => img.trim())
-              .filter((img) => img)
-              .map((img) => `${BASE_IMG_URL}${img}`);
+            // Check if image_path is already an array (new format) or string (old format)
+            if (Array.isArray(carData.image_path)) {
+              // New format: image_path is already an array of full URLs
+              galleryImages = carData.image_path.filter(img => img && img.trim());
+            } else if (typeof carData.image_path === 'string') {
+              // Old format: image_path is a comma-separated string
+              galleryImages = carData.image_path
+                .split(',')
+                .map((img) => img.trim())
+                .filter((img) => img)
+                .map((img) => `${BASE_IMG_URL}${img}`);
+            }
           }
 
           // แปลงข้อมูลจาก API เป็นรูปแบบที่ใช้แสดงผล

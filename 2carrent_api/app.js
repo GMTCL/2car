@@ -52,12 +52,13 @@ app.use("/category", express.static(path.join(__dirname, "public/category")));
 app.use(fileUpload({
   createParentPath: true,
   limits: {
-    fileSize: 5 * 1024 * 1024 // 2MB max file size
+    fileSize: 5 * 1024 * 1024 // 5MB max file size
   },
   abortOnLimit: true,
   responseOnLimit: 'File size limit has been reached',
   useTempFiles: true,
-  tempFileDir: '/tmp/'
+  tempFileDir: '/tmp/',
+  debug: true
 }));
 
 app.get("/", (req, res) =>

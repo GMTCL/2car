@@ -12,7 +12,7 @@ CarModelModel.create = async (req, result) => {
         const body = {
             car_model_name,
             cover_image, // รูปปก
-            image_path: image_path.toString(),
+            image_path: image_path,
             price_per_day,
             category_id
         };
@@ -37,14 +37,6 @@ CarModelModel.getAll = async (req, result) => {
         let col = [
             "car_models.*",
             "categories.category_name",
-            knex.knex.raw(`IF(car_models.cover_image IS NOT NULL AND car_models.cover_image != '', CONCAT('${baseUrl}', car_models.cover_image), NULL) AS cover_image`),
-            knex.knex.raw(`IF(car_models.image_path IS NOT NULL AND car_models.image_path != '', 
-                CASE 
-                    WHEN car_models.image_path LIKE '%,%' 
-                    THEN CONCAT('${baseUrl}', SUBSTRING_INDEX(car_models.image_path, ',', 1))
-                    ELSE CONCAT('${baseUrl}', car_models.image_path)
-                END, 
-                NULL) AS image_path`),
             knex.knex.raw("COUNT(*) OVER() as total_records")
         ];
 
@@ -86,6 +78,29 @@ CarModelModel.getAll = async (req, result) => {
             // Clean up results by removing window function columns
             const cleanModels = car_models.map(model => {
                 const { total_records, ...cleanModel } = model;
+                
+                // Handle cover_image - add baseUrl
+                if (cleanModel.cover_image) {
+                    cleanModel.cover_image = `${baseUrl}${cleanModel.cover_image}`;
+                }
+                
+                // Handle image_path - parse JSON and add baseUrl to each path
+                if (cleanModel.image_path) {
+                    try {
+                        const imagePaths = JSON.parse(cleanModel.image_path);
+                        if (Array.isArray(imagePaths)) {
+                            cleanModel.image_path = imagePaths.map(path => `${baseUrl}${path}`);
+                        } else {
+                            cleanModel.image_path = [`${baseUrl}${imagePaths}`];
+                        }
+                    } catch (e) {
+                        // If not JSON, treat as single path
+                        cleanModel.image_path = [`${baseUrl}${cleanModel.image_path}`];
+                    }
+                } else {
+                    cleanModel.image_path = [];
+                }
+                
                 return cleanModel;
             });
 
@@ -111,15 +126,26 @@ CarModelModel.getAll = async (req, result) => {
         const cleanModels = car_models.map(model => {
             const { total_records, ...cleanModel } = model;
             
-            // Handle image_path - if it's already a URL, use it directly
-            if (cleanModel.image_path && cleanModel.image_path.startsWith('http')) {
-                // Already a full URL, use as is
-                cleanModel.image_path = cleanModel.image_path;
-            } else if (cleanModel.image_path) {
-                // It's a path, add base URL
-                cleanModel.image_path = `${baseUrl}${cleanModel.image_path}`;
+            // Handle cover_image - add baseUrl
+            if (cleanModel.cover_image) {
+                cleanModel.cover_image = `${baseUrl}${cleanModel.cover_image}`;
+            }
+            
+            // Handle image_path - parse JSON and add baseUrl to each path
+            if (cleanModel.image_path) {
+                try {
+                    const imagePaths = JSON.parse(cleanModel.image_path);
+                    if (Array.isArray(imagePaths)) {
+                        cleanModel.image_path = imagePaths.map(path => `${baseUrl}${path}`);
+                    } else {
+                        cleanModel.image_path = [`${baseUrl}${imagePaths}`];
+                    }
+                } catch (e) {
+                    // If not JSON, treat as single path
+                    cleanModel.image_path = [`${baseUrl}${cleanModel.image_path}`];
+                }
             } else {
-                cleanModel.image_path = null;
+                cleanModel.image_path = [];
             }
             
             return cleanModel;
@@ -147,8 +173,6 @@ CarModelModel.getById = async (req, result) => {
         let col = [
             "car_models.*",
             "categories.category_name",
-            knex.knex.raw(`IF(car_models.cover_image IS NOT NULL AND car_models.cover_image != '', CONCAT('${baseUrl}', car_models.cover_image), NULL) AS cover_image`),
-            knex.knex.raw(`IF(car_models.image_path IS NOT NULL AND car_models.image_path != '', CONCAT('${baseUrl}', car_models.image_path), NULL) AS image_path`)
         ];
         const CarModel = await knex.knex(table)
             .select(col)
@@ -159,6 +183,29 @@ CarModelModel.getById = async (req, result) => {
             result('CarModel not found', null);
             return;
         }
+        
+        // Handle cover_image - add baseUrl
+        if (CarModel.cover_image) {
+            CarModel.cover_image = `${baseUrl}${CarModel.cover_image}`;
+        }
+        
+        // Handle image_path - parse JSON and add baseUrl to each path
+        if (CarModel.image_path) {
+            try {
+                const imagePaths = JSON.parse(CarModel.image_path);
+                if (Array.isArray(imagePaths)) {
+                    CarModel.image_path = imagePaths.map(path => `${baseUrl}${path}`);
+                } else {
+                    CarModel.image_path = [`${baseUrl}${imagePaths}`];
+                }
+            } catch (e) {
+                // If not JSON, treat as single path
+                CarModel.image_path = [`${baseUrl}${CarModel.image_path}`];
+            }
+        } else {
+            CarModel.image_path = [];
+        }
+        
         result(null, CarModel);
     } catch (error) {
         result(error.message, null);
@@ -168,8 +215,23 @@ CarModelModel.getById = async (req, result) => {
 // Update CarModel
 CarModelModel.update = async (req, result) => {
     try {
+        console.log('=== MODEL UPDATE METHOD ===');
+        console.log('Request params:', req.params);
+        console.log('Request body:', req.body);
+        
         const { car_model_id } = req.params;
         const { car_model_name, price_per_day, is_active, category_id, cover_image, image_path } = req.body;
+        
+        console.log('Extracted values:', {
+            car_model_id,
+            car_model_name,
+            price_per_day,
+            is_active,
+            category_id,
+            cover_image,
+            image_path
+        });
+        
         const body = {
             car_model_name,
             price_per_day,
@@ -179,16 +241,72 @@ CarModelModel.update = async (req, result) => {
         if (cover_image) body.cover_image = cover_image;
         if (image_path) body.image_path = image_path;
         
-        console.log('Updating car model with body:', body);
+        console.log('Final update body:', body);
+        console.log('Cover image in body:', body.cover_image);
+        console.log('Image path in body:', body.image_path);
         
-        const updated = await knex.knex(table)
+        // Log the SQL query that will be executed
+        const query = knex.knex(table)
             .where({ car_model_id, is_deleted: 0 })
             .update(body);
+        console.log('SQL Query:', query.toString());
+        
+        const updated = await query;
+        console.log('Database update result:', updated);
+        
         if (!updated) {
+            console.log('CarModel not found for update');
             result('CarModel not found', null);
             return;
         }
-        result(null, { car_model_id, ...body });
+        
+        console.log('Database update successful, fetching updated data...');
+        
+        // Get the updated data with proper image URLs
+        const updatedData = await knex.knex(table)
+            .select([
+                "car_models.*",
+                "categories.category_name",
+            ])
+            .leftJoin('categories', 'car_models.category_id', 'categories.category_id')
+            .where({ 'car_models.car_model_id': car_model_id, 'car_models.is_deleted': 0 })
+            .first();
+        
+        console.log('Raw updated data from database:', updatedData);
+        
+        if (updatedData) {
+            // Handle cover_image - add baseUrl
+            if (updatedData.cover_image) {
+                updatedData.cover_image = `${baseUrl}${updatedData.cover_image}`;
+                console.log('Processed cover_image:', updatedData.cover_image);
+            }
+            
+            // Handle image_path - parse JSON and add baseUrl to each path
+            if (updatedData.image_path) {
+                try {
+                    const imagePaths = JSON.parse(updatedData.image_path);
+                    if (Array.isArray(imagePaths)) {
+                        updatedData.image_path = imagePaths.map(path => `${baseUrl}${path}`);
+                    } else {
+                        updatedData.image_path = [`${baseUrl}${imagePaths}`];
+                    }
+                    console.log('Processed image_path:', updatedData.image_path);
+                } catch (e) {
+                    // If not JSON, treat as single path
+                    updatedData.image_path = [`${baseUrl}${updatedData.image_path}`];
+                    console.log('Processed image_path (single):', updatedData.image_path);
+                }
+            } else {
+                updatedData.image_path = [];
+                console.log('No image_path found, setting to empty array');
+            }
+            
+            console.log('Final processed data:', updatedData);
+            result(null, updatedData);
+        } else {
+            console.log('No updated data found, returning basic info');
+            result(null, { car_model_id, ...body });
+        }
     } catch (error) {
         console.error('Update error:', error);
         result(error.message, null);
@@ -218,7 +336,6 @@ CarModelModel.getByCategory = async (req, result) => {
         let col = [
             "car_models.*",
             "categories.category_name",
-            knex.knex.raw(`IF(car_models.cover_image IS NOT NULL AND car_models.cover_image != '', CONCAT('${baseUrl}', car_models.cover_image), NULL) AS cover_image`),
         ];
         const car_models = await knex.knex(table)
             .select(col)
@@ -226,7 +343,35 @@ CarModelModel.getByCategory = async (req, result) => {
             .where('car_models.is_deleted', 0)
             .where('car_models.category_id', category_id)
             .orderBy('car_models.created_at', 'desc');
-        result(null, car_models);
+            
+        // Process image paths for each car model
+        const processedModels = car_models.map(model => {
+            // Handle cover_image - add baseUrl
+            if (model.cover_image) {
+                model.cover_image = `${baseUrl}${model.cover_image}`;
+            }
+            
+            // Handle image_path - parse JSON and add baseUrl to each path
+            if (model.image_path) {
+                try {
+                    const imagePaths = JSON.parse(model.image_path);
+                    if (Array.isArray(imagePaths)) {
+                        model.image_path = imagePaths.map(path => `${baseUrl}${path}`);
+                    } else {
+                        model.image_path = [`${baseUrl}${imagePaths}`];
+                    }
+                } catch (e) {
+                    // If not JSON, treat as single path
+                    model.image_path = [`${baseUrl}${model.image_path}`];
+                }
+            } else {
+                model.image_path = [];
+            }
+            
+            return model;
+        });
+        
+        result(null, processedModels);
     } catch (error) {
         console.error('Error in getByCategory:', error);
         result(error.message, null);
@@ -250,7 +395,6 @@ CarModelModel.getByFilter = async (req, result) => {
 
         let col = [
             "car_models.*",
-            knex.knex.raw(`IF(cover_image IS NOT NULL AND cover_image != '', CONCAT('${baseUrl}', cover_image), NULL) AS cover_image`),
         ];
 
         const query = knex.knex(table)
@@ -260,7 +404,35 @@ CarModelModel.getByFilter = async (req, result) => {
 
         const car_models = await query
             .orderBy('created_at', 'desc');
-        result(null, car_models);
+            
+        // Process image paths for each car model
+        const processedModels = car_models.map(model => {
+            // Handle cover_image - add baseUrl
+            if (model.cover_image) {
+                model.cover_image = `${baseUrl}${model.cover_image}`;
+            }
+            
+            // Handle image_path - parse JSON and add baseUrl to each path
+            if (model.image_path) {
+                try {
+                    const imagePaths = JSON.parse(model.image_path);
+                    if (Array.isArray(imagePaths)) {
+                        model.image_path = imagePaths.map(path => `${baseUrl}${path}`);
+                    } else {
+                        model.image_path = [`${baseUrl}${model.image_path}`];
+                    }
+                } catch (e) {
+                    // If not JSON, treat as single path
+                    model.image_path = [`${baseUrl}${model.image_path}`];
+                }
+            } else {
+                model.image_path = [];
+            }
+            
+            return model;
+        });
+        
+        result(null, processedModels);
 
     } catch (error) {
         console.error('Error in getByFilter:', error);

@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 var Model = require("../../models/admins/CarModels");
+const baseUrl = process.env.BASE_IMG || 'http://localhost:7200';
 
 // Add this helper function at the top of the file
 const isImageFile = (file) => {
@@ -55,7 +56,7 @@ exports.create = [
       }
       
       // Set image_path as JSON string of image paths
-      req.body.image_path = imagePaths.length > 0 ? JSON.stringify(imagePaths) : null;
+      req.body.image_path = imagePaths.length > 0 ? JSON.stringify(imagePaths) : JSON.stringify([]);
       
       Model.create(req, (err, data) => {
         if (err) {
@@ -102,6 +103,19 @@ exports.update = [
       console.log('Update car request body:', req.body);
       console.log('Update car request files:', req.files);
       
+      // Get existing data first to preserve old images if no new images are uploaded
+      const existingData = await new Promise((resolve, reject) => {
+        Model.getById(req, (err, data) => {
+          if (err) {
+            console.error('Error getting existing data:', err);
+            reject(err);
+          } else {
+            console.log('Existing car data:', data);
+            resolve(data);
+          }
+        });
+      });
+      
       // Handle multiple image uploads
       let imagePaths = [];
       if (req.files) {
@@ -137,12 +151,30 @@ exports.update = [
       // Set image_path as JSON string of image paths
       if (imagePaths.length > 0) {
         req.body.image_path = JSON.stringify(imagePaths);
+        console.log('New images saved:', imagePaths);
+      } else {
+        // Keep existing image_path if no new images are uploaded
+        if (existingData.image_path && existingData.image_path.length > 0) {
+          // Convert back to relative paths for storage
+          const relativePaths = existingData.image_path.map(url => {
+            const baseUrlPattern = new RegExp(`^${baseUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
+            return url.replace(baseUrlPattern, '');
+          });
+          req.body.image_path = JSON.stringify(relativePaths);
+          console.log('Keeping existing images:', relativePaths);
+        } else {
+          // If no existing images and no new images, set empty array
+          req.body.image_path = JSON.stringify([]);
+          console.log('No images to keep, setting empty array');
+        }
       }
       
       Model.update(req, (err, data) => {
         if (err) {
+          console.error('Model update error:', err);
           res.status(500).send({ status: false, msg: err.toString() });
         } else {
+          console.log('Update successful:', data);
           res.status(200).send({ status: true, data });
         }
       });

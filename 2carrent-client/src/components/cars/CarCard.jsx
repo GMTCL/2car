@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { FaGasPump, FaUsers, FaCog } from 'react-icons/fa';
 import { getCarImage } from '../../data/mockImg';
 
 const CarCard = ({ car, viewMode }) => {
@@ -11,25 +10,23 @@ const CarCard = ({ car, viewMode }) => {
   const carData = {
     id: car.car_model_id,
     name: car.car_model_name,
-    // image: car.image_path || 'https://via.placeholder.com/300x200?text=No+Image',
+    //image: car.image_path || 'https://via.placeholder.com/300x200?text=No+Image',
     image: getCarImage(car.car_model_id),
     price: parseFloat(car.price_per_day),
     type: car.category_name || t('carCard.defaultType'),
     is_active: car.is_active === 1,
   };
 
-  console.log(car.cover_image);
-  // const BASE_URL = import.meta.env.VITE_BASE_URL;
-  // console.log(car.cover_image);
+  console.log("car cover image" , car.cover_image);
+  //const BASE_URL = import.meta.env.VITE_BASE_URL;
+  //console.log(car.cover_image);
 
   // ถ้า viewMode เป็น list ให้แสดงแบบเต็มความกว้าง
   const cardClasses = viewMode === 'list'
     ? "flex flex-row items-center bg-white rounded-lg shadow-md overflow-hidden border-b border-gray-100 hover:shadow-lg transition-shadow duration-200"
     : "bg-white rounded-lg shadow-md overflow-hidden";
 
-  const imageClasses = viewMode === 'list'
-    ? "w-32 h-24 object-contain rounded-l-lg"
-    : "w-full h-48 object-contain";
+
 
   const contentClasses = viewMode === 'list'
     ? "flex-1 p-4 flex flex-col justify-between"
@@ -46,11 +43,14 @@ const CarCard = ({ car, viewMode }) => {
       {/* Car Image with Hover Effect */}
       <motion.div className={`relative overflow-hidden ${viewMode === 'list' ? 'md:w-1/4 w-1/3' : ''}`}>
         <motion.img
-          src={car.cover_image}
+          src={car.cover_image || (Array.isArray(car.image_path) && car.image_path.length > 0 ? car.image_path[0] : null) || getCarImage(car.car_model_id)}
           alt={carData.name}
-          className={carData.cover_image ? "w-full h-48 object-cover" : "w-full h-48 object-cover"}
+          className="w-full h-48 object-cover"
           whileHover={{ scale: 1.05 }}
           transition={{ duration: 0.3 }}
+          onError={(e) => {
+            e.target.src = getCarImage(car.car_model_id);
+          }}
         />
         <motion.div
           className="absolute top-2 right-2 bg-orange-600 text-white text-xs px-2 py-1 rounded-full"

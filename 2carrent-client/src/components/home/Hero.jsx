@@ -60,9 +60,9 @@ const Hero = () => {
                   required
                 >
                   <option value="" className="py-2 text-gray-500">{t('hero.selectLocation')}</option>
-                  <option value="กรุงเทพมหานคร" className="py-2 hover:bg-orange-50">กรุงเทพมหานคร</option>
-                  <option value="หาดใหญ่" className="py-2 hover:bg-orange-50">หาดใหญ่</option>
-                  <option value="ดอนเมือง" className="py-2 hover:bg-orange-50">ดอนเมือง</option>
+                  <option value="สาขากรุงเทพมหานคร - ดอนเมืออง" className="py-2 hover:bg-orange-50">สาขากรุงเทพมหานคร - ดอนเมืออง</option>
+                  <option value="สาขากรุงเทพมหานคร - สุวรรณภูมิ" className="py-2 hover:bg-orange-50">สาขากรุงเทพมหานคร - สุวรรณภูมิ</option>
+                  <option value="สาขาหาดใหญ่" className="py-2 hover:bg-orange-50">สาขาหาดใหญ่</option>
                 </select>
                 <div className="absolute right-4 top-1/2 transform -translate-y-1/2 pointer-events-none">
                   <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">

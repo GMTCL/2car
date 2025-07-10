@@ -40,9 +40,6 @@ CarModel.getAll = async (req, result) => {
       "cars.*",
       "car_models.car_model_name",
       "car_models.price_per_day",
-      knex.knex.raw(
-        `IF(cars.image_path IS NOT NULL AND cars.image_path != '', CONCAT('${baseUrl}', cars.image_path), NULL) AS image_path`
-      ),
       knex.knex.raw("COUNT(*) OVER() as total_records"),
     ];
 
@@ -83,16 +80,20 @@ CarModel.getAll = async (req, result) => {
     const cleanCars = cars.map((car) => {
       const { total_records, ...cleanCar } = car;
       
-      // Parse image_path if it exists
+      // Parse image_path if it exists and add base URL
       let imagePaths = [];
       if (car.image_path) {
         try {
-          imagePaths = JSON.parse(car.image_path);
+          const parsedPaths = JSON.parse(car.image_path);
+          imagePaths = Array.isArray(parsedPaths) 
+            ? parsedPaths.map(path => baseUrl + path)
+            : [baseUrl + parsedPaths];
         } catch (e) {
           // If not JSON, treat as single image
-          imagePaths = [car.image_path];
+          imagePaths = [baseUrl + car.image_path];
         }
       }
+      // Always return an array, even if empty
       
       return {
         ...cleanCar,
@@ -127,9 +128,6 @@ CarModel.getById = async (req, result) => {
       "cars.*",
       "car_models.car_model_name",
       "car_models.price_per_day",
-      knex.knex.raw(
-        `IF(cars.image_path IS NOT NULL AND cars.image_path != '', CONCAT('${baseUrl}', cars.image_path), NULL) AS image_path`
-      ),
     ];
     const Car = await knex
       .knex("cars")
@@ -144,15 +142,18 @@ CarModel.getById = async (req, result) => {
     }
     console.log(Car);
 
-    // Parse image_path if it exists
+    // Parse image_path if it exists and add base URL
     if (Car.image_path) {
       try {
-        Car.image_path = JSON.parse(Car.image_path);
+        const parsedPaths = JSON.parse(Car.image_path);
+        Car.image_path = Array.isArray(parsedPaths) 
+          ? parsedPaths.map(path => baseUrl + path)
+          : [baseUrl + parsedPaths];
       } catch (e) {
-        Car.image_path = [Car.image_path]; // If not JSON, treat as single image
+        Car.image_path = [baseUrl + Car.image_path]; // If not JSON, treat as single image
       }
     } else {
-      Car.image_path = [];
+      Car.image_path = []; // Always return an array, even if empty
     }
     
     result(null, Car);
@@ -217,9 +218,6 @@ CarModel.getByCarModel = async (req, result) => {
       "cars.*",
       "car_models.car_model_name",
       "car_models.price_per_day",
-      knex.knex.raw(
-        `IF(cars.image_path IS NOT NULL AND cars.image_path != '', CONCAT('${baseUrl}', cars.image_path), NULL) AS image_path`
-      ),
     ];
     const car_data = await knex
       .knex(table)
@@ -228,7 +226,25 @@ CarModel.getByCarModel = async (req, result) => {
       .where("cars.is_deleted", 0)
       .where("cars.is_active", 0)
       .where("cars.car_model_id", car_model_id);
-    result(null, car_data);
+    
+    // Process image_path for each car
+    const processedCars = car_data.map(car => {
+      if (car.image_path) {
+        try {
+          const parsedPaths = JSON.parse(car.image_path);
+          car.image_path = Array.isArray(parsedPaths) 
+            ? parsedPaths.map(path => baseUrl + path)
+            : [baseUrl + parsedPaths];
+        } catch (e) {
+          car.image_path = [baseUrl + car.image_path]; // If not JSON, treat as single image
+        }
+      } else {
+        car.image_path = []; // Always return an array, even if empty
+      }
+      return car;
+    });
+    
+    result(null, processedCars);
   } catch (error) {
     result(error.message, null);
   }

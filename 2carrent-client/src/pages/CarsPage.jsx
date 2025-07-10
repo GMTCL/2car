@@ -15,7 +15,7 @@ const CarsPage = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [pagination, setPagination] = useState({
     page: 1,
-    limit: 10,
+    limit: 9,
     total: 0,
     total_pages: 1
   });
@@ -25,7 +25,7 @@ const CarsPage = () => {
     is_active: 1,
     priceRange: [0, 1000000],
     page: 1,
-    limit: 10
+    limit: 9
   });
 
   useEffect(() => {
@@ -80,7 +80,7 @@ const CarsPage = () => {
       is_active: 1,
       priceRange: [0, 1000000],
       page: 1,
-      limit: 10
+      limit: 9
     });
   };
 

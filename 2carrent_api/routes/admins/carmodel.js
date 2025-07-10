@@ -8,12 +8,13 @@ router.use(verifyToken);
 
 router.get("/", controller.getAll);
 router.get("/category/:category_id", controller.getByCategory); // Add this new route
+router.post("/filter", controller.getByFilter);
 
 // router.get("/:car_model_id", controller.getById);
 router.get("/:car_model_id", controller.getById);
 router.post("/", controller.create);
 router.patch("/:car_model_id", controller.update);
+router.put("/:car_model_id", controller.update);
 router.delete("/:car_model_id", controller.delete);
-router.post("/filter", controller.getByFilter);
 
 module.exports = router;

@@ -55,10 +55,21 @@ class AuthService {
             await api.post('/auth/logout');
         } catch (error) {
             console.error('Logout API error:', error);
+            // Continue with local cleanup even if API call fails
         } finally {
             // Always clear local storage and headers
             localStorage.removeItem('user');
+            localStorage.removeItem('token');
+            sessionStorage.removeItem('user');
+            sessionStorage.removeItem('token');
             delete api.defaults.headers.common['Authorization'];
+            
+            // Clear any auth-related cookies
+            if (typeof document !== 'undefined') {
+                document.cookie.split(";").forEach(function(c) { 
+                    document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/"); 
+                });
+            }
         }
     }
 

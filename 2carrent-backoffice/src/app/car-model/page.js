@@ -32,6 +32,22 @@ export default function Page() {
     const [carModelData, setCarModelData] = useState([])
     const [categoryList, setCategoryList] = useState([])
     const [searchText, setSearchText] = useState('');
+    const [refreshKey, setRefreshKey] = useState(0) // Add refresh key for forcing re-renders
+
+    // Helper function to clean malformed URLs
+    const cleanImageUrl = (url) => {
+        if (!url) return null;
+        
+        // If URL contains malformed pattern, extract the correct part
+        if (url.includes('publichttp://localhost:7200')) {
+            const match = url.match(/\/car_model\/[^"]+/);
+            if (match) {
+                return `http://localhost:7200${match[0]}`;
+            }
+        }
+        
+        return url;
+    };
 
     const [pagination, setPagination] = useState({
         current: 1,
@@ -82,24 +98,58 @@ export default function Page() {
                 image: fileList[0] && fileList[0] instanceof File ? fileList[0] : null,
                 imageMuti: fileMuti.filter(file => file instanceof File)
             }
+            
+            console.log('Submitting form with body:', body);
+            
             let response;
             if (isEditing) {
                 response = await serviceUpdateCarModel(body, formData.car_model_id);
             } else {
                 response = await serviceCreateCarModel(body);
             }
-            console.log(response);
+            console.log('Submit response:', response);
 
             if (response?.data?.status) {
                 message.success(`${isEditing ? 'แก้ไข' : 'เพิ่ม'}ข้อมูลสำเร็จ`);
                 resetForm();
                 setOpen(false);
-                onGetCarModel();
+                
+                // Force refresh the data with current pagination
+                console.log('Refreshing data after successful update...');
+                // Add a small delay to ensure backend has time to process
+                setTimeout(async () => {
+                    try {
+                        // Force refresh with current parameters
+                        const currentPage = pagination.current;
+                        const currentPageSize = pagination.pageSize;
+                        const currentSearch = searchText;
+                        
+                        console.log('Refreshing with params:', { currentPage, currentPageSize, currentSearch });
+                        
+                        // Clear current data first to force re-render
+                        setCarModelData([]);
+                        
+                        // Then fetch new data
+                        await onGetCarModel(currentPage, currentPageSize, currentSearch);
+                        console.log('Data refresh completed');
+                        
+                        // Force a re-render by updating the refresh key
+                        setRefreshKey(prev => prev + 1);
+                        
+                        // Double-check the data was updated
+                        setTimeout(() => {
+                            console.log('Final carModelData after refresh:', carModelData);
+                        }, 200);
+                    } catch (refreshError) {
+                        console.error('Error refreshing data:', refreshError);
+                        message.error('เกิดข้อผิดพลาดในการโหลดข้อมูลใหม่');
+                    }
+                }, 1000); // Increased delay to ensure backend processing
             } else {
                 message.error(response?.data?.msg || "เกิดข้อผิดพลาดในการบันทึกข้อมูล")
             }
         } catch (error) {
-            console.error('Error:', error)
+            console.error('Error in handleSubmit:', error)
             message.error(error?.response?.data?.msg || 'เกิดข้อผิดพลาด')
         }
     }
@@ -192,6 +242,28 @@ const handleRemoveImage = (indexToRemove) => {
                 // Ensure response.data is an array
                 const dataToSet = Array.isArray(response.data) ? response.data : [];
                 console.log('Data to set:', dataToSet);
+                
+                // Log each car model's image data
+                dataToSet.forEach((model, index) => {
+                    const cleanedCoverImage = cleanImageUrl(model.cover_image);
+                    const cleanedImagePath = model.image_path && model.image_path.length > 0 ? cleanImageUrl(model.image_path[0]) : null;
+                    const coverImageUrl = cleanedCoverImage ? `${cleanedCoverImage}?v=${model.car_model_id}` : null;
+                    const imagePathUrl = cleanedImagePath ? `${cleanedImagePath}?v=${model.car_model_id}` : null;
+                    
+                    console.log(`Car model ${index}:`, {
+                        id: model.car_model_id,
+                        name: model.car_model_name,
+                        cover_image: model.cover_image,
+                        image_path: model.image_path,
+                        cleaned_cover_image: cleanedCoverImage,
+                        cleaned_image_path: cleanedImagePath,
+                        cover_image_url: coverImageUrl,
+                        image_path_url: imagePathUrl,
+                        cover_image_valid: cleanedCoverImage && !cleanedCoverImage.includes('publichttp'),
+                        image_path_valid: cleanedImagePath && !cleanedImagePath.includes('publichttp')
+                    });
+                });
+                
                 console.log('Current carModelData before update:', carModelData);
                 setCarModelData(dataToSet)
                 setPagination(prev => {
@@ -248,32 +320,19 @@ const handleRemoveImage = (indexToRemove) => {
                     image: data.image
                 })
                 
-                // ใช้ cover_image สำหรับรูปหลัก
+                // ใช้ cover_image สำหรับรูปหลัก - backend already provides full URL
                 if (data.cover_image) {
-                    // เพิ่ม baseUrl ถ้า path ไม่มี http อยู่แล้ว
-                    const imageUrl = data.cover_image.startsWith('http') 
-                        ? data.cover_image 
-                        : `http://localhost:7200${data.cover_image}`;
-                    setImageUrl(imageUrl);
+                    setImageUrl(data.cover_image);
                 }
                 
-                // จัดการ image_path สำหรับรูปหลายรูป (ถ้ามี)
+                // จัดการ image_path สำหรับรูปหลายรูป (ถ้ามี) - backend already provides full URL
                 if (data.image_path) {
-                    try {
-                        // ถ้า image_path เป็น JSON array
-                        const imagePaths = JSON.parse(data.image_path);
-                        if (Array.isArray(imagePaths)) {
-                            const imageUrls = imagePaths.map(path => 
-                                path.startsWith('http') ? path : `http://localhost:7200${path}`
-                            );
-                            setUrlFileMuti(imageUrls);
-                        }
-                    } catch (e) {
-                        // ถ้าไม่ใช่ JSON ให้ถือว่าเป็น string path เดียว
-                        const imageUrl = data.image_path.startsWith('http') 
-                            ? data.image_path 
-                            : `http://localhost:7200${data.image_path}`;
-                        setUrlFileMuti([imageUrl]);
+                    // Backend now returns image_path as an array of full URLs
+                    if (Array.isArray(data.image_path)) {
+                        setUrlFileMuti(data.image_path);
+                    } else {
+                        // Fallback for single image
+                        setUrlFileMuti([data.image_path]);
                     }
                 }
                 
@@ -402,7 +461,7 @@ const handleRemoveImage = (indexToRemove) => {
                                     <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
                                         <div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
                                             <div className="overflow-hidden shadow ring-1 ring-black/5 sm:rounded-lg">
-                                                <table className="min-w-full divide-y divide-gray-300">
+                                                <table key={refreshKey} className="min-w-full divide-y divide-gray-300">
                                                     <thead className="bg-gray-50">
                                                         <tr>
                                                             <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6 w-30">
@@ -436,15 +495,34 @@ const handleRemoveImage = (indexToRemove) => {
                                                                         {((pagination.current - 1) * pagination.pageSize) + index + 1}
                                                                     </td>
                                                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                                                        {CarModel.image_path ? (
+                                                                        {CarModel.cover_image ? (
                                                                             <img
-                                                                                src={CarModel.image_path}
-                                                                                alt={CarModel.image_path}
+                                                                                src={`${cleanImageUrl(CarModel.cover_image)}?v=${CarModel.car_model_id}`}
+                                                                                alt={CarModel.car_model_name}
                                                                                 className="h-10 w-10 rounded-full object-cover"
+                                                                                onLoad={() => console.log('Cover image loaded successfully:', cleanImageUrl(CarModel.cover_image))}
+                                                                                onError={(e) => {
+                                                                                    console.error('Cover image failed to load:', cleanImageUrl(CarModel.cover_image));
+                                                                                    e.target.style.display = 'none';
+                                                                                    e.target.nextSibling.style.display = 'inline';
+                                                                                }}
+                                                                            />
+                                                                        ) : CarModel.image_path && CarModel.image_path.length > 0 ? (
+                                                                            <img
+                                                                                src={`${cleanImageUrl(CarModel.image_path[0])}?v=${CarModel.car_model_id}`}
+                                                                                alt={CarModel.car_model_name}
+                                                                                className="h-10 w-10 rounded-full object-cover"
+                                                                                onLoad={() => console.log('Image path loaded successfully:', cleanImageUrl(CarModel.image_path[0]))}
+                                                                                onError={(e) => {
+                                                                                    console.error('Image path failed to load:', cleanImageUrl(CarModel.image_path[0]));
+                                                                                    e.target.style.display = 'none';
+                                                                                    e.target.nextSibling.style.display = 'inline';
+                                                                                }}
                                                                             />
                                                                         ) : (
                                                                             <span className="text-gray-400">No image</span>
                                                                         )}
+                                                                        <span className="text-gray-400" style={{display: 'none'}}>No image</span>
                                                                     </td>
                                                                     <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                                                                         {CarModel.car_model_name}
@@ -613,40 +691,40 @@ const handleRemoveImage = (indexToRemove) => {
                             >
                                 {uploadButton}
                             </Upload>
-                            {fileUrlMuti.map((url, index) => (<div style={{ position: "relative" }}>
-                                <div
-                                    style={{
-                                        position: 'absolute',
-                                       padding:"0 7px ",
-                                        display: 'flex',
-                                        background: '#f76d6d',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        borderRadius: '40px',
-                                        color: '#fff',
-                                        right: '-10px',
-                                        top: '-10px',
-                                        cursor: 'pointer',
-                                    }}
-                                    onClick={() => {
-                                        handleRemoveImage(index)
-                                    }}
-                                >
-                                    ลบ
+                            {fileUrlMuti.map((url, index) => (
+                                <div key={index} style={{ position: "relative" }}>
+                                    <div
+                                        style={{
+                                            position: 'absolute',
+                                           padding:"0 7px ",
+                                            display: 'flex',
+                                            background: '#f76d6d',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            borderRadius: '40px',
+                                            color: '#fff',
+                                            right: '-10px',
+                                            top: '-10px',
+                                            cursor: 'pointer',
+                                        }}
+                                        onClick={() => {
+                                            handleRemoveImage(index)
+                                        }}
+                                    >
+                                        ลบ
+                                    </div>
+                                    <img
+                                        src={url}
+                                        alt={`preview-${index}`}
+                                        style={{
+                                            width: 100,
+                                            height: 100,
+                                            objectFit: 'cover',
+                                            borderRadius: 8,
+                                            border: '1px solid #d9d9d9'
+                                        }}
+                                    />
                                 </div>
-                                <img
-                                    key={index}
-                                    src={url}
-                                    alt={`preview-${index}`}
-                                    style={{
-                                        width: 100,
-                                        height: 100,
-                                        objectFit: 'cover',
-                                        borderRadius: 8,
-                                        border: '1px solid #d9d9d9'
-                                    }}
-                                />
-                            </div>
                             ))}
                         </div>
                     </div>

@@ -460,9 +460,16 @@ export default function Page() {
                                                                                 src={Car.image_path[0]}
                                                                                 alt="Car image"
                                                                                 className="h-10 w-10 rounded-full object-cover"
+                                                                                onError={(e) => {
+                                                                                    e.target.style.display = 'none';
+                                                                                    e.target.nextSibling.style.display = 'inline';
+                                                                                }}
                                                                             />
                                                                         ) : (
                                                                             <span className="text-gray-400">No image</span>
+                                                                        )}
+                                                                        {Car.image_path && Car.image_path.length > 0 && (
+                                                                            <span className="text-gray-400" style={{ display: 'none' }}>No image</span>
                                                                         )}
                                                                     </td>
                                                                     <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">

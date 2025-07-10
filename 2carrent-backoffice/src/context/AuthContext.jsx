@@ -9,11 +9,16 @@ const AuthContext = createContext(null);
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [isRedirecting, setIsRedirecting] = useState(false);
     const router = useRouter();
     const pathname = usePathname();
 
     useEffect(() => {
-        checkAuthStatus();
+        const timeoutId = setTimeout(() => {
+            checkAuthStatus();
+        }, 100); // Small delay to prevent immediate execution
+        
+        return () => clearTimeout(timeoutId);
     }, []);
 
     useEffect(() => {
@@ -33,15 +38,18 @@ export const AuthProvider = ({ children }) => {
                         setUser(currentUser);
                     } else {
                         // Token is invalid, clear it
+                        console.log('Token invalid, clearing auth data');
                         authService.logout();
                         setUser(null);
                     }
                 } catch (error) {
+                    console.log('Profile check failed, clearing auth data:', error);
                     // Token is invalid, clear it
                     authService.logout();
                     setUser(null);
                 }
             } else {
+                console.log('No current user or not authenticated');
                 setUser(null);
             }
         } catch (error) {
@@ -55,13 +63,25 @@ export const AuthProvider = ({ children }) => {
 
     const handleRouteProtection = () => {
         const isLoginPage = pathname === '/login';
+        const isPublicPage = pathname === '/login' || pathname === '/register';
         
-        if (!user && !isLoginPage) {
+        // Prevent infinite redirects by checking if we're already redirecting
+        if (loading || isRedirecting) return;
+        
+        if (!user && !isPublicPage) {
             // User is not authenticated and trying to access protected route
-            router.push('/login');
+            console.log('Redirecting to login - user not authenticated');
+            setIsRedirecting(true);
+            router.replace('/login');
+            // Reset redirect flag after a delay
+            setTimeout(() => setIsRedirecting(false), 1000);
         } else if (user && isLoginPage) {
             // User is authenticated and trying to access login page
-            router.push('/dashboard');
+            console.log('Redirecting to dashboard - user already authenticated');
+            setIsRedirecting(true);
+            router.replace('/dashboard');
+            // Reset redirect flag after a delay
+            setTimeout(() => setIsRedirecting(false), 1000);
         }
     };
 
@@ -88,9 +108,31 @@ export const AuthProvider = ({ children }) => {
     };
 
     const logout = async () => {
-        await authService.logout();
-        setUser(null);
-        router.push('/login');
+        try {
+            // Clear all authentication data
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            sessionStorage.removeItem('token');
+            sessionStorage.removeItem('user');
+            
+            // Clear any other auth-related data
+            if (typeof window !== 'undefined') {
+                // Clear all auth-related cookies
+                document.cookie.split(";").forEach(function(c) { 
+                    document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/"); 
+                });
+            }
+            
+            setUser(null);
+            setLoading(false);
+            
+            // Force redirect to login page
+            window.location.href = '/login';
+        } catch (error) {
+            console.error('Logout error:', error);
+            // Force redirect even if there's an error
+            window.location.href = '/login';
+        }
     };
 
     const value = {

@@ -10,6 +10,7 @@ export const serviceGetCarModelAll = async (options = {}) => {
 export const serviceGetCarModelById = async (car_model_id) => {
     try {
         const response = await axios.get(`admins/car_model/${car_model_id}`);
+        console.log("serviceGetCarModelById response", response);       
         return response;
     } catch (error) {
         console.error('Error sending slip:', error);
@@ -24,7 +25,7 @@ export const serviceCreateCarModel = async (body) => {
     formData.append("is_active", body.is_active);
     formData.append("category_id", body.category_id);
 
-    if (body.image && body.image) {
+    if (body.image && body.image instanceof File) {
         formData.append("image", body.image);
     } else {
         console.warn("No image file to upload");
@@ -32,8 +33,8 @@ export const serviceCreateCarModel = async (body) => {
 
     if (Array.isArray(body.imageMuti)) {
         body.imageMuti.forEach((img, idx) => {
-            if (img) {
-                // key ต้องเหมือนกันใน backend เช่น "imageMuti" หรือ "imageMuti[]" ขึ้นกับรับใน backend
+            if (img && img instanceof File) {
+                console.log("img", img);
                 formData.append("imageMuti", img);
             }
         });
@@ -65,6 +66,7 @@ export const serviceUpdateCarModel = async (body, car_model_id) => {
     // Add image if exists
     if (body.image && body.image instanceof File) {
         formData.append("image", body.image);
+        console.log('Adding image to formData:', body.image.name);
     }
 
     // Add multiple images if exists
@@ -72,16 +74,34 @@ export const serviceUpdateCarModel = async (body, car_model_id) => {
         body.imageMuti.forEach((img, idx) => {
             if (img && img instanceof File) {
                 formData.append("imageMuti", img);
+                console.log(`Adding imageMuti[${idx}] to formData:`, img.name);
             }
         });
+    }
+
+    console.log('Sending update request for car_model_id:', car_model_id);
+    console.log('FormData contents:', {
+        car_model_name: body.car_model_name,
+        price_per_day: body.price_per_day,
+        is_active: body.is_active,
+        category_id: body.category_id,
+        hasImage: body.image && body.image instanceof File,
+        imageMutiCount: Array.isArray(body.imageMuti) ? body.imageMuti.filter(img => img instanceof File).length : 0
+    });
+    
+    // Debug FormData contents
+    for (let [key, value] of formData.entries()) {
+        console.log(`FormData entry - ${key}:`, value);
     }
 
     try {
         const response = await axios.patch(`admins/car_model/${car_model_id}`, formData, {
             headers: {
+                'Content-Type': 'multipart/form-data',
                 'Accept': 'application/json'
             }
         });
+        console.log('Update response received:', response.data);
         return response;
     } catch (error) {
         console.log('=== Update CarModel Error Details ===');

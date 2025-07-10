@@ -457,12 +457,12 @@ export default function AvailableCarsPage() {
                                                         onClick={() => handleCarModelSelect(model)}
                                                         cover={
                                                             <div className="h-36 bg-gray-100 flex items-center justify-center overflow-hidden">
-                                                                {model.image_path && !model.image_path.includes(',') ? (
+                                                                {model.image_path && (Array.isArray(model.image_path) ? model.image_path.length > 0 : typeof model.image_path === 'string' && model.image_path.trim()) ? (
                                                                     <Image
                                                                         width={512}
                                                                         height={512}
                                                                         alt={model.car_model_name}
-                                                                        src={model.image_path}
+                                                                        src={Array.isArray(model.image_path) ? model.image_path[0] : model.image_path}
                                                                         className="h-full w-full object-cover"
                                                                         onError={(e) => {
                                                                             e.target.onerror = null;
@@ -543,12 +543,12 @@ export default function AvailableCarsPage() {
                                     hoverable
                                     cover={
                                         <div className="h-36 bg-gray-100 flex items-center justify-center overflow-hidden">
-                                            {car.car_model_image_path && !car.car_model_image_path.includes(',') ? (
+                                            {car.car_model_image_path && (Array.isArray(car.car_model_image_path) ? car.car_model_image_path.length > 0 : typeof car.car_model_image_path === 'string' && car.car_model_image_path.trim()) ? (
                                                 <Image
                                                     width={512}
                                                     height={512}
                                                     alt={car.car_model_name}
-                                                    src={car.car_model_image_path}
+                                                    src={Array.isArray(car.car_model_image_path) ? car.car_model_image_path[0] : car.car_model_image_path}
                                                     className="h-full w-full object-cover"
                                                     onError={(e) => {
                                                         e.target.onerror = null;
