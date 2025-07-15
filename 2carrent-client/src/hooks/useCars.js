@@ -1,6 +1,8 @@
 import { useState, useCallback } from 'react';
 import { api } from '../services/api';
-
+import { honda } from '../../public/car-mock-popular/honda.png';
+import { Toyota } from '../../public/car-mock-popular/Toyota-Fortuner.png';
+import { BYD } from '../../public/car-mock-popular/BYD-Atto3.png';
 // Mock data สำหรับตัวอย่าง
 const mockCars = [
   {
@@ -19,7 +21,7 @@ const mockCars = [
   {
     id: 2,
     name: 'Honda City',
-    image: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=500&h=300',
+    image: {honda},
     price: 1300,
     type: 'sedan',
     transmission: 'อัตโนมัติ',
