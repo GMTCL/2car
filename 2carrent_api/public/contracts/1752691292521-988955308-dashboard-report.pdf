@@ -1,0 +1,126 @@
+
+      <html>
+        <head>
+          <title>Dashboard Report - ระบบจัดการรองเท้านิรภัย</title>
+          <style>
+            body { font-family: 'Sarabun', sans-serif; margin: 20px; }
+            .header { text-align: center; margin-bottom: 30px; }
+            .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
+            .stats-card { border: 1px solid #ddd; padding: 15px; border-radius: 8px; }
+            .stats-title { font-weight: bold; margin-bottom: 10px; color: #333; }
+            .stats-item { display: flex; justify-content: space-between; margin-bottom: 5px; }
+            .top-orgs { margin-top: 30px; }
+            .org-item { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee; }
+            .footer { margin-top: 30px; text-align: center; color: #666; font-size: 12px; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>รายงาน Dashboard - ระบบจัดการรองเท้านิรภัย</h1>
+            <p>วันที่: 16/7/2568</p>
+          </div>
+          
+          <div class="stats-grid">
+            <div class="stats-card">
+              <div class="stats-title">สถิติรองเท้า</div>
+              <div class="stats-item">
+                <span>ทั้งหมด:</span>
+                <span>8</span>
+              </div>
+              <div class="stats-item">
+                <span>พร้อมใช้งาน:</span>
+                <span>8</span>
+              </div>
+              <div class="stats-item">
+                <span>จองแล้ว:</span>
+                <span>0</span>
+              </div>
+              <div class="stats-item">
+                <span>ซ่อมบำรุง:</span>
+                <span>0</span>
+              </div>
+            </div>
+            
+            <div class="stats-card">
+              <div class="stats-title">สถิติธุรกรรม</div>
+              <div class="stats-item">
+                <span>ธุรกรรมทั้งหมด:</span>
+                <span>46025</span>
+              </div>
+              <div class="stats-item">
+                <span>พนักงานทั้งหมด:</span>
+                <span>5455</span>
+              </div>
+              <div class="stats-item">
+                <span>เลือกรองเท้า:</span>
+                <span>45753</span>
+              </div>
+              <div class="stats-item">
+                <span>สละสิทธิ์:</span>
+                <span>9</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="top-orgs">
+            <h2>หน่วยงานที่มีธุรกรรมสูงสุด</h2>
+            
+              <div class="org-item">
+                <span>1. UNI OETU</span>
+                <span>3933 ธุรกรรม</span>
+              </div>
+            
+              <div class="org-item">
+                <span>2. DIV SAAB</span>
+                <span>1354 ธุรกรรม</span>
+              </div>
+            
+              <div class="org-item">
+                <span>3. DIV SAAE</span>
+                <span>1284 ธุรกรรม</span>
+              </div>
+            
+              <div class="org-item">
+                <span>4. DIV TLWL</span>
+                <span>1160 ธุรกรรม</span>
+              </div>
+            
+              <div class="org-item">
+                <span>5. DIV PWUT</span>
+                <span>1094 ธุรกรรม</span>
+              </div>
+            
+              <div class="org-item">
+                <span>6. DIV PWPP</span>
+                <span>970 ธุรกรรม</span>
+              </div>
+            
+              <div class="org-item">
+                <span>7. DIV SAPE</span>
+                <span>904 ธุรกรรม</span>
+              </div>
+            
+              <div class="org-item">
+                <span>8. DIV PLHD</span>
+                <span>885 ธุรกรรม</span>
+              </div>
+            
+              <div class="org-item">
+                <span>9. DIV TLMM</span>
+                <span>885 ธุรกรรม</span>
+              </div>
+            
+              <div class="org-item">
+                <span>10. DIV REDV</span>
+                <span>829 ธุรกรรม</span>
+              </div>
+            
+          </div>
+          
+          <div class="footer">
+            <p>รายงานนี้ถูกสร้างโดยระบบจัดการรองเท้านิรภัย</p>
+            <p>วันที่พิมพ์: 16/7/2568 15:57:49</p>
+          </div>
+        </body>
+      </html>
+    

@@ -1,18 +1,19 @@
 import axios from "axios";
+import { log, error } from '../utils/logger.js';
 
 // Create axios instance with default config
 
 // Development API URL (localhost)
-const API_URL = "http://localhost:7200/api/v1";
-const IMAGE_BASE_URL = 'https://api.2carrent.com/public/';
+// const API_URL = "http://localhost:7200/api/v1";
+// const IMAGE_BASE_URL = 'http://localhost:7200/public/';
 
 // Production API URL (commented out)
-// const API_URL = "https://api.2carrent.com/api/v1";
-// const IMAGE_BASE_URL = 'https://api.2carrent.com/public/';
+const API_URL = "https://api.2carrent.com/api/v1";
+const IMAGE_BASE_URL = 'https://api.2carrent.com/public/';
 
 // Debug: Log the API URL to help troubleshoot
-console.log('🔧 API_URL:', API_URL);
-console.log('🔧 Using localhost for development');
+log('🔧 API_URL:', API_URL);
+log('🔧 Using development API');
 
 
 const api = axios.create({
@@ -30,12 +31,12 @@ api.interceptors.request.use(
     const token = localStorage.getItem("token");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
-      console.log('🔧 API Request - Token added:', `${token.substring(0, 20)}...`);
+      log('🔧 API Request - Token added:', `${token.substring(0, 20)}...`);
     } else {
-      console.log('🔧 API Request - No token found');
+      log('🔧 API Request - No token found');
     }
-    console.log('🔧 API Request - URL:', config.url);
-    console.log('🔧 API Request - Method:', config.method);
+    log('🔧 API Request - URL:', config.url);
+    log('🔧 API Request - Method:', config.method);
     return config;
   },
   (error) => {
@@ -46,14 +47,14 @@ api.interceptors.request.use(
 // Add response interceptor
 api.interceptors.response.use(
   (response) => {
-    console.log('🔥 Response from API:', response.data);
+    log('🔥 Response from API:', response.data);
     return response;
   },
   (error) => {
-    console.error('API Error:', error.message);
+    error('API Error:', error.message);
     
     if (error.code === "ERR_NETWORK") {
-      console.error(
+      error(
         "Network Error: Please check if the backend server is running"
       );
       return Promise.reject({
@@ -65,7 +66,7 @@ api.interceptors.response.use(
     }
     
     if (error.code === "ECONNABORTED") {
-      console.error("Request Timeout: Server is taking too long to respond");
+      error("Request Timeout: Server is taking too long to respond");
       return Promise.reject({
         data: {
           status: false,

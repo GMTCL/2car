@@ -91,68 +91,61 @@ const Navbar = () => {
 
   return (
     <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled
-      ? 'bg-white/95 backdrop-blur-md shadow-lg py-2'
-      : 'bg-gradient-to-r from-black/90 to-black/80 backdrop-blur-sm py-3'
+      ? 'bg-white/80 backdrop-blur-xl shadow-md py-2 border-b border-orange-100'
+      : 'bg-gradient-to-r from-white/60 to-orange-50/60 backdrop-blur-xl py-3 border-b border-transparent'
       }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center">
           {/* Logo */}
           <Link to="/" className="flex items-center space-x-2 group">
-            <FaCar className={`text-2xl transition-transform duration-300 group-hover:scale-110 ${scrolled ? 'text-orange-600' : 'text-orange-500'
-              }`} />
-            <span className={`text-2xl font-bold tracking-tight ${scrolled ? 'text-orange-600' : 'text-white'
-              }`}>
+            <FaCar className={`text-2xl transition-transform duration-300 group-hover:scale-110 ${scrolled ? 'text-orange-600' : 'text-orange-500'}`} />
+            <span className="text-2xl font-bold tracking-tight bg-gradient-to-r from-orange-500 to-orange-700 bg-clip-text text-transparent group-hover:from-orange-600 group-hover:to-orange-500 transition-all duration-300">
               2CARRENT
             </span>
           </Link>
 
           {/* Desktop Menu */}
-          <div className="hidden lg:flex items-center space-x-1">
+          <div className="hidden lg:flex items-center space-x-2 xl:space-x-4">
             {navLinksWithMyBookings.map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center ${isActive(link.to)
-                  ? scrolled
-                    ? 'text-orange-600 bg-orange-50'
-                    : 'text-orange-400 bg-white/10'
-                  : scrolled
-                    ? 'text-gray-700 hover:text-orange-600 hover:bg-orange-50'
-                    : 'text-white/90 hover:text-orange-400 hover:bg-white/10'
-                  }`}
+                className={`px-4 py-2 rounded-xl text-base font-medium transition-all duration-300 flex items-center gap-2 ${isActive(link.to)
+                  ? 'text-orange-600 bg-orange-100 shadow-sm'
+                  : 'text-gray-700 hover:text-orange-600 hover:bg-orange-50'
+                }`}
               >
-                {link.icon}
+                {link.icon && <span className="mr-1 text-lg opacity-70">{link.icon}</span>}
                 {link.label}
               </Link>
             ))}
           </div>
 
           {/* Auth Buttons and Language Switcher - Desktop */}
-          <div className="hidden lg:flex items-center space-x-4">
+          <div className="hidden lg:flex items-center space-x-2 xl:space-x-4">
             {/* Language Switcher */}
             <div className="relative language-menu">
               <button
                 onClick={() => setLanguageMenuOpen(!languageMenuOpen)}
-                className={`flex items-center px-3 py-2 rounded-lg font-medium transition-all duration-200 ${scrolled
+                className={`flex items-center px-3 py-2 rounded-xl font-medium transition-all duration-300 border border-transparent hover:border-orange-200 shadow-sm ${scrolled
                   ? 'text-gray-700 hover:bg-orange-50 hover:text-orange-600'
-                  : 'text-white hover:bg-white/10'
+                  : 'text-orange-600 hover:bg-orange-50'
                   }`}
               >
                 <FaGlobe className="mr-2 text-lg" />
                 <span className="mr-1">{getCurrentLanguageInfo().flag}</span>
                 <span className="text-sm">{getCurrentLanguageInfo().name}</span>
-                <FaChevronDown className={`ml-2 text-xs transition-transform duration-200 ${languageMenuOpen ? 'transform rotate-180' : ''
-                  }`} />
+                <FaChevronDown className={`ml-2 text-xs transition-transform duration-200 ${languageMenuOpen ? 'transform rotate-180' : ''}`} />
               </button>
 
               {languageMenuOpen && (
-                <div className="absolute right-0 mt-2 w-40 bg-white rounded-xl shadow-lg py-2 z-10 border border-gray-100">
+                <div className="absolute right-0 mt-2 w-40 bg-white/95 rounded-2xl shadow-xl py-2 z-10 border border-orange-100 backdrop-blur-xl">
                   {languages.map((language) => (
                     <button
                       key={language.code}
                       onClick={() => handleLanguageChange(language.code)}
-                      className={`w-full flex items-center px-4 py-3 text-left transition-colors duration-200 ${i18n.language === language.code
-                          ? 'bg-orange-50 text-orange-600'
+                      className={`w-full flex items-center px-4 py-3 text-left rounded-xl transition-colors duration-200 ${i18n.language === language.code
+                          ? 'bg-orange-100 text-orange-600 font-semibold'
                           : 'text-gray-700 hover:bg-orange-50 hover:text-orange-600'
                         }`}
                     >
@@ -168,9 +161,9 @@ const Navbar = () => {
               <div className="relative user-menu">
                 <button
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className={`flex items-center px-4 py-2 rounded-lg font-medium transition-all duration-200 ${scrolled
+                  className={`flex items-center px-4 py-2 rounded-xl font-medium transition-all duration-300 border border-transparent hover:border-orange-200 shadow-sm ${scrolled
                     ? 'text-gray-700 hover:bg-orange-50 hover:text-orange-600'
-                    : 'text-white hover:bg-white/10'
+                    : 'text-orange-600 hover:bg-orange-50'
                     }`}
                 >
                   <FaUserCircle className="mr-2 text-lg" />
@@ -180,7 +173,7 @@ const Navbar = () => {
                 </button>
 
                 {userMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg py-2 z-10 border border-gray-100">
+                  <div className="absolute right-0 mt-2 w-56 bg-white/95 rounded-2xl shadow-xl py-2 z-10 border border-orange-100 backdrop-blur-xl">
                     <Link
                       to="/profile"
                       className="flex items-center px-4 py-3 text-gray-700 hover:bg-orange-50 hover:text-orange-600 transition-colors duration-200"
@@ -204,10 +197,7 @@ const Navbar = () => {
                 <Link
                   to="/login"
                   state={{ activeTab: 'login' }}
-                  className={`flex items-center px-4 py-2 rounded-lg font-medium transition-all duration-200 ${scrolled
-                    ? 'text-gray-700 hover:text-orange-600 hover:bg-orange-50'
-                    : 'text-white hover:bg-white/10'
-                    }`}
+                  className="flex items-center px-4 py-2 rounded-xl font-medium border border-orange-500 text-orange-600 bg-white hover:bg-orange-50 transition-all duration-300 shadow-sm"
                 >
                   <FaUserCircle className="mr-2" />
                   {t('nav.login')}
@@ -215,10 +205,7 @@ const Navbar = () => {
                 <Link
                   to="/login"
                   state={{ activeTab: 'register' }}
-                  className={`px-5 py-2.5 rounded-lg font-medium text-white transition-all duration-200 ${scrolled
-                    ? 'bg-orange-600 hover:bg-orange-700 shadow-md hover:shadow-lg'
-                    : 'bg-orange-500 hover:bg-orange-600'
-                    }`}
+                  className="px-5 py-2.5 rounded-xl font-medium text-white bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 shadow-md hover:shadow-lg transition-all duration-300"
                 >
                   {t('nav.register')}
                 </Link>
@@ -229,9 +216,9 @@ const Navbar = () => {
           {/* Mobile menu button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className={`lg:hidden p-2 rounded-lg transition-colors duration-200 ${scrolled
-              ? 'text-gray-700 hover:text-orange-600 hover:bg-orange-50'
-              : 'text-white hover:bg-white/10'
+            className={`lg:hidden p-2 rounded-full transition-all duration-300 border border-orange-100 bg-white/80 shadow-sm ${scrolled
+              ? 'text-orange-600 hover:bg-orange-100'
+              : 'text-orange-600 hover:bg-orange-100'
               }`}
           >
             {mobileMenuOpen ? <FaTimes size={24} /> : <FaBars size={24} />}
@@ -241,16 +228,16 @@ const Navbar = () => {
 
       {/* Mobile Menu */}
       <div className={`lg:hidden transition-all duration-300 ease-in-out ${mobileMenuOpen
-        ? 'max-h-[500px] opacity-100'
+        ? 'max-h-[600px] opacity-100'
         : 'max-h-0 opacity-0 pointer-events-none'
-        } overflow-hidden bg-white shadow-lg`}>
-        <div className="px-4 py-3 space-y-1">
+        } overflow-hidden bg-white/95 shadow-xl border-b border-orange-100 backdrop-blur-xl`}>
+        <div className="px-4 py-5 space-y-2">
           {navLinksWithMyBookings.map((link) => (
             <Link
               key={link.to}
               to={link.to}
-              className={`flex items-center px-4 py-3 rounded-lg text-gray-700 transition-colors duration-200 ${isActive(link.to)
-                ? 'bg-orange-50 text-orange-600 font-medium'
+              className={`flex items-center px-4 py-3 rounded-xl text-gray-700 font-medium transition-all duration-300 ${isActive(link.to)
+                ? 'bg-orange-100 text-orange-600 shadow-sm'
                 : 'hover:bg-orange-50 hover:text-orange-600'
                 }`}
             >
@@ -259,7 +246,7 @@ const Navbar = () => {
             </Link>
           ))}
 
-          <div className="border-t border-gray-100 my-2"></div>
+          <div className="border-t border-orange-100 my-2"></div>
 
           {/* Language Switcher - Mobile */}
           <div className="px-4 py-2">
@@ -269,8 +256,8 @@ const Navbar = () => {
                 <button
                   key={language.code}
                   onClick={() => handleLanguageChange(language.code)}
-                  className={`flex items-center px-3 py-2 rounded-lg text-sm transition-colors duration-200 ${i18n.language === language.code
-                      ? 'bg-orange-100 text-orange-600'
+                  className={`flex items-center px-3 py-2 rounded-xl text-sm font-medium transition-all duration-300 ${i18n.language === language.code
+                      ? 'bg-orange-100 text-orange-600 shadow-sm'
                       : 'bg-gray-100 text-gray-700 hover:bg-orange-50 hover:text-orange-600'
                     }`}
                 >
@@ -281,20 +268,20 @@ const Navbar = () => {
             </div>
           </div>
 
-          <div className="border-t border-gray-100 my-2"></div>
+          <div className="border-t border-orange-100 my-2"></div>
 
           {user ? (
             <>
               <Link
                 to="/profile"
-                className="flex items-center px-4 py-3 text-gray-700 hover:bg-orange-50 hover:text-orange-600 rounded-lg transition-colors duration-200"
+                className="flex items-center px-4 py-3 text-gray-700 hover:bg-orange-50 hover:text-orange-600 rounded-xl font-medium transition-all duration-300"
               >
                 <FaUser className="mr-3 text-gray-400" />
                 {t('nav.profile')}
               </Link>
               <button
                 onClick={handleLogout}
-                className="w-full flex items-center px-4 py-3 text-gray-700 hover:bg-orange-50 hover:text-orange-600 rounded-lg transition-colors duration-200"
+                className="w-full flex items-center px-4 py-3 text-gray-700 hover:bg-orange-50 hover:text-orange-600 rounded-xl font-medium transition-all duration-300"
               >
                 <FaSignOutAlt className="mr-3 text-gray-400" />
                 {t('nav.logout')}
@@ -305,7 +292,7 @@ const Navbar = () => {
               <Link
                 to="/login"
                 state={{ activeTab: 'login' }}
-                className="flex items-center px-4 py-3 text-gray-700 hover:bg-orange-50 hover:text-orange-600 rounded-lg transition-colors duration-200"
+                className="flex items-center px-4 py-3 text-orange-600 border border-orange-500 bg-white hover:bg-orange-50 rounded-xl font-medium transition-all duration-300 shadow-sm"
               >
                 <FaUserCircle className="mr-3 text-gray-400" />
                 {t('nav.login')}
@@ -313,7 +300,7 @@ const Navbar = () => {
               <Link
                 to="/login"
                 state={{ activeTab: 'register' }}
-                className="block px-4 py-3 bg-orange-600 text-white hover:bg-orange-700 rounded-lg text-center font-medium transition-colors duration-200 mx-4 mt-2"
+                className="block px-4 py-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white hover:from-orange-600 hover:to-orange-700 rounded-xl text-center font-medium transition-all duration-300 shadow-md mx-4 mt-2"
               >
                 {t('nav.register')}
               </Link>

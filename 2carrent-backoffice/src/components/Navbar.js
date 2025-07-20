@@ -7,8 +7,7 @@ import { ChevronDownIcon } from '@heroicons/react/20/solid'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import * as authServiceModule from '../services/auth.service'
-const authService = authServiceModule.default || authServiceModule.authService
+import authService from '../services/auth.service'
 
 const userNavigation = [
   { name: 'โปรไฟล์', href: '/profile' },

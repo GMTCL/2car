@@ -34,6 +34,29 @@ app.use(cors({
 
 }));
 
+// Security headers middleware
+app.use((req, res, next) => {
+  // Prevent clickjacking
+  res.setHeader('X-Frame-Options', 'DENY');
+  
+  // Prevent MIME type sniffing
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  
+  // Enable XSS protection
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  
+  // Strict transport security (for HTTPS)
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  
+  // Referrer policy
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  
+  // Content security policy
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.2carrent.com; frame-ancestors 'none';");
+  
+  next();
+});
+
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(morgan("dev"));
@@ -49,17 +72,17 @@ app.use("/category", express.static(path.join(__dirname, "public/category")));
 
 
 // Configure file upload
-app.use(fileUpload({
-  createParentPath: true,
-  limits: {
-    fileSize: 5 * 1024 * 1024 // 5MB max file size
-  },
-  abortOnLimit: true,
-  responseOnLimit: 'File size limit has been reached',
-  useTempFiles: true,
-  tempFileDir: '/tmp/',
-  debug: true
-}));
+// app.use(fileUpload({
+//   createParentPath: true,
+//   limits: {
+//     fileSize: 5 * 1024 * 1024 // 5MB max file size
+//   },
+//   abortOnLimit: true,
+//   responseOnLimit: 'File size limit has been reached',
+//   useTempFiles: true,
+//   tempFileDir: '/tmp/',
+//   debug: true
+// }));
 
 app.get("/", (req, res) =>
   res.send(`Hello Api Test Lisstenning On Port ${port}`)
@@ -77,6 +100,7 @@ var admin_menu = require('./routes/admins/menu.routes')
 var admin_role = require('./routes/admins/role.routes')
 var admin_permission = require('./routes/admins/permission.routes')
 var admin_profile = require('./routes/admins/profile.routes')
+const contractAdminRoutes = require('./routes/admins/contract.routes');
 
 // Guest routes
 var guest_car = require('./routes/guest/car.routes');
@@ -99,6 +123,7 @@ app.use('/api/v1/admins/car_model',verifyToken, admin_car_model);
 app.use('/api/v1/admin/menu', admin_menu)
 app.use('/api/v1/admin/role',verifyRole, admin_role)
 app.use('/api/v1/admins/profile',verifyRole, admin_profile)
+app.use('/api/v1/admin/contract', contractAdminRoutes);
 
 app.use('/api/v1/admins/car',verifyToken, admin_car);
 app.use('/api/v1/admins/hot-deals',verifyRole, admin_hot_deal);

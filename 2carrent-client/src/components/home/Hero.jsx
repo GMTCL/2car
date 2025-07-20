@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaSearch, FaCalendarAlt, FaMapMarkerAlt, FaClock } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
+import TextAnimate from '../animation/TextAnimate';
 
 const Hero = () => {
   const navigate = useNavigate();
@@ -36,13 +37,21 @@ const Hero = () => {
       {/* Content */}
       <div className="relative z-10 h-full flex items-center px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="max-w-2xl">
-          <h1 className="text-4xl font-extrabold text-white sm:text-5xl">
+          <h1 className="text-4xl font-extrabold text-white sm:text-5xl mb-2">
+            <TextAnimate animation="blurInUp" by="character" once>
             {t('hero.title')}
+            </TextAnimate>
             <br className="block sm:hidden" />
-            <span className="text-orange-500">{t('hero.specialPrice')}</span>
+            <span className="text-orange-500">
+              <TextAnimate animation="blurInUp" by="character" once>
+                {t('hero.specialPrice')}
+              </TextAnimate>
+            </span>
           </h1>
           <p className="mt-4 text-xl text-white">
+            <TextAnimate animation="blurInUp" by="character" once>
             {t('hero.subtitle')}
+            </TextAnimate>
           </p>
 
           {/* Search Form */}
@@ -56,20 +65,24 @@ const Hero = () => {
                 <select
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  className="w-full pl-12 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 focus:border-orange-400 focus:outline-none transition-all duration-200 bg-white/80 backdrop-blur-sm appearance-none cursor-pointer hover:border-orange-400"
+                  className="w-full pl-14 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 focus:border-orange-400 focus:outline-none transition-all duration-200 bg-white/80 backdrop-blur-sm appearance-none cursor-pointer hover:border-orange-400"
                   required
                 >
                   <option value="" className="py-2 text-gray-500">{t('hero.selectLocation')}</option>
-                  <option value="สาขากรุงเทพมหานคร - ดอนเมืออง" className="py-2 hover:bg-orange-50">สาขากรุงเทพมหานคร - ดอนเมืออง</option>
-                  <option value="สาขากรุงเทพมหานคร - สุวรรณภูมิ" className="py-2 hover:bg-orange-50">สาขากรุงเทพมหานคร - สุวรรณภูมิ</option>
-                  <option value="สาขาหาดใหญ่" className="py-2 hover:bg-orange-50">สาขาหาดใหญ่</option>
+                  <option value="กรุงเทพ-ดอนเมือง" className="py-2 hover:bg-orange-50">{t('contact.branches.bangkokDonMueang')}</option>
+                  <option value="กรุงเทพ-สวรรณภูมิ" className="py-2 hover:bg-orange-50">{t('contact.branches.bangkokSuvarnabhumi')}</option>
+                  <option value="สาขาหาดใหญ่" className="py-2 hover:bg-orange-50">{t('contact.branches.hatYai')}</option>
                 </select>
+                <div className="absolute left-3 top-1/2 transform -translate-y-1/2 flex items-center">
+                  <span className="bg-white/80 ring-2 ring-orange-200 group-hover:ring-orange-400 rounded-full p-1 shadow-sm transition-all duration-200">
+                    <FaMapMarkerAlt className="text-orange-500 text-lg group-hover:text-orange-600 transition-colors duration-200" />
+                  </span>
+                </div>
                 <div className="absolute right-4 top-1/2 transform -translate-y-1/2 pointer-events-none">
                   <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
                   </svg>
                 </div>
-                <FaMapMarkerAlt className="absolute left-4 top-1/2 transform -translate-y-1/2 text-orange-500 text-lg group-hover:text-orange-600 transition-colors duration-200" />
               </div>
             </div>
 
@@ -82,10 +95,12 @@ const Hero = () => {
                     type="date"
                     value={pickupDate}
                     onChange={(e) => setPickupDate(e.target.value)}
-                    className="w-full pl-10 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 focus:border-orange-400 focus:outline-none transition-all duration-200 bg-white/80 backdrop-blur-sm text-xs sm:text-sm"
+                    className="w-full pl-14 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 focus:border-orange-400 focus:outline-none transition-all duration-200 bg-white/80 backdrop-blur-sm text-xs sm:text-sm"
                     required
                   />
-                  <FaCalendarAlt className="absolute left-3 top-1/2 transform -translate-y-1/2 text-orange-500 text-base group-hover:text-orange-600 transition-colors duration-200" />
+                  <span className="absolute left-3 top-1/2 transform -translate-y-1/2 bg-white/80 ring-2 ring-orange-200 group-hover:ring-orange-400 rounded-full p-1 shadow-sm transition-all duration-200 flex items-center">
+                    <FaCalendarAlt className="text-orange-500 text-base group-hover:text-orange-600 transition-colors duration-200" />
+                  </span>
                 </div>
               </div>
 
@@ -96,10 +111,12 @@ const Hero = () => {
                     type="time"
                     value={pickupTime}
                     onChange={(e) => setPickupTime(e.target.value)}
-                    className="w-full pl-10 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 focus:border-orange-400 focus:outline-none transition-all duration-200 bg-white/80 backdrop-blur-sm text-xs sm:text-sm"
+                    className="w-full pl-14 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 focus:border-orange-400 focus:outline-none transition-all duration-200 bg-white/80 backdrop-blur-sm text-xs sm:text-sm"
                     required
                   />
-                  <FaClock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-orange-500 text-base group-hover:text-orange-600 transition-colors duration-200" />
+                  <span className="absolute left-3 top-1/2 transform -translate-y-1/2 bg-white/80 ring-2 ring-orange-200 group-hover:ring-orange-400 rounded-full p-1 shadow-sm transition-all duration-200 flex items-center">
+                    <FaClock className="text-orange-500 text-base group-hover:text-orange-600 transition-colors duration-200" />
+                  </span>
                 </div>
               </div>
             </div>
@@ -114,10 +131,12 @@ const Hero = () => {
                     value={returnDate}
                     onChange={(e) => setReturnDate(e.target.value)}
                     min={pickupDate}
-                    className="w-full pl-10 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 focus:border-orange-400 focus:outline-none transition-all duration-200 bg-white/80 backdrop-blur-sm text-xs sm:text-sm"
+                    className="w-full pl-14 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 focus:border-orange-400 focus:outline-none transition-all duration-200 bg-white/80 backdrop-blur-sm text-xs sm:text-sm"
                     required
                   />
-                  <FaCalendarAlt className="absolute left-3 top-1/2 transform -translate-y-1/2 text-orange-500 text-base group-hover:text-orange-600 transition-colors duration-200" />
+                  <span className="absolute left-3 top-1/2 transform -translate-y-1/2 bg-white/80 ring-2 ring-orange-200 group-hover:ring-orange-400 rounded-full p-1 shadow-sm transition-all duration-200 flex items-center">
+                    <FaCalendarAlt className="text-orange-500 text-base group-hover:text-orange-600 transition-colors duration-200" />
+                  </span>
                 </div>
               </div>
 
@@ -128,19 +147,23 @@ const Hero = () => {
                     type="time"
                     value={returnTime}
                     onChange={(e) => setReturnTime(e.target.value)}
-                    className="w-full pl-10 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 focus:border-orange-400 focus:outline-none transition-all duration-200 bg-white/80 backdrop-blur-sm text-xs sm:text-sm"
+                    className="w-full pl-14 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 focus:border-orange-400 focus:outline-none transition-all duration-200 bg-white/80 backdrop-blur-sm text-xs sm:text-sm"
                     required
                   />
-                  <FaClock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-orange-500 text-base group-hover:text-orange-600 transition-colors duration-200" />
+                  <span className="absolute left-3 top-1/2 transform -translate-y-1/2 bg-white/80 ring-2 ring-orange-200 group-hover:ring-orange-400 rounded-full p-1 shadow-sm transition-all duration-200 flex items-center">
+                    <FaClock className="text-orange-500 text-base group-hover:text-orange-600 transition-colors duration-200" />
+                  </span>
                 </div>
               </div>
             </div>
 
             <button
               type="submit"
-              className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white py-4 px-6 rounded-xl font-semibold flex justify-center items-center transition-all duration-300 transform hover:scale-[1.02] hover:shadow-lg active:scale-[0.98] shadow-md"
+              className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white py-4 px-6 rounded-xl font-semibold flex justify-center items-center transition-all duration-300 transform hover:scale-[1.02] hover:shadow-lg active:scale-[0.98] shadow-md group text-lg"
             >
-              <FaSearch className="mr-3 text-lg" />
+              <span className="bg-white/80 ring-2 ring-orange-200 group-hover:ring-orange-400 rounded-full p-2 shadow-sm mr-3 flex items-center transition-all duration-200">
+                <FaSearch className="text-orange-500 group-hover:text-orange-600 text-xl transition-colors duration-200" />
+              </span>
               {t('hero.searchCars')}
             </button>
           </form>

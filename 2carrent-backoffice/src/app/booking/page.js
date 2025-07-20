@@ -4,9 +4,22 @@ import { useState, useEffect } from 'react'
 import { Sidebar } from '@/components/Sidebar'
 import { Navigation } from '@/components/Navbar'
 import ProtectedRoute from '@/components/ProtectedRoute';
-import { Modal, Input, Select, message, DatePicker, TimePicker, Radio, Calendar, Badge, Tooltip, Popover } from 'antd';
-import { ClockCircleOutlined, UserOutlined } from '@ant-design/icons';
-import { serviceCreateBooking, serviceGetBookingAll, serviceGetBookingById, serviceUpdateBooking, serviceDeleteBooking, serviceGetCarBookings } from '../../services/booking'
+import { Modal, Input, Select, message, DatePicker, TimePicker, Radio, Calendar, Badge, Tooltip, Popover, Tabs, Button, Tag } from 'antd';
+import { ClockCircleOutlined, UserOutlined, CheckCircleOutlined, CloseCircleOutlined, ExclamationCircleOutlined, EyeOutlined } from '@ant-design/icons';
+import { 
+    serviceCreateBooking, 
+    serviceGetBookingAll, 
+    serviceGetBookingById, 
+    serviceUpdateBooking, 
+    serviceDeleteBooking, 
+    serviceGetCarBookings,
+    serviceGetPendingBookings,
+    serviceApproveBooking,
+    serviceRejectBooking,
+    serviceCompleteBooking,
+    serviceCancelBooking,
+    serviceGetBookingStats
+} from '../../services/booking'
 import { serviceGetCategoryAll } from '../../services/categories'
 import { serviceGetCarModelByCategory } from '../../services/carmodel'
 import { serviceGetCarByCarModel } from '../../services/car'
@@ -16,10 +29,13 @@ import dayjs from 'dayjs';
 import Pagination from '@/components/Pagination'
 import { useRouter } from 'next/navigation'
 
+const { TabPane } = Tabs;
+
 export default function Page() {
     const router = useRouter()
     const [sidebarOpen, setSidebarOpen] = useState(false)
     const [open, setOpen] = useState(false)
+    const [activeTab, setActiveTab] = useState('all')
     const [formData, setFormData] = useState({
         first_name: '',
         last_name: '',
@@ -47,15 +63,30 @@ export default function Page() {
     const [isEditing, setIsEditing] = useState(false)
     const [isPreview, setIsPreview] = useState(false)
     const [bookingData, setbookingData] = useState([])
+    const [pendingBookings, setPendingBookings] = useState([])
     const [categoryData, setCategoryData] = useState([])
     const [carModelData, setCarModelData] = useState([])
     const [carList, setCarList] = useState([])
     const [searchText, setSearchText] = useState('');
+    const [pendingSearchText, setPendingSearchText] = useState('');
     const [carBookings, setCarBookings] = useState([]);
     const [showCalendar, setShowCalendar] = useState(false);
     const [isLoadingBookings, setIsLoadingBookings] = useState(false);
+    const [bookingStats, setBookingStats] = useState({
+        total: 0,
+        pending: 0,
+        confirmed: 0,
+        completed: 0,
+        cancelled: 0
+    });
 
     const [pagination, setPagination] = useState({
+        current: 1,
+        pageSize: 20,
+        total: 0
+    });
+
+    const [pendingPagination, setPendingPagination] = useState({
         current: 1,
         pageSize: 20,
         total: 0
@@ -65,9 +96,15 @@ export default function Page() {
         onGetbooking(newPagination.current, newPagination.pageSize, searchText);
     };
 
+    const handlePendingTableChange = (newPagination) => {
+        onGetPendingBookings(newPagination.current, newPagination.pageSize, pendingSearchText);
+    };
+
     useEffect(() => {
         onGetbooking()
         onGetCategory()
+        onGetPendingBookings()
+        onGetBookingStats()
     }, [])
 
     useEffect(() => {
@@ -81,7 +118,6 @@ export default function Page() {
             ongetCarByCarModel(formData.car_model_id)
         }
     }, [formData.car_model_id])
-
 
     const onGetCategory = async () => {
         try {
@@ -135,6 +171,192 @@ export default function Page() {
         } finally {
             setIsLoadingBookings(false);
         }
+    };
+
+    const onGetBookingStats = async () => {
+        try {
+            const response = await serviceGetBookingStats();
+            if (response.data.status) {
+                setBookingStats(response.data.data);
+            }
+        } catch (error) {
+            console.error('Error fetching booking stats:', error);
+        }
+    };
+
+    const onGetPendingBookings = async (page = 1, pageSize = 20, search = '') => {
+        try {
+            console.log('🔍 onGetPendingBookings - params:', { page, pageSize, search });
+            const res = await serviceGetPendingBookings({ page, limit: pageSize, search });
+            console.log('🔍 onGetPendingBookings - response:', res.data);
+            
+            const { response, status } = res.data;
+            if (status) {
+                console.log('✅ onGetPendingBookings - data:', response.data);
+                setPendingBookings(response.data);
+                setPendingPagination(prev => ({
+                    ...prev,
+                    current: page,
+                    total: response.pagination.total,
+                    pageSize: response.pagination.limit
+                }));
+            } else {
+                console.error('❌ onGetPendingBookings - status false:', res.data);
+                message.error('ไม่สามารถดึงข้อมูลการจองที่รอการอนุมัติได้');
+            }
+        } catch (error) {
+            console.error('❌ onGetPendingBookings - error:', error);
+            message.error('เกิดข้อผิดพลาดในการดึงข้อมูลการจองที่รอการอนุมัติ');
+        }
+    };
+
+    const handleApproveBooking = async (booking_id) => {
+        try {
+            const response = await serviceApproveBooking(booking_id);
+            if (response.data.status) {
+                message.success('อนุมัติการจองเรียบร้อยแล้ว');
+                onGetPendingBookings();
+                onGetBookingStats();
+            } else {
+                message.error(response.data.message || 'เกิดข้อผิดพลาดในการอนุมัติ');
+            }
+        } catch (error) {
+            console.error('Error approving booking:', error);
+            message.error('เกิดข้อผิดพลาดในการอนุมัติการจอง');
+        }
+    };
+
+    const handleRejectBooking = async (booking_id) => {
+        try {
+            const response = await serviceRejectBooking(booking_id);
+            if (response.data.status) {
+                message.success('ปฏิเสธการจองเรียบร้อยแล้ว');
+                onGetPendingBookings();
+                onGetBookingStats();
+            } else {
+                message.error(response.data.message || 'เกิดข้อผิดพลาดในการปฏิเสธ');
+            }
+        } catch (error) {
+            console.error('Error rejecting booking:', error);
+            message.error('เกิดข้อผิดพลาดในการปฏิเสธการจอง');
+        }
+    };
+
+    const handleCompleteBooking = async (booking_id) => {
+        try {
+            const response = await serviceCompleteBooking(booking_id);
+            if (response.data.status) {
+                message.success('เสร็จสิ้นการจองเรียบร้อยแล้ว');
+                onGetbooking();
+                onGetBookingStats();
+            } else {
+                message.error(response.data.message || 'เกิดข้อผิดพลาดในการเสร็จสิ้น');
+            }
+        } catch (error) {
+            console.error('Error completing booking:', error);
+            message.error('เกิดข้อผิดพลาดในการเสร็จสิ้นการจอง');
+        }
+    };
+
+    const handleCancelBooking = async (booking_id) => {
+        try {
+            const response = await serviceCancelBooking(booking_id);
+            if (response.data.status) {
+                message.success('ยกเลิกการจองเรียบร้อยแล้ว');
+                onGetbooking();
+                onGetBookingStats();
+            } else {
+                message.error(response.data.message || 'เกิดข้อผิดพลาดในการยกเลิก');
+            }
+        } catch (error) {
+            console.error('Error cancelling booking:', error);
+            message.error('เกิดข้อผิดพลาดในการยกเลิกการจอง');
+        }
+    };
+
+    const getStatusBadge = (status) => {
+        switch (parseInt(status)) {
+            case 0:
+                return <Tag color="orange" icon={<ClockCircleOutlined />}>รอการอนุมัติ</Tag>;
+            case 1:
+                return <Tag color="green" icon={<CheckCircleOutlined />}>อนุมัติแล้ว</Tag>;
+            case 2:
+                return <Tag color="blue" icon={<CheckCircleOutlined />}>เสร็จสิ้น</Tag>;
+            case 3:
+                return <Tag color="red" icon={<CloseCircleOutlined />}>ยกเลิก</Tag>;
+            default:
+                return <Tag color="default">ไม่ทราบสถานะ</Tag>;
+        }
+    };
+
+    const getStatusActions = (booking) => {
+        const status = parseInt(booking.status);
+        const actions = [];
+
+        switch (status) {
+            case 0: // Pending
+                actions.push(
+                    <Button
+                        key="approve"
+                        type="primary"
+                        size="small"
+                        icon={<CheckCircleOutlined />}
+                        onClick={() => handleApproveBooking(booking.booking_id)}
+                        style={{ marginRight: 8 }}
+                    >
+                        อนุมัติ
+                    </Button>,
+                    <Button
+                        key="reject"
+                        danger
+                        size="small"
+                        icon={<CloseCircleOutlined />}
+                        onClick={() => handleRejectBooking(booking.booking_id)}
+                    >
+                        ปฏิเสธ
+                    </Button>
+                );
+                break;
+            case 1: // Confirmed
+                actions.push(
+                    <Button
+                        key="complete"
+                        type="primary"
+                        size="small"
+                        icon={<CheckCircleOutlined />}
+                        onClick={() => handleCompleteBooking(booking.booking_id)}
+                        style={{ marginRight: 8 }}
+                    >
+                        เสร็จสิ้น
+                    </Button>,
+                    <Button
+                        key="cancel"
+                        danger
+                        size="small"
+                        icon={<CloseCircleOutlined />}
+                        onClick={() => handleCancelBooking(booking.booking_id)}
+                    >
+                        ยกเลิก
+                    </Button>
+                );
+                break;
+            case 2: // Completed
+                actions.push(
+                    <Tag color="blue" icon={<CheckCircleOutlined />}>
+                        เสร็จสิ้นแล้ว
+                    </Tag>
+                );
+                break;
+            case 3: // Cancelled
+                actions.push(
+                    <Tag color="red" icon={<CloseCircleOutlined />}>
+                        ยกเลิกแล้ว
+                    </Tag>
+                );
+                break;
+        }
+
+        return actions;
     };
 
     const handleSubmit = async (e) => {
@@ -243,6 +465,110 @@ export default function Page() {
         setIsEditing(false);
     };
 
+    const renderBookingTable = (bookings, pagination, onTableChange, searchText, onSearch) => (
+        <div className="mt-8 flow-root">
+            <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+                <div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+                    <div className="overflow-hidden shadow ring-1 ring-black/5 sm:rounded-lg">
+                        <table className="min-w-full divide-y divide-gray-300">
+                            <thead className="bg-gray-50">
+                                <tr>
+                                    <th scope="col" className="py-3.5 pl-4 pr-3 text-sm font-semibold text-gray-900 sm:pl-6 w-30">
+                                        ลำดับที่
+                                    </th>
+                                    <th scope="col" className="px-3 py-3.5 text-sm font-semibold text-gray-900">
+                                        booking code
+                                    </th>
+                                    <th scope="col" className="py-3.5 pl-4 pr-3 text-sm font-semibold text-gray-900 sm:pl-6">
+                                        ชื่อลูกค้า
+                                    </th>
+                                    <th scope="col" className="px-3 py-3.5 text-sm font-semibold text-gray-900">
+                                        สถานะ
+                                    </th>
+                                    <th scope="col" className="py-3.5 pl-4 pr-3 text-sm font-semibold text-gray-900 sm:pl-6">
+                                        วัน
+                                    </th>
+                                    <th scope="col" className="px-3 py-3.5 text-sm font-semibold text-gray-900 w-52">
+                                        วันที่จอง
+                                    </th>
+                                    <th scope="col" className="px-3 py-3.5 text-sm font-semibold text-gray-900 w-52">
+                                        วันรับรถ
+                                    </th>
+                                    <th scope="col" className="px-3 py-3.5 text-sm font-semibold text-gray-900 w-52">
+                                        วันคืนรถ
+                                    </th>
+                                    <th scope="col" className="px-3 py-3.5 text-sm font-semibold text-gray-900">
+                                        รวม
+                                    </th>
+                                    <th scope="col" className="px-3 py-3.5 text-sm font-semibold text-gray-900 w-52">
+                                        จัดการ
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-200 bg-white">
+                                {bookings.length > 0 ? (
+                                    bookings.map((booking, index) => (
+                                        <tr key={index}>
+                                            <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                                {index + 1}
+                                            </td>
+                                            <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                                {booking.booking_code}
+                                            </td>
+                                            <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                                {booking.first_name} {booking.last_name}
+                                            </td>
+                                            <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                                {getStatusBadge(booking.status)}
+                                            </td>
+                                            <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                                {booking.rental_days}
+                                            </td>
+                                            <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                                {moment(booking.created_at).format("DD-MM-YYYY")}
+                                            </td>
+                                            <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                                {moment(booking.rental_start_date).format("DD-MM-YYYY")}
+                                            </td>
+                                            <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                                {moment(booking.rental_end_date).format("DD-MM-YYYY")}
+                                            </td>
+                                            <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                                {booking.total_price}
+                                            </td>
+                                            <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-center text-sm font-medium sm:pr-6">
+                                                <div className="flex items-center justify-center space-x-2">
+                                                    <button
+                                                        onClick={() => onGetBookingById(booking.booking_id)}
+                                                        className="text-indigo-600 hover:text-indigo-900"
+                                                        title="ดูรายละเอียด"
+                                                    >
+                                                        <EyeOutlined />
+                                                    </button>
+                                                    {getStatusActions(booking)}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))
+                                ) : (
+                                    <EmptyState
+                                        title="ไม่พบข้อมูลการจอง"
+                                        description="ยังไม่มีการจองในระบบ"
+                                        colSpan={10}
+                                    />
+                                )}
+                            </tbody>
+                        </table>
+                        <Pagination
+                            pagination={pagination}
+                            onChange={onTableChange}
+                        />
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+
     return (
         <ProtectedRoute>
             <div>
@@ -255,6 +581,23 @@ export default function Page() {
                                 <div className="sm:flex sm:items-center">
                                     <div className="sm:flex-auto">
                                         <h1 className="text-base font-semibold text-gray-900">การจอง & การเช่า</h1>
+                                        <div className="mt-2 flex space-x-4">
+                                            <div className="text-sm text-gray-500">
+                                                ทั้งหมด: <span className="font-semibold">{bookingStats.total}</span>
+                                            </div>
+                                            <div className="text-sm text-orange-500">
+                                                รอการอนุมัติ: <span className="font-semibold">{bookingStats.pending}</span>
+                                            </div>
+                                            <div className="text-sm text-green-500">
+                                                อนุมัติแล้ว: <span className="font-semibold">{bookingStats.confirmed}</span>
+                                            </div>
+                                            <div className="text-sm text-blue-500">
+                                                เสร็จสิ้น: <span className="font-semibold">{bookingStats.completed}</span>
+                                            </div>
+                                            <div className="text-sm text-red-500">
+                                                ยกเลิก: <span className="font-semibold">{bookingStats.cancelled}</span>
+                                            </div>
+                                        </div>
                                     </div>
                                     <div className="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
                                         <button onClick={() => { router.push('/booking/add') }} type="button"
@@ -265,124 +608,75 @@ export default function Page() {
                                     </div>
                                 </div>
 
-                                <div className="mt-4 mb-4">
-                                    <Input.Search
-                                        placeholder="ค้นหาด้วย ชื่อ, นามสกุล, เบอร์โทร หรือ รหัสการจอง..."
-                                        allowClear
-                                        enterButton="ค้นหา"
-                                        value={searchText}
-                                        onChange={(e) => {
-                                            const value = e.target.value;
-                                            setSearchText(value);
-                                            // Reset to first page when searching
-                                            if (!value) {
-                                                onGetbooking(1, pagination.pageSize, '');
-                                            }
-                                        }}
-                                        onSearch={(value) => {
-                                            onGetbooking(1, pagination.pageSize, value);
-                                        }}
-                                        style={{ width: 400 }}
-                                    />
-                                </div>
-
-                                <div className="mt-8 flow-root">
-                                    <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-                                        <div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
-                                            <div className="overflow-hidden shadow ring-1 ring-black/5 sm:rounded-lg">
-                                                <table className="min-w-full divide-y divide-gray-300">
-                                                    <thead className="bg-gray-50">
-                                                        <tr>
-                                                            <th scope="col" className="py-3.5 pl-4 pr-3  text-sm font-semibold text-gray-900 sm:pl-6 w-30">
-                                                                ลำดับที่
-                                                            </th>
-                                                            <th scope="col" className="px-3 py-3.5  text-sm font-semibold text-gray-900">
-                                                                booking code
-                                                            </th>
-                                                            <th scope="col" className="py-3.5 pl-4 pr-3  text-sm font-semibold text-gray-900 sm:pl-6">
-                                                                ชื่อลูกค้า
-                                                            </th>
-                                                            <th scope="col" className="py-3.5 pl-4 pr-3  text-sm font-semibold text-gray-900 sm:pl-6">
-                                                                วัน
-                                                            </th>
-                                                            <th scope="col" className="px-3 py-3.5  text-sm font-semibold text-gray-900 w-52">
-                                                                วันที่จอง
-                                                            </th>
-                                                            <th scope="col" className="px-3 py-3.5  text-sm font-semibold text-gray-900 w-52">
-                                                                วันรับรถ
-                                                            </th>
-                                                            <th scope="col" className="px-3 py-3.5  text-sm font-semibold text-gray-900 w-52">
-                                                                วันคืนรถ
-                                                            </th>
-                                                            <th scope="col" className="px-3 py-3.5  text-sm font-semibold text-gray-900">
-                                                                รวม
-                                                            </th>
-                                                            <th scope="col" className="px-3 py-3.5  text-sm font-semibold text-gray-900 w-52">
-                                                                จัดการ
-                                                            </th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody className="divide-y divide-gray-200 bg-white">
-                                                        {bookingData.length > 0 ? (
-                                                            bookingData.map((booking, index) => (
-                                                                <tr key={index}>
-                                                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                                                        {index + 1}
-                                                                    </td>
-                                                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                                                        {booking.booking_code}
-                                                                    </td>
-                                                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                                                        {booking.first_name}  {booking.last_name}
-                                                                    </td>
-                                                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                                                        {booking.rental_days}
-                                                                    </td>
-                                                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                                                        {moment(booking.created_at).format("DD-MM-YYYY")}
-                                                                    </td>
-                                                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                                                        {moment(booking.rental_start_date).format("DD-MM-YYYY")}
-                                                                    </td>
-                                                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                                                        {moment(booking.rental_end_date).format("DD-MM-YYYY")}
-                                                                    </td>
-                                                                    <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                                                        {booking.total_price}
-                                                                    </td>
-                                                                    <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-center text-sm font-medium sm:pr-6">
-                                                                        <button
-                                                                            onClick={() => onGetBookingById(booking.booking_id)}
-                                                                            className="text-indigo-600 hover:text-indigo-900 mr-4"
-                                                                        >
-                                                                            แก้ไข
-                                                                        </button>
-                                                                        {/* <button
-                                                                            onClick={() => onDeleteCategory(booking.booking_id)}
-                                                                            className="text-red-600 hover:text-red-900"
-                                                                        >
-                                                                            ลบ
-                                                                        </button> */}
-                                                                    </td>
-                                                                </tr>
-                                                            ))
-                                                        ) : (
-                                                            <EmptyState
-                                                                title="ไม่พบข้อมูลการจอง"
-                                                                description="เริ่มต้นสร้างการจองใหม่สำหรับจัดการการจองของคุณ"
-                                                                colSpan={9}
-                                                            />
-                                                        )}
-                                                    </tbody>
-                                                </table>
-                                                <Pagination
-                                                    pagination={pagination}
-                                                    onChange={handleTableChange}
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+                                <Tabs 
+                                    activeKey={activeTab} 
+                                    onChange={setActiveTab}
+                                    className="mt-6"
+                                    items={[
+                                        {
+                                            key: 'all',
+                                            label: (
+                                                <span>
+                                                    การจองทั้งหมด
+                                                    <Badge count={bookingStats.total} style={{ marginLeft: 8 }} />
+                                                </span>
+                                            ),
+                                            children: (
+                                                <div className="mt-4 mb-4">
+                                                    <Input.Search
+                                                        placeholder="ค้นหาด้วย ชื่อ, นามสกุล, เบอร์โทร หรือ รหัสการจอง..."
+                                                        allowClear
+                                                        enterButton="ค้นหา"
+                                                        value={searchText}
+                                                        onChange={(e) => {
+                                                            const value = e.target.value;
+                                                            setSearchText(value);
+                                                            if (!value) {
+                                                                onGetbooking(1, pagination.pageSize, '');
+                                                            }
+                                                        }}
+                                                        onSearch={(value) => {
+                                                            onGetbooking(1, pagination.pageSize, value);
+                                                        }}
+                                                        style={{ width: 400 }}
+                                                    />
+                                                </div>,
+                                                renderBookingTable(bookingData, pagination, handleTableChange, searchText, (value) => onGetbooking(1, pagination.pageSize, value))
+                                            )
+                                        },
+                                        {
+                                            key: 'pending',
+                                            label: (
+                                                <span>
+                                                    รอการอนุมัติ
+                                                    <Badge count={bookingStats.pending} style={{ marginLeft: 8, backgroundColor: '#fa8c16' }} />
+                                                </span>
+                                            ),
+                                            children: (
+                                                <div className="mt-4 mb-4">
+                                                    <Input.Search
+                                                        placeholder="ค้นหาการจองที่รอการอนุมัติ..."
+                                                        allowClear
+                                                        enterButton="ค้นหา"
+                                                        value={pendingSearchText}
+                                                        onChange={(e) => {
+                                                            const value = e.target.value;
+                                                            setPendingSearchText(value);
+                                                            if (!value) {
+                                                                onGetPendingBookings(1, pendingPagination.pageSize, '');
+                                                            }
+                                                        }}
+                                                        onSearch={(value) => {
+                                                            onGetPendingBookings(1, pendingPagination.pageSize, value);
+                                                        }}
+                                                        style={{ width: 400 }}
+                                                    />
+                                                </div>,
+                                                renderBookingTable(pendingBookings, pendingPagination, handlePendingTableChange, pendingSearchText, (value) => onGetPendingBookings(1, pendingPagination.pageSize, value))
+                                            )
+                                        }
+                                    ]}
+                                />
                             </div>
                         </div>
                     </main>
@@ -397,7 +691,7 @@ export default function Page() {
                     resetForm()
                     setIsPreview(false)
                 }}
-                width={900} // ปรับขนาดให้ใหญ่ขึ้น
+                width={900}
                 footer={
                     isPreview ? (
                         <div className="flex justify-end gap-2">
@@ -421,7 +715,7 @@ export default function Page() {
                         <div className="border-b border-gray-900/10 pb-4">
                             <h2 className="text-base font-semibold leading-7 text-gray-900 mb-4 flex items-center">
                                 <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full mr-2">
-                                    {booking.booking_code}
+                                    {formData.booking_code}
                                 </span>
                                 ข้อมูลส่วนตัว
                             </h2>

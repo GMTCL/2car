@@ -69,6 +69,108 @@ export const serviceDeleteBooking = async (booking_id) => {
     }
 }
 
+// New methods for booking status management
+export const serviceGetPendingBookings = async (options = {}) => {
+    try {
+        console.log('🔍 serviceGetPendingBookings - options:', options);
+        const { page, limit, search } = options;
+        const params = { page, limit, search };
+        console.log('🔍 serviceGetPendingBookings - params:', params);
+        
+        const response = await axios.get('/admins/booking/pending/list', { params });
+        console.log('✅ serviceGetPendingBookings - response:', response.data);
+        return response;
+    } catch (error) {
+        console.error('❌ serviceGetPendingBookings - error:', error);
+        throw error;
+    }
+}
+
+export const serviceApproveBooking = async (booking_id, admin_notes = '') => {
+    try {
+        console.log('🔍 serviceApproveBooking - booking_id:', booking_id);
+        const response = await axios.post(`/admins/booking/${booking_id}/approve`, {
+            admin_notes
+        });
+        console.log('✅ serviceApproveBooking - response:', response.data);
+        return response;
+    } catch (error) {
+        console.error('❌ serviceApproveBooking - error:', error);
+        throw error;
+    }
+}
+
+export const serviceRejectBooking = async (booking_id, admin_notes = '', rejection_reason = '') => {
+    try {
+        console.log('🔍 serviceRejectBooking - booking_id:', booking_id);
+        const response = await axios.post(`/admins/booking/${booking_id}/reject`, {
+            admin_notes,
+            rejection_reason
+        });
+        console.log('✅ serviceRejectBooking - response:', response.data);
+        return response;
+    } catch (error) {
+        console.error('❌ serviceRejectBooking - error:', error);
+        throw error;
+    }
+}
+
+export const serviceCompleteBooking = async (booking_id, admin_notes = '') => {
+    try {
+        console.log('🔍 serviceCompleteBooking - booking_id:', booking_id);
+        const response = await axios.post(`/admins/booking/${booking_id}/complete`, {
+            admin_notes
+        });
+        console.log('✅ serviceCompleteBooking - response:', response.data);
+        return response;
+    } catch (error) {
+        console.error('❌ serviceCompleteBooking - error:', error);
+        throw error;
+    }
+}
+
+export const serviceCancelBooking = async (booking_id, admin_notes = '', cancellation_reason = '') => {
+    try {
+        console.log('🔍 serviceCancelBooking - booking_id:', booking_id);
+        const response = await axios.post(`/admins/booking/${booking_id}/cancel`, {
+            admin_notes,
+            cancellation_reason
+        });
+        console.log('✅ serviceCancelBooking - response:', response.data);
+        return response;
+    } catch (error) {
+        console.error('❌ serviceCancelBooking - error:', error);
+        throw error;
+    }
+}
+
+export const serviceUpdateBookingStatus = async (booking_id, status, admin_notes = '') => {
+    try {
+        console.log('🔍 serviceUpdateBookingStatus - booking_id:', booking_id, 'status:', status);
+        const response = await axios.patch(`/admins/booking/${booking_id}/status`, {
+            status,
+            admin_notes
+        });
+        console.log('✅ serviceUpdateBookingStatus - response:', response.data);
+        return response;
+    } catch (error) {
+        console.error('❌ serviceUpdateBookingStatus - error:', error);
+        throw error;
+    }
+}
+
+export const serviceGetBookingStats = async () => {
+    try {
+        console.log('🔍 serviceGetBookingStats');
+        const response = await axios.get('/admins/booking/stats');
+        console.log('✅ serviceGetBookingStats - response:', response.data);
+        return response;
+    } catch (error) {
+        console.error('❌ serviceGetBookingStats - error:', error);
+        throw error;
+    }
+}
+
 // แก้ไขเป็นเวอร์ชันจำลองข้อมูล (Mock Data) ที่รองรับการจองหลายรายการในวันเดียวกัน
 export const serviceGetCarBookings = async (car_id) => {
     try {

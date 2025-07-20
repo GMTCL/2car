@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Hero from '../components/home/Hero';
 import HotDeals from '../components/home/HotDeals';
@@ -6,8 +5,8 @@ import AnimatedSectionTitle from '../components/animation/AnimatedSectionTitle';
 import StaggeredList from '../components/animation/StaggeredList';
 import ScrollReveal from '../components/animation/ScrollReveal';
 import AnimatedCarCard from '../components/cars/CarCard';
-import { getCarImage } from '../data/mockImg';
-import { getCarSpecifications } from '../data/CarDetail';
+import { FocusCards } from '../components/ui/focus-cards';
+import GoogleReviewsWidget from 'google-reviews-widget';
 import {
   FaCar,
   FaMoneyBillWave,
@@ -26,6 +25,8 @@ import {
   FaThumbsUp,
   FaPhoneAlt
 } from 'react-icons/fa';
+import { CardContainer, CardBody, CardItem } from '../components/animation/ThreeDCard';
+import Iphone15Pro from '../components/animation/Iphone15Pro';
 
 const Home = () => {
   const { t } = useTranslation();
@@ -34,25 +35,34 @@ const Home = () => {
   const popularCars = [
     {
       car_model_id: 21,
-      car_model_name: 'Honda City 1.0 4 Door',
-      price_per_day: 1300,
-      category_name: t('car.types.sedan'),
+      title: 'Honda City 1.0 4 Door',
+      src: '/car-mock-popular/honda.png',
+      price: 1300,
+      category: t('car.types.sedan'),
+      description: 'รถยนต์ขนาดเล็กประหยัดน้ำมัน เหมาะสำหรับการเดินทางในเมือง',
+      reviews: 156,
       is_active: 1,
       created_at: '2024-03-20'
     },
     {
       car_model_id: 13,
-      car_model_name: 'Toyota Fortuner',
-      price_per_day: 2500,
-      category_name: t('car.types.suv'),
+      title: 'Tank 300',
+      src: '/car-mock-popular/tank300.jpg',
+      price: 2500,
+      category: t('car.types.suv'),
+      description: 'รถยนต์ SUV ขนาดใหญ่ ทรงพลัง เหมาะสำหรับครอบครัวและการเดินทางไกล',
+      reviews: 89,
       is_active: 1,
       created_at: '2024-03-20'
     },
     {
       car_model_id: 45,
-      car_model_name: 'BYD Atto 3',
-      price_per_day: 2500,
-      category_name: t('car.types.electric'),
+      title: 'BYD Atto 3',
+      src: '/car-mock-popular/BYD-Atto3.png',
+      price: 2500,
+      category: t('car.types.electric'),
+      description: 'รถยนต์ไฟฟ้าล้ำสมัย ประหยัดพลังงาน ดีต่อสิ่งแวดล้อม',
+      reviews: 234,
       is_active: 1,
       created_at: '2024-03-20'
     }
@@ -108,37 +118,6 @@ const Home = () => {
     }
   ];
 
-  // Testimonials
-  const testimonials = [
-    {
-      id: 1,
-      name: 'NIKOLAY ROGOV',
-      role: t('home.testimonials.role1'),
-      image: 'https://randomuser.me/api/portraits/men/38.jpg',
-      rating: 5,
-      comment: t('home.testimonials.comment1'),
-      location: t('home.testimonials.location')
-    },
-    {
-      id: 2,
-      name: 'จตุพร ศรีชัยชิน',
-      role: '',
-      image: 'https://randomuser.me/api/portraits/women/44.jpg',
-      rating: 5,
-      comment: t('home.testimonials.comment2'),
-      location: t('home.testimonials.location')
-    },
-    {
-      id: 3,
-      name: 'Apiraya Kanchanaleartpontawee',
-      role: '',
-      image: 'https://randomuser.me/api/portraits/men/31.jpg',
-      rating: 5,
-      comment: t('home.testimonials.comment3'),
-      location: t('home.testimonials.location')
-    }
-  ];
-
   // Statistics
   const stats = [
     { number: '50K+', label: t('home.stats.satisfiedCustomers'), icon: <FaUsers /> },
@@ -148,7 +127,7 @@ const Home = () => {
   ];
 
   return (
-    <motion.div
+    <div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -161,9 +140,9 @@ const Home = () => {
 
       {/* Statistics Section */}
       <section className="py-16 bg-white relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-orange-50 to-transparent opacity-50"></div>
+        <div className="absolute inset-0 bg-white opacity-50"></div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
+          <div
             className="grid grid-cols-2 md:grid-cols-4 gap-8"
             initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -171,7 +150,7 @@ const Home = () => {
             transition={{ duration: 0.6, staggerChildren: 0.1 }}
           >
             {stats.map((stat, index) => (
-              <motion.div
+              <div
                 key={index}
                 className="text-center"
                 initial={{ opacity: 0, y: 20 }}
@@ -184,29 +163,28 @@ const Home = () => {
                 </div>
                 <div className="text-4xl font-bold text-gray-900 mb-2">{stat.number}</div>
                 <div className="text-gray-600 font-medium">{stat.label}</div>
-              </motion.div>
+              </div>
             ))}
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* Popular Cars Section */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <AnimatedSectionTitle
-          title={t('home.sections.popularCars.title')}
-          subtitle={t('home.sections.popularCars.subtitle')}
-        />
-
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {popularCars.map((car, index) => (
-            <AnimatedCarCard key={car.car_model_id} car={car} />
-          ))}
+      <section className="py-20 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <AnimatedSectionTitle
+            title={t('home.sections.popularCars.title')}
+            subtitle={t('home.sections.popularCars.subtitle')}
+            className="text-center mb-10"
+          />
+          
+          <FocusCards cards={popularCars} />
         </div>
       </section>
 
       {/* Why Choose Us */}
-      <section className="py-20 bg-gradient-to-br from-gray-50 to-white relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-orange-500/5 to-transparent"></div>
+      <section className="py-20 bg-white relative overflow-hidden">
+        <div className="absolute inset-0 bg-white"></div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <AnimatedSectionTitle
             title={t('home.sections.whyChooseUs.title')}
@@ -215,23 +193,19 @@ const Home = () => {
 
           <div className="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {featureCards.map((feature, index) => (
-              <ScrollReveal
-                key={index}
-                direction="up"
-                delay={index * 0.1}
-              >
-                <motion.div
-                  className="group bg-white rounded-3xl shadow-lg border border-gray-100 p-8 h-full hover:shadow-2xl transition-all duration-500"
-                  whileHover={{ y: -10, scale: 1.02 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                >
-                  <div className={`inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r ${feature.color} rounded-2xl mb-6 group-hover:scale-110 transition-transform duration-300`}>
+              <CardContainer key={index} className="group">
+                <CardBody className="bg-white rounded-3xl shadow-xl border border-orange-100 p-8 h-full hover:shadow-2xl transition-all duration-500">
+                  <CardItem translateZ={40} className={`inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r ${feature.color} rounded-2xl mb-6 group-hover:scale-110 transition-transform duration-300 text-white text-3xl shadow-lg`}>
                     {feature.icon}
-                  </div>
-                  <h3 className="text-xl font-bold mb-4 text-gray-900">{feature.title}</h3>
-                  <p className="text-gray-600 leading-relaxed">{feature.description}</p>
-                </motion.div>
-              </ScrollReveal>
+                  </CardItem>
+                  <CardItem translateZ={20} className="text-xl font-bold mb-4 text-gray-900 group-hover:text-orange-600 transition-colors duration-300">
+                    {feature.title}
+                  </CardItem>
+                  <CardItem translateZ={10} className="text-gray-600 leading-relaxed">
+                    {feature.description}
+                  </CardItem>
+                </CardBody>
+              </CardContainer>
             ))}
           </div>
         </div>
@@ -251,7 +225,7 @@ const Home = () => {
 
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center">
-              <motion.div
+              <div
                 className="inline-flex items-center px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full border border-white/30 mb-6"
                 initial={{ opacity: 0, scale: 0.8 }}
                 whileInView={{ opacity: 1, scale: 1 }}
@@ -259,9 +233,9 @@ const Home = () => {
               >
                 <FaGift className="text-white mr-2" />
                 <span className="text-white font-medium">{t('home.promotion.specialPromotion')}</span>
-              </motion.div>
+              </div>
 
-              <motion.p
+              <p
                 className="text-xl md:text-2xl text-white/90 mb-8 max-w-2xl mx-auto"
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -269,23 +243,26 @@ const Home = () => {
                 transition={{ duration: 0.6, delay: 0.2 }}
               >
                 {t('home.promotion.description')}
-              </motion.p>
+              </p>
 
-              <motion.div
+              <div
                 className="flex flex-col sm:flex-row gap-4 justify-center"
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: 0.4 }}
               >
-                <button className="inline-flex items-center bg-white text-orange-600 hover:bg-gray-50 px-8 py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 shadow-lg">
+                <a
+                  href="/cars"
+                  className="inline-flex items-center bg-white text-orange-600 hover:bg-gray-50 px-8 py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 shadow-lg"
+                >
                   {t('home.promotion.bookNow')}
                   <FaArrowRight className="ml-2" />
-                </button>
+                </a>
                 <button className="inline-flex items-center border-2 border-white text-white hover:bg-white hover:text-orange-600 px-8 py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105">
                   {t('home.promotion.viewAllPromotions')}
                 </button>
-              </motion.div>
+              </div>
             </div>
           </div>
         </section>
@@ -298,99 +275,44 @@ const Home = () => {
           subtitle={t('home.sections.howItWorks.subtitle')}
         />
 
-        <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-12">
-          {steps.map((step, index) => (
-            <ScrollReveal
-              key={step.number}
-              direction="up"
-              delay={index * 0.2}
-            >
-              <motion.div
-                className="relative text-center group"
-                whileHover={{ scale: 1.05 }}
-                transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              >
-                {/* Connection Line */}
-                {index < steps.length - 1 && (
-                  <div className="hidden md:block absolute top-16 left-full w-full h-0.5 bg-gradient-to-r from-orange-300 to-orange-500 transform -translate-x-6"></div>
-                )}
+        {/* Timeline/Beam Style */}
+        <div className="relative flex flex-col items-center md:flex-row md:justify-between md:items-start mt-16">
+          {/* SVG Beam/Line */}
+          <svg className="hidden md:block absolute top-1/2 left-0 w-full h-8 -z-10" height="32" width="100%" viewBox="0 0 1000 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="120" y1="16" x2="880" y2="16" stroke="#FDBA74" strokeWidth="6" strokeLinecap="round" strokeDasharray="16 16" />
+          </svg>
 
-                <div className="relative">
-                  <motion.div
-                    className="inline-flex items-center justify-center w-24 h-24 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 text-white text-2xl font-bold mb-6 shadow-lg group-hover:shadow-xl"
-                    whileHover={{
-                      scale: 1.1,
-                      boxShadow: "0 20px 40px rgba(234, 88, 12, 0.3)"
-                    }}
-                    transition={{ type: "spring", stiffness: 400, damping: 17 }}
+          {steps.map((step, idx) => (
+            <div key={step.number} className="flex flex-col items-center w-full md:w-1/3 group mb-12 md:mb-0">
+              {/* Circle with icon */}
+              <div className={`relative z-10 flex items-center justify-center w-24 h-24 rounded-full shadow-xl border-4 border-orange-400 bg-white text-orange-600 text-4xl font-bold mb-6 transition-transform duration-300 group-hover:scale-110 ${idx === 1 ? 'bg-gradient-to-r from-orange-400 to-orange-600 text-white border-orange-600' : ''}`}
+                style={{ boxShadow: idx === 1 ? '0 0 32px 0 #FDBA74' : undefined }}
                   >
-                    <div className="text-3xl">{step.icon}</div>
-                  </motion.div>
-
-                  <div className="absolute -top-2 -right-2 w-8 h-8 bg-yellow-400 rounded-full flex items-center justify-center text-black font-bold text-sm">
-                    {step.number}
+                {step.icon}
+                {/* Step number badge */}
+                <span className="absolute -top-3 -right-3 bg-yellow-400 text-black text-xs font-bold rounded-full w-8 h-8 flex items-center justify-center border-2 border-white shadow">{step.number}</span>
                   </div>
+              {/* Title & Description */}
+              <h3 className="text-xl font-bold mb-2 text-gray-900 text-center group-hover:text-orange-600 transition-colors duration-300">{step.title}</h3>
+              <p className="text-gray-600 leading-relaxed max-w-xs text-center">{step.description}</p>
                 </div>
-
-                <h3 className="text-2xl font-bold mb-4 text-gray-900">{step.title}</h3>
-                <p className="text-gray-600 leading-relaxed max-w-sm mx-auto">{step.description}</p>
-              </motion.div>
-            </ScrollReveal>
           ))}
         </div>
       </section>
 
       {/* Testimonials */}
       <ScrollReveal direction="scale">
-        <section className="bg-gradient-to-br from-gray-50 to-white py-20 relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-r from-orange-500/5 to-transparent"></div>
+        <section className="bg-white py-20 relative overflow-hidden">
+          <div className="absolute inset-0 bg-white"></div>
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <AnimatedSectionTitle
               title={t('home.sections.testimonials.title')}
               subtitle={t('home.sections.testimonials.subtitle')}
             />
 
-            <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
-              {testimonials.map((testimonial, index) => (
-                <motion.div
-                  key={testimonial.id}
-                  className="bg-white rounded-3xl shadow-lg border border-gray-100 p-8 hover:shadow-2xl transition-all duration-500"
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: index * 0.1 }}
-                  whileHover={{ y: -5, scale: 1.02 }}
-                >
-                  <div className="flex items-center mb-6">
-                    <img
-                      src={testimonial.image}
-                      alt={testimonial.name}
-                      className="w-16 h-16 rounded-full object-cover mr-4"
-                    />
-                    <div>
-                      <h4 className="font-bold text-gray-900">{testimonial.name}</h4>
-                      <p className="text-gray-600 text-sm">{testimonial.role}</p>
-                      <div className="flex items-center mt-1">
-                        <FaMapMarkerAlt className="text-orange-500 text-xs mr-1" />
-                        <span className="text-gray-500 text-xs">{testimonial.location}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center mb-4">
-                    {[...Array(testimonial.rating)].map((_, i) => (
-                      <FaStar key={i} className="text-yellow-400 text-lg" />
-                    ))}
-                  </div>
-
-                  <div className="relative">
-                    <FaQuoteLeft className="absolute -top-2 -left-2 text-orange-200 text-2xl" />
-                    <p className="text-gray-700 leading-relaxed italic pl-8">
-                      "{testimonial.comment}"
-                    </p>
-                  </div>
-                </motion.div>
-              ))}
+            {/* Google Reviews Widget */}
+            <div className="mt-16 flex justify-center">
+              <GoogleReviewsWidget instanceId="mO95A1Fq51gnvaCWOacH" />
             </div>
           </div>
         </section>
@@ -403,15 +325,15 @@ const Home = () => {
             <div className="px-8 py-16 md:px-16 text-center text-white relative">
               <div className="absolute inset-0 bg-black opacity-10"></div>
               <div className="relative">
-                <motion.h2
+                <h2
                   className="text-4xl md:text-5xl font-bold mb-6"
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                 >
                   {t('home.cta.title')}
-                </motion.h2>
-                <motion.p
+                </h2>
+                <p
                   className="text-xl mb-8 opacity-90 max-w-2xl mx-auto"
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
@@ -419,8 +341,8 @@ const Home = () => {
                   transition={{ delay: 0.1 }}
                 >
                   {t('home.cta.description')}
-                </motion.p>
-                <motion.div
+                </p>
+                <div
                   className="flex flex-col sm:flex-row gap-4 justify-center"
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
@@ -435,13 +357,13 @@ const Home = () => {
                     <FaEnvelope className="mr-2" />
                     {t('home.cta.sendMessage')}
                   </button>
-                </motion.div>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
-    </motion.div>
+    </div>
   );
 };
 

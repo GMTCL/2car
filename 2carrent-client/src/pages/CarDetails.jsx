@@ -65,20 +65,20 @@ const CarDetail = () => {
   // Add branches data
   const branches = [
     {
-      id: "suvarnabhumi",
-      name: t("carDetails.branches.suvarnabhumi"),
-      address: t("carDetails.branches.suvarnabhumiAddress"),
+      id: "กรุงเทพ-ดอนเมือง",
+      name: t("contact.branches.bangkokDonMueang"),
+      address: t("carDetails.branches.donmueangAddress")
     },
     {
-      id: "donmueang",
-      name: t("carDetails.branches.donmueang"),
-      address: t("carDetails.branches.donmueangAddress"),
+      id: "กรุงเทพ-สวรรณภูมิ",
+      name: t("contact.branches.bangkokSuvarnabhumi"), 
+      address: t("carDetails.branches.suvarnabhumiAddress")
     },
     {
-      id: "hatyai",
-      name: t("carDetails.branches.hatyai"),
-      address: t("carDetails.branches.hatyaiAddress"),
-    },
+      id: "สาขาหาดใหญ่",
+      name: t("contact.branches.hatYai"),
+      address: t("carDetails.branches.hatyaiAddress")
+    }
   ];
 
   useEffect(() => {
@@ -87,12 +87,27 @@ const CarDetail = () => {
         setLoading(true);
         setError(null);
 
+        console.log('🔍 Fetching car details for ID:', id);
+        console.log('🔍 API URL:', 'http://localhost:7200/api/v1/guest/cars/' + id);
+
         // Original API call for all IDs
         const response = await getCarModelById(id);
+        console.log('🔍 API Response:', response);
+
+        if (!response || !response.data) {
+          throw new Error('No response data received');
+        }
+
         setRawCarData(response.data.data); // เก็บ response ดิบ
 
         if (response.data.status) {
           const carData = response.data.data;
+          console.log('🔍 Car data received:', carData);
+
+          if (!carData) {
+            throw new Error('No car data found');
+          }
+
           // ดึงข้อมูล specifications ของรถ
           const specs = getCarSpecifications(carData.car_model_id);
 
@@ -171,10 +186,25 @@ const CarDetail = () => {
           setError(t("carDetails.error.carNotFound"));
         }
       } catch (err) {
-        console.error("Error fetching car details:", err);
+        console.error("❌ Error fetching car details:", err);
+        console.error("❌ Error details:", {
+          message: err.message,
+          response: err.response?.data,
+          status: err.response?.status,
+          url: err.config?.url
+        });
+
+        if (err.code === 'ERR_NETWORK') {
+          setError('ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+        } else if (err.response?.status === 404) {
+          setError('ไม่พบข้อมูลรถที่ต้องการ');
+        } else if (err.response?.status === 500) {
+          setError('เกิดข้อผิดพลาดในเซิร์ฟเวอร์ กรุณาลองใหม่อีกครั้ง');
+        } else {
         setError(
-          err.response?.data?.message || t("carDetails.error.fetchError")
+            err.response?.data?.message || err.message || t("carDetails.error.fetchError")
         );
+        }
       } finally {
         setLoading(false);
       }
@@ -910,62 +940,105 @@ const CarDetail = () => {
               {/* Date Selection */}
               <form className="space-y-6">
                 <div>
-                  <label className="block text-gray-700 mb-2 font-medium">
-                    {t("carDetails.booking.form.pickupBranch")}
-                  </label>
-                  <div className="relative">
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">{t("carDetails.booking.form.pickupBranch")}</label>
+                  <div className="relative group">
                     <select
                       value={selectedBranch}
                       onChange={(e) => setSelectedBranch(e.target.value)}
-                      className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 appearance-none"
+                      className="w-full pl-14 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 focus:border-orange-400 focus:outline-none transition-all duration-200 bg-white/80 backdrop-blur-sm appearance-none cursor-pointer hover:border-orange-400"
                       required
                     >
-                      <option value="">{t("carDetails.booking.form.selectBranch")}</option>
-                      {branches.map((branch) => (
-                        <option key={branch.id} value={branch.id}>
-                          {branch.name} - {branch.address}
-                        </option>
-                      ))}
+                      <option value="" className="py-2 text-gray-500">{t("carDetails.booking.form.selectBranch")}</option>
+                      <option value="กรุงเทพ-ดอนเมือง" className="py-2 hover:bg-orange-50">{t('contact.branches.bangkokDonMueang')}</option>
+                      <option value="กรุงเทพ-สวรรณภูมิ" className="py-2 hover:bg-orange-50">{t('contact.branches.bangkokSuvarnabhumi')}</option>
+                      <option value="สาขาหาดใหญ่" className="py-2 hover:bg-orange-50">{t('contact.branches.hatYai')}</option>
                     </select>
-                    <FaMapMarkerAlt className="absolute left-4 top-1/2 transform -translate-y-1/2 text-orange-500" />
+                    <div className="absolute left-3 top-1/2 transform -translate-y-1/2 flex items-center">
+                      <span className="bg-white/80 ring-2 ring-orange-200 group-hover:ring-orange-400 rounded-full p-1 shadow-sm transition-all duration-200">
+                        <FaMapMarkerAlt className="text-orange-500 text-lg group-hover:text-orange-600 transition-colors duration-200" />
+                      </span>
                   </div>
+                    <div className="absolute right-4 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                      <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
+                      </svg>
+                    </div>
+                  </div>
+                  
+                  {/* Branch Info Cards */}
+                  {selectedBranch && (
+                    <motion.div
+                      className="mt-4 p-4 bg-gradient-to-r from-orange-50 to-orange-100 rounded-xl border border-orange-200"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <div className="flex items-start space-x-3">
+                        <div className="flex-shrink-0">
+                          <div className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center">
+                            <FaMapMarkerAlt className="text-white text-lg" />
+                          </div>
+                        </div>
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-gray-900 mb-1">
+                            {selectedBranch === "กรุงเทพ-ดอนเมือง" && t('contact.branches.bangkokDonMueang')}
+                            {selectedBranch === "กรุงเทพ-สวรรณภูมิ" && t('contact.branches.bangkokSuvarnabhumi')}
+                            {selectedBranch === "สาขาหาดใหญ่" && t('contact.branches.hatYai')}
+                          </h4>
+                          <p className="text-sm text-gray-600 mb-2">
+                            {selectedBranch === "กรุงเทพ-ดอนเมือง" && t('contact.addresses.bangkokDonMueang')}
+                            {selectedBranch === "กรุงเทพ-สวรรณภูมิ" && t('contact.addresses.bangkokSuvarnabhumi')}
+                            {selectedBranch === "สาขาหาดใหญ่" && t('contact.addresses.hatYai')}
+                          </p>
+                          <div className="flex items-center text-xs text-gray-500">
+                            <FaClock className="mr-1" />
+                            <span>เปิดบริการ 08:00 - 20:00 น.</span>
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
                 </div>
 
                 <div>
-                  <label className="block text-gray-700 mb-2 font-medium">
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">
                     {t("carDetails.booking.form.pickupDateTime")}
                   </label>
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="relative">
+                    <div className="relative group">
                       <input
                         type="date"
                         value={pickupDate}
                         onChange={(e) => setPickupDate(e.target.value)}
                         min={new Date().toISOString().split("T")[0]}
-                        className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200"
+                        className="w-full pl-14 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 focus:border-orange-400 focus:outline-none transition-all duration-200 bg-white/80 backdrop-blur-sm text-xs sm:text-sm"
                         required
                       />
-                      <FaCalendarAlt className="absolute left-4 top-1/2 transform -translate-y-1/2 text-orange-500" />
+                      <span className="absolute left-3 top-1/2 transform -translate-y-1/2 bg-white/80 ring-2 ring-orange-200 group-hover:ring-orange-400 rounded-full p-1 shadow-sm transition-all duration-200 flex items-center">
+                        <FaCalendarAlt className="text-orange-500 text-base group-hover:text-orange-600 transition-colors duration-200" />
+                      </span>
                     </div>
-                    <div className="relative">
+                    <div className="relative group">
                       <input
                         type="time"
                         value={pickupTime}
                         onChange={(e) => setPickupTime(e.target.value)}
-                        className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200"
+                        className="w-full pl-14 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 focus:border-orange-400 focus:outline-none transition-all duration-200 bg-white/80 backdrop-blur-sm text-xs sm:text-sm"
                         required
                       />
-                      <FaClock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-orange-500" />
+                      <span className="absolute left-3 top-1/2 transform -translate-y-1/2 bg-white/80 ring-2 ring-orange-200 group-hover:ring-orange-400 rounded-full p-1 shadow-sm transition-all duration-200 flex items-center">
+                        <FaClock className="text-orange-500 text-base group-hover:text-orange-600 transition-colors duration-200" />
+                      </span>
                     </div>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-gray-700 mb-2 font-medium">
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">
                     {t("carDetails.booking.form.returnDateTime")}
                   </label>
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="relative">
+                    <div className="relative group">
                       <input
                         type="date"
                         value={returnDate}
@@ -973,20 +1046,24 @@ const CarDetail = () => {
                         min={
                           pickupDate || new Date().toISOString().split("T")[0]
                         }
-                        className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200"
+                        className="w-full pl-14 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 focus:border-orange-400 focus:outline-none transition-all duration-200 bg-white/80 backdrop-blur-sm text-xs sm:text-sm"
                         required
                       />
-                      <FaCalendarAlt className="absolute left-4 top-1/2 transform -translate-y-1/2 text-orange-500" />
+                      <span className="absolute left-3 top-1/2 transform -translate-y-1/2 bg-white/80 ring-2 ring-orange-200 group-hover:ring-orange-400 rounded-full p-1 shadow-sm transition-all duration-200 flex items-center">
+                        <FaCalendarAlt className="text-orange-500 text-base group-hover:text-orange-600 transition-colors duration-200" />
+                      </span>
                     </div>
-                    <div className="relative">
+                    <div className="relative group">
                       <input
                         type="time"
                         value={returnTime}
                         onChange={(e) => setReturnTime(e.target.value)}
-                        className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200"
+                        className="w-full pl-14 py-2.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-400 focus:border-orange-400 focus:outline-none transition-all duration-200 bg-white/80 backdrop-blur-sm text-xs sm:text-sm"
                         required
                       />
-                      <FaClock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-orange-500" />
+                      <span className="absolute left-3 top-1/2 transform -translate-y-1/2 bg-white/80 ring-2 ring-orange-200 group-hover:ring-orange-400 rounded-full p-1 shadow-sm transition-all duration-200 flex items-center">
+                        <FaClock className="text-orange-500 text-base group-hover:text-orange-600 transition-colors duration-200" />
+                      </span>
                     </div>
                   </div>
                 </div>

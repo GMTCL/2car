@@ -158,37 +158,26 @@ export default function AvailableCarsPage() {
             pickup_time: startTime?.format('HH:mm:ss'),             // Pickup time
             return_time: endTime?.format('HH:mm:ss')                // Return time
         };
-        const responses = await serviceFilterCheckAvailability(body);
-        const { data, status } = responses.data
-        if (status) {
-            setAvailableCars(data?.available_cars);
+        console.log('🔍 handleSearch - Request body:', body);
+        
+        try {
+            const responses = await serviceFilterCheckAvailability(body);
+            console.log('🔍 handleSearch - API response:', responses.data);
+            const { data, status } = responses.data;
+            if (status) {
+                console.log('🔍 handleSearch - Available cars:', data?.available_cars);
+                setAvailableCars(data?.available_cars || []);
+            } else {
+                console.error('❌ handleSearch - API returned error status');
+                message.error('ไม่สามารถค้นหารถที่ว่างได้');
+            }
+        } catch (error) {
+            console.error('❌ handleSearch - Error:', error);
+            message.error('เกิดข้อผิดพลาดในการค้นหารถ');
         }
 
-        // ตัวอย่างข้อมูลที่ได้จาก API
-        // const mockAvailableCars = [
-        //     {
-        //         id: 1,
-        //         model: selectedCarModel,
-        //         type: 'เก๋ง',
-        //         license_plate: '1กก 1234 กรุงเทพ',
-        //         color: 'ขาว',
-        //         price_per_day: 1500,
-        //         image: '/images/car-placeholder.jpg'
-        //     },
-        //     {
-        //         id: 2,
-        //         model: selectedCarModel,
-        //         type: 'เก๋ง',
-        //         license_plate: '2ขข 5678 กรุงเทพ',
-        //         color: 'ดำ',
-        //         price_per_day: 1600,
-        //         image: '/images/car-placeholder.jpg'
-        //     }
-        // ];
-        // setAvailableCars(mockAvailableCars);
         setSearching(false);
         setCurrentStep(2);
-
     };
 
     const handleBookCar = (car) => {
@@ -543,12 +532,12 @@ export default function AvailableCarsPage() {
                                     hoverable
                                     cover={
                                         <div className="h-36 bg-gray-100 flex items-center justify-center overflow-hidden">
-                                            {car.car_model_image_path && (Array.isArray(car.car_model_image_path) ? car.car_model_image_path.length > 0 : typeof car.car_model_image_path === 'string' && car.car_model_image_path.trim()) ? (
+                                            {car.car_model_image_path ? (
                                                 <Image
                                                     width={512}
                                                     height={512}
-                                                    alt={car.car_model_name}
-                                                    src={Array.isArray(car.car_model_image_path) ? car.car_model_image_path[0] : car.car_model_image_path}
+                                                    alt={`${car.car_model_name} - หน้าปก`}
+                                                    src={car.car_model_image_path}
                                                     className="h-full w-full object-cover"
                                                     onError={(e) => {
                                                         e.target.onerror = null;
@@ -559,7 +548,7 @@ export default function AvailableCarsPage() {
                                             ) : (
                                                 <div className="flex flex-col items-center justify-center text-gray-400 w-full h-full">
                                                     <CarOutlined style={{ fontSize: 48 }} />
-                                                    <span className="mt-2 text-xs">ไม่มีรูปภาพ</span>
+                                                    <span className="mt-2 text-xs">ไม่มีรูปหน้าปก</span>
                                                 </div>
                                             )}
                                         </div>
@@ -589,6 +578,11 @@ export default function AvailableCarsPage() {
                                             <CarOutlined className="mr-1" />
                                             <span>สถานะ: {car.is_active ? 'พร้อมให้บริการ' : 'ไม่พร้อมให้บริการ'}</span>
                                         </div>
+                                        {car.deposit_fee && (
+                                            <div className="text-xs text-orange-600">
+                                                ค่ามัดจำ: {car.deposit_fee.toLocaleString()} บาท
+                                            </div>
+                                        )}
                                     </div>
                                 </Card>
                             ))}

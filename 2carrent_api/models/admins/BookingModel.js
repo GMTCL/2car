@@ -344,12 +344,9 @@ BookingModel.checkCarAvailability = async (req, result) => {
             "cars.*",
             "car_models.car_model_name",
             "car_models.price_per_day",
-            knex.knex.raw(`IF(car_models.image_path IS NOT NULL AND car_models.image_path != '', 
-                CASE 
-                    WHEN car_models.image_path LIKE '%,%' 
-                    THEN CONCAT('${baseUrl}', SUBSTRING_INDEX(car_models.image_path, ',', 1))
-                    ELSE CONCAT('${baseUrl}', car_models.image_path)
-                END, 
+            "car_models.deposit_fee",
+            knex.knex.raw(`IF(car_models.cover_image IS NOT NULL AND car_models.cover_image != '', 
+                CONCAT('${baseUrl}', car_models.cover_image), 
                 NULL) AS car_model_image_path`),
         ]
 
@@ -390,9 +387,16 @@ BookingModel.checkCarAvailability = async (req, result) => {
             });
         const bookedCarIds = overlappingBookings.map(booking => booking.car_id);
         const availableCars = allCars.filter(car => !bookedCarIds.includes(car.car_id));
+        
+        // Process image paths for each available car
+        const processedCars = availableCars.map(car => {
+            // cover_image is already processed in the SQL query with baseUrl
+            return car;
+        });
+        
         result(null, {
-            available_cars: availableCars,
-            total_available: availableCars.length,
+            available_cars: processedCars,
+            total_available: processedCars.length,
             requested_period: {
                 start_date: rental_start_date,
                 end_date: rental_end_date,
@@ -408,24 +412,266 @@ BookingModel.checkCarAvailability = async (req, result) => {
     }
 };
 
+// Add new methods for booking status management
 BookingModel.updateStatus = async (req, result) => {
     try {
         const { booking_id } = req.params;
         const { status } = req.body;
 
-        if (!status) {
+        if (!booking_id) {
+            throw new Error('Booking ID is required');
+        }
+
+        if (status === undefined || status === null) {
             throw new Error('Status is required');
         }
 
-        const updated = await knex.knex(table)
-            .where("booking_id", booking_id)
-            .update({ status });
+        // Validate status values (0=pending, 1=confirmed, 2=completed, 3=cancelled)
+        const validStatuses = [0, 1, 2, 3];
+        if (!validStatuses.includes(status)) {
+            throw new Error('Invalid status value');
+        }
 
-        if (updated === 0) {
+        const updateData = {
+            status: status
+        };
+
+        await knex.knex(table)
+            .where('booking_id', booking_id)
+            .update(updateData);
+
+        const updatedBooking = await knex.knex(table)
+            .where('booking_id', booking_id)
+            .first();
+
+        result(null, {
+            message: 'Booking status updated successfully',
+            booking: updatedBooking
+        });
+    } catch (error) {
+        result(error.message, null);
+    }
+};
+
+BookingModel.approveBooking = async (req, result) => {
+    try {
+        const { booking_id } = req.params;
+
+        if (!booking_id) {
+            throw new Error('Booking ID is required');
+        }
+
+        // Check if booking exists and is pending
+        const booking = await knex.knex(table)
+            .where('booking_id', booking_id)
+            .first();
+
+        if (!booking) {
             throw new Error('Booking not found');
         }
 
-        result(null, { message: 'Booking status updated successfully' });
+        if (booking.status !== 0) {
+            throw new Error('Booking is not in pending status');
+        }
+
+        const updateData = {
+            status: 1 // confirmed
+        };
+
+        await knex.knex(table)
+            .where('booking_id', booking_id)
+            .update(updateData);
+
+        const updatedBooking = await knex.knex(table)
+            .where('booking_id', booking_id)
+            .first();
+
+        result(null, {
+            message: 'Booking approved successfully',
+            booking: updatedBooking
+        });
+    } catch (error) {
+        result(error.message, null);
+    }
+};
+
+BookingModel.rejectBooking = async (req, result) => {
+    try {
+        const { booking_id } = req.params;
+
+        if (!booking_id) {
+            throw new Error('Booking ID is required');
+        }
+
+        // Check if booking exists and is pending
+        const booking = await knex.knex(table)
+            .where('booking_id', booking_id)
+            .first();
+
+        if (!booking) {
+            throw new Error('Booking not found');
+        }
+
+        if (booking.status !== 0) {
+            throw new Error('Booking is not in pending status');
+        }
+
+        const updateData = {
+            status: 3 // cancelled
+        };
+
+        await knex.knex(table)
+            .where('booking_id', booking_id)
+            .update(updateData);
+
+        const updatedBooking = await knex.knex(table)
+            .where('booking_id', booking_id)
+            .first();
+
+        result(null, {
+            message: 'Booking rejected successfully',
+            booking: updatedBooking
+        });
+    } catch (error) {
+        result(error.message, null);
+    }
+};
+
+BookingModel.completeBooking = async (req, result) => {
+    try {
+        const { booking_id } = req.params;
+
+        if (!booking_id) {
+            throw new Error('Booking ID is required');
+        }
+
+        // Check if booking exists and is confirmed
+        const booking = await knex.knex(table)
+            .where('booking_id', booking_id)
+            .first();
+
+        if (!booking) {
+            throw new Error('Booking not found');
+        }
+
+        if (booking.status !== 1) {
+            throw new Error('Booking is not in confirmed status');
+        }
+
+        const updateData = {
+            status: 2 // completed
+        };
+
+        await knex.knex(table)
+            .where('booking_id', booking_id)
+            .update(updateData);
+
+        const updatedBooking = await knex.knex(table)
+            .where('booking_id', booking_id)
+            .first();
+
+        result(null, {
+            message: 'Booking completed successfully',
+            booking: updatedBooking
+        });
+    } catch (error) {
+        result(error.message, null);
+    }
+};
+
+BookingModel.cancelBooking = async (req, result) => {
+    try {
+        const { booking_id } = req.params;
+
+        if (!booking_id) {
+            throw new Error('Booking ID is required');
+        }
+
+        // Check if booking exists and is not already cancelled
+        const booking = await knex.knex(table)
+            .where('booking_id', booking_id)
+            .first();
+
+        if (!booking) {
+            throw new Error('Booking not found');
+        }
+
+        if (booking.status === 3) {
+            throw new Error('Booking is already cancelled');
+        }
+
+        const updateData = {
+            status: 3 // cancelled
+        };
+
+        await knex.knex(table)
+            .where('booking_id', booking_id)
+            .update(updateData);
+
+        const updatedBooking = await knex.knex(table)
+            .where('booking_id', booking_id)
+            .first();
+
+        result(null, {
+            message: 'Booking cancelled successfully',
+            booking: updatedBooking
+        });
+    } catch (error) {
+        result(error.message, null);
+    }
+};
+
+BookingModel.getPendingBookings = async (req, result) => {
+    try {
+        const { page = 1, limit = 20, search = '' } = req.query;
+        const offset = (page - 1) * limit;
+
+        let query = knex.knex(table)
+            .select([
+                'bookings.*',
+                'car_models.car_model_name',
+                'cars.license_plate',
+                'locations.location_name'
+            ])
+            .leftJoin('car_models', 'bookings.car_model_id', 'car_models.car_model_id')
+            .leftJoin('cars', 'bookings.car_id', 'cars.car_id')
+            .leftJoin('locations', 'bookings.location_id', 'locations.location_id')
+            .where('bookings.status', 0); // Only pending bookings
+
+        // Add search functionality
+        if (search) {
+            query = query.where(function() {
+                this.where('bookings.booking_code', 'like', `%${search}%`)
+                    .orWhere('bookings.first_name', 'like', `%${search}%`)
+                    .orWhere('bookings.last_name', 'like', `%${search}%`)
+                    .orWhere('bookings.phone_number', 'like', `%${search}%`)
+                    .orWhere('car_models.car_model_name', 'like', `%${search}%`)
+                    .orWhere('cars.license_plate', 'like', `%${search}%`);
+            });
+        }
+
+        // Get total count
+        const totalQuery = query.clone();
+        const totalCount = await totalQuery.count('bookings.booking_id as count').first();
+
+        // Get paginated results
+        const bookings = await query
+            .orderBy('bookings.created_at', 'desc')
+            .limit(limit)
+            .offset(offset);
+
+        const total = totalCount ? totalCount.count : 0;
+        const totalPages = Math.ceil(total / limit);
+
+        result(null, {
+            data: bookings,
+            pagination: {
+                current: parseInt(page),
+                limit: parseInt(limit),
+                total: total,
+                totalPages: totalPages
+            }
+        });
     } catch (error) {
         result(error.message, null);
     }
@@ -433,62 +679,39 @@ BookingModel.updateStatus = async (req, result) => {
 
 BookingModel.getBookingStats = async (req, result) => {
     try {
-        const { period = 'month' } = req.query;
-        
-        let dateFilter;
-        const now = new Date();
-        
-        switch (period) {
-            case 'week':
-                dateFilter = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-                break;
-            case 'month':
-                dateFilter = new Date(now.getFullYear(), now.getMonth(), 1);
-                break;
-            case 'year':
-                dateFilter = new Date(now.getFullYear(), 0, 1);
-                break;
-            default:
-                dateFilter = new Date(now.getFullYear(), now.getMonth(), 1);
-        }
-
-        // Total bookings
-        const [{ total_bookings }] = await knex.knex(table)
-            .where('created_at', '>=', dateFilter)
-            .count('* as total_bookings');
-
-        // Total revenue
-        const [{ total_revenue }] = await knex.knex(table)
-            .where('created_at', '>=', dateFilter)
-            .sum('total_price as total_revenue');
-
-        // Status breakdown
-        const statusBreakdown = await knex.knex(table)
+        const stats = await knex.knex(table)
             .select('status')
-            .count('* as count')
-            .where('created_at', '>=', dateFilter)
+            .count('booking_id as count')
             .groupBy('status');
 
-        // Recent bookings
-        const recentBookings = await knex.knex(table)
-            .select([
-                'booking_id',
-                'booking_code',
-                'first_name',
-                'last_name',
-                'total_price',
-                'status',
-                'created_at'
-            ])
-            .orderBy('created_at', 'desc')
-            .limit(5);
+        const totalBookings = await knex.knex(table).count('booking_id as count').first();
 
-        result(null, {
-            total_bookings: parseInt(total_bookings),
-            total_revenue: parseFloat(total_revenue || 0),
-            status_breakdown: statusBreakdown,
-            recent_bookings: recentBookings
+        const statsObject = {
+            total: totalBookings ? totalBookings.count : 0,
+            pending: 0,
+            confirmed: 0,
+            completed: 0,
+            cancelled: 0
+        };
+
+        stats.forEach(stat => {
+            switch (parseInt(stat.status)) {
+                case 0:
+                    statsObject.pending = stat.count;
+                    break;
+                case 1:
+                    statsObject.confirmed = stat.count;
+                    break;
+                case 2:
+                    statsObject.completed = stat.count;
+                    break;
+                case 3:
+                    statsObject.cancelled = stat.count;
+                    break;
+            }
         });
+
+        result(null, statsObject);
     } catch (error) {
         result(error.message, null);
     }

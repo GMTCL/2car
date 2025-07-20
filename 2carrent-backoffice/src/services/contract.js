@@ -1,18 +1,29 @@
-import axios from 'axios';
+import axios from './axios'
 
-// ดึงข้อมูลไฟล์สัญญาล่าสุด (มีไฟล์เดียวในระบบ)
-export const serviceGetContract = () => {
-    return axios.get(`${process.env.NEXT_PUBLIC_API_URL}/contract`, {
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+// ดึงข้อมูลไฟล์สัญญาทั้งหมด
+export const getAllContracts = () => {
+    return axios.get('admin/contract');
+};
+
+// อัพโหลดไฟล์สัญญา
+export const uploadContract = (formData) => {
+    return axios.post('admin/contract', formData, {
+        headers: {
+            'Content-Type': 'multipart/form-data',
+        }
     });
 };
 
-// อัพโหลดหรืออัพเดทไฟล์สัญญา
-export const serviceUploadContract = (formData) => {
-    return axios.post(`${process.env.NEXT_PUBLIC_API_URL}/contract`, formData, {
+// อัปเดตไฟล์สัญญา
+export const updateContract = (id, formData) => {
+    return axios.put(`admin/contract/${id}`, formData, {
         headers: {
             'Content-Type': 'multipart/form-data',
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
         }
     });
+};
+
+// ลบไฟล์สัญญา
+export const deleteContract = (id) => {
+    return axios.delete(`admin/contract/${id}`);
 };

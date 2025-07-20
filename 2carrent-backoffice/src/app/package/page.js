@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { Sidebar } from '@/components/Sidebar'
 import { Navigation } from '@/components/Navbar'
 import { Modal, Form, Input, InputNumber, message } from 'antd';
+import { getAllPackages, createPackage, updatePackage, deletePackage } from '@/services/package';
 const API_URL = process.env.NEXT_PUBLIC_API_URL ;
 // const API_URL = process.env.NEXT_PUBLIC_API_URL || API_URL +'/api/v1';
 
@@ -17,14 +18,8 @@ export default function PackagePage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const resp = await fetch(API_URL +'/api/v1/package', {
-          method: 'get',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-        });
-        const result = await resp.json();
-        setPackages(result.data);
+        const resp = await getAllPackages();
+        setPackages(resp.data.data);
       } catch (error) {
         console.error('Error:', error);
       }
@@ -58,19 +53,16 @@ export default function PackagePage() {
       okText: 'ยืนยัน',
       cancelText: 'ยกเลิก',
       onOk: async () => {
-        const resp = await fetch(API_URL +'/api/v1/package/' + pkg.id, {
-          method: 'delete',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-        });
-        const result = await resp.json();
-
-        if (result.status == 'success') {
-          setPackages(packages.filter(p => p.id !== pkg.id));
-          message.success('ลบแพ็คเกจสำเร็จ');
-        } else {
-          message.error('ลบแพ็คเกจไม่สำเร็จ')
+        try {
+          const resp = await deletePackage(pkg.id);
+          if (resp.data.status === true) {
+            setPackages(packages.filter(p => p.id !== pkg.id));
+            message.success('ลบแพ็คเกจสำเร็จ');
+          } else {
+            message.error('ลบแพ็คเกจไม่สำเร็จ');
+          }
+        } catch (error) {
+          message.error('ลบแพ็คเกจไม่สำเร็จ');
         }
       },
     });
@@ -79,56 +71,29 @@ export default function PackagePage() {
   const handleSubmit = async (values) => {
     try {
       if (isEditing) {
-        console.log(values);
-        const resp = await fetch(API_URL +'/api/v1/package/' + values.id, {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            name: values.name,
-            price: values.price, // ถ้า API รับ string ก็ใช้ .toLocaleString()
-            details: values.details,
-          }),
+        const resp = await updatePackage(values.id, {
+          name: values.name,
+          price: values.price,
+          details: values.details,
         });
-        const result = await resp.json();
-
-        if (result.status == 'success') {
+        if (resp.data.status === true) {
           await message.success('แก้ไขแพ็คเกจสำเร็จ');
           window.location.reload();
         } else {
-          message.error("เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง");
+          message.error('เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง');
         }
       } else {
-        const resp = await fetch(API_URL +'/api/v1/package/create', {
-          method: 'post',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            name: values.name,
-            price: values.price, // ถ้า API รับ string ก็ใช้ .toLocaleString()
-            details: values.details,
-          }),
+        const resp = await createPackage({
+          name: values.name,
+          price: values.price,
+          details: values.details,
         });
-        const result = await resp.json();
-        if (result.status == 'success') {
-          await message.success('แก้ไขแพ็คเกจสำเร็จ');
+        if (resp.data.status === true) {
+          await message.success('เพิ่มแพ็คเกจสำเร็จ');
           window.location.reload();
-          // setOpen(false);
-          // form.resetFields();
         } else {
-          message.error("เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง");
+          message.error('เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง');
         }
-
-        // const newPackage = {
-        //   id: packages.length + 1,
-        //   name: values.name,
-        //   price: `${values.price.toLocaleString()} บาท/เดือน`,
-        //   details: values.details,
-        // };
-        // setPackages([...packages, newPackage]);
-        // message.success('เพิ่มแพ็คเกจสำเร็จ');
       }
     } catch (error) {
       message.error('เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง');

@@ -9,16 +9,11 @@ const api = axios.create({
     }
 });
 
-export const serviceCreateHotDeal = async (data, token) => {
+export const serviceCreateHotDeal = async (payload) => {
     try {
         const response = await api.post(
-            '/admins/hot-deals',
-            data,
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            }
+            '/api/v1/admin/hotdeal',
+            payload
         );
         return response;
     } catch (error) {
@@ -27,17 +22,9 @@ export const serviceCreateHotDeal = async (data, token) => {
     }
 };
 
-export const serviceGetHotDeals = async (params = {}, token) => {
+export const serviceGetHotDeals = async () => {
     try {
-        const response = await api.get(
-            '/admins/hot-deals',
-            {
-                params,
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            }
-        );
+        const response = await axios.get('/api/v1/admin/hotdeal');
         return response;
     } catch (error) {
         console.error('Error fetching hot deals:', error);
@@ -83,16 +70,9 @@ export const serviceUpdateHotDeal = async (hotDealId, data, token) => {
 };
 
 
-export const serviceDeleteHotDeal = async (hotDealId, token) => {
+export const serviceDeleteHotDeal = async (hotDealId) => {
     try {
-        const response = await api.delete(
-            `/admins/hot-deals/${hotDealId}`,
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            }
-        );
+        const response = await axios.delete(`/api/v1/admin/hotdeal/${hotDealId}`);
         return response;
     } catch (error) {
         console.error('Error deleting hot deal:', error);

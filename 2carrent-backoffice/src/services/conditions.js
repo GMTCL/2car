@@ -1,13 +1,6 @@
-import axios from './axios';
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.2carrent.com/api/v1';
+import api from './axios';
 
-// Create axios instance with default config
-const api = axios.create({
-    baseURL: API_URL,
-    headers: {
-        'Content-Type': 'application/json'
-    }
-});
+// 1. Test API
 export const serviceTestRentalConditionAPI = async () => {
     try {
         const response = await api.get('/rental-conditions/test');
