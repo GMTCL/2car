@@ -108,7 +108,27 @@ export default function Page() {
 
             let response;
             if (isEditing) {
-                response = await serviceUpdateCar(formDataToSend, formData.car_id);
+                // For update, construct FormData properly
+                const updateFormData = new FormData();
+                updateFormData.append('car_model_id', formData.car_model_id);
+                updateFormData.append('license_plate', formData.license_plate.trim());
+                
+                if (formData.vin?.trim() && formData.vin.trim().length >= 5) {
+                    updateFormData.append('vin', formData.vin.trim());
+                } else {
+                    updateFormData.append('vin', null);
+                }
+                
+                updateFormData.append('is_active', formData.is_active ? 1 : 0);
+                
+                // Add images if any were selected
+                imageInputs.forEach((input, index) => {
+                    if (input.file) {
+                      updateFormData.append('images[]', input.file);
+                    }
+                });
+                
+                response = await serviceUpdateCar(updateFormData, formData.car_id);
             } else {
                 response = await serviceCreateCar(formDataToSend);
             }
@@ -252,9 +272,12 @@ export default function Page() {
                     is_active: data.is_active,
                     image: data.image
                 })
-                if (data.image_path) {
-                    setImageUrl(data.image_path);
+                
+                // Handle existing images for display
+                if (data.image_path && Array.isArray(data.image_path) && data.image_path.length > 0) {
+                    setImageUrl(data.image_path[0]); // Show first image as preview
                 }
+                
                 setOpen(true);
             }
         } catch (error) {
@@ -409,11 +432,15 @@ export default function Page() {
                                                                         {((pagination.current - 1) * pagination.pageSize) + index + 1}
                                                                     </td>
                                                                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                                                        {Car.image_path ? (
+                                                                        {Car.image_path && Array.isArray(Car.image_path) && Car.image_path.length > 0 ? (
                                                                             <img
-                                                                                src={Car.image_path}
-                                                                                alt={Car.image_path}
+                                                                                src={Car.image_path[0]}
+                                                                                alt={`Car ${Car.license_plate}`}
                                                                                 className="h-10 w-10 rounded-full object-cover"
+                                                                                onError={(e) => {
+                                                                                    e.target.style.display = 'none';
+                                                                                    e.target.nextSibling.style.display = 'inline';
+                                                                                }}
                                                                             />
                                                                         ) : (
                                                                             <span className="text-gray-400">No image</span>

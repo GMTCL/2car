@@ -1,5 +1,6 @@
 const CarModel = function () {};
 const knex = require("../../config/knex.config");
+const ImageUtils = require("../../utils/imageUtils");
 const table = "cars";
 const baseUrl = process.env.BASE_IMG || '';
 
@@ -79,13 +80,15 @@ CarModel.getAll = async (req, result) => {
     // Calculate totals from first result
     const totalRecords = cars.length > 0 ? cars[0].total_records : 0;
 
-    // Clean up results
+    // Clean up results and generate proper image URLs
     const cleanCars = cars.map((car) => {
       const { total_records, ...cleanCar } = car;
-      return {
-        ...cleanCar,
-        image_path: car.image_path ? JSON.parse(car.image_path) : [],
-      };
+      
+      // Parse and generate image URLs
+      const imagePaths = ImageUtils.parseImagePaths(car.image_path);
+      cleanCar.image_path = ImageUtils.generateImageUrls(imagePaths);
+      
+      return cleanCar;
     });
 
     result(null, {
@@ -131,9 +134,11 @@ CarModel.getById = async (req, result) => {
       return;
     }
     console.log(Car);
-
-    image_path: Car.image_path ? JSON.parse(Car.image_path) : [],
-      result(null, Car);
+    
+    // Parse image_path as JSON array and generate URLs
+    const imagePaths = ImageUtils.parseImagePaths(Car.image_path);
+    Car.image_path = ImageUtils.generateImageUrls(imagePaths);
+    result(null, Car);
   } catch (error) {
     result(error.message, null);
   }
