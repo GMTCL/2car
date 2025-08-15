@@ -41,9 +41,6 @@ CarModel.getAll = async (req, result) => {
       "cars.*",
       "car_models.car_model_name",
       "car_models.price_per_day",
-      knex.knex.raw(
-        `IF(cars.image_path IS NOT NULL AND cars.image_path != '', CONCAT('${baseUrl}', cars.image_path), NULL) AS image_path`
-      ),
       knex.knex.raw("COUNT(*) OVER() as total_records"),
     ];
 
@@ -118,9 +115,6 @@ CarModel.getById = async (req, result) => {
       "cars.*",
       "car_models.car_model_name",
       "car_models.price_per_day",
-      knex.knex.raw(
-        `IF(cars.image_path IS NOT NULL AND cars.image_path != '', CONCAT('${baseUrl}', cars.image_path), NULL) AS image_path`
-      ),
     ];
     const Car = await knex
       .knex("cars")
@@ -200,9 +194,6 @@ CarModel.getByCarModel = async (req, result) => {
       "cars.*",
       "car_models.car_model_name",
       "car_models.price_per_day",
-      knex.knex.raw(
-        `IF(cars.image_path IS NOT NULL AND cars.image_path != '', CONCAT('${baseUrl}', cars.image_path), NULL) AS image_path`
-      ),
     ];
     const car_data = await knex
       .knex(table)
@@ -211,7 +202,15 @@ CarModel.getByCarModel = async (req, result) => {
       .where("cars.is_deleted", 0)
       .where("cars.is_active", 0)
       .where("cars.car_model_id", car_model_id);
-    result(null, car_data);
+    
+    // Process image paths for each car
+    const processedCarData = car_data.map(car => {
+      const imagePaths = ImageUtils.parseImagePaths(car.image_path);
+      car.image_path = ImageUtils.generateImageUrls(imagePaths);
+      return car;
+    });
+    
+    result(null, processedCarData);
   } catch (error) {
     result(error.message, null);
   }

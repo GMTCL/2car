@@ -150,7 +150,8 @@ class ImageUtils {
    */
   generateImageUrl(imagePath) {
     if (!imagePath) return null;
-    return this.baseUrl + imagePath;
+    // Ensure proper concatenation with slash
+    return this.baseUrl + (imagePath.startsWith('/') ? imagePath : '/' + imagePath);
   }
 
   /**
