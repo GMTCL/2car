@@ -30,7 +30,10 @@ export default defineConfig({
           'corporate': ['./src/pages/CorporateRental.jsx'],
         }
       }
-    }
+    },
+    // Ensure proper asset handling
+    assetsDir: 'assets',
+    sourcemap: false, // Disable sourcemaps in production
   },
   server: {
     // Development server configuration (not needed for production)
@@ -42,5 +45,9 @@ export default defineConfig({
   // Properly handle static assets
   assetsInclude: ['**/*.svg', '**/*.png', '**/*.jpg', '**/*.jpeg', '**/*.gif'],
   // Set base path to handle subdirectory deployment if needed
-  base: './'
+  base: './',
+  // Optimize for production
+  optimizeDeps: {
+    include: ['react', 'react-dom', 'react-router-dom', 'framer-motion']
+  }
 })

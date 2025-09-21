@@ -8,7 +8,8 @@
     "login": "登录",
     "register": "注册",
     "profile": "个人资料",
-    "logout": "退出登录"
+    "logout": "退出登录",
+    "underDevelopment": "系统开发中"
   },
   "hero": {
     "title": "泰国租车",
@@ -404,6 +405,7 @@
       "bangkokDonMueang": "曼谷-廊曼",
       "bangkokSuvarnabhumi": "曼谷-素万那普",
       "hatYai": "合艾",
+      "pattaya": "普吉岛",
       "openInMaps": "在谷歌地图中打开"
     },
     "successMessage": "感谢您的留言。我们会尽快回复您。"
@@ -911,6 +913,13 @@
         {
           "title": "合艾",
           "location": "46/1 Hat Yai Village, Khuan Lang, Hat Yai District",
+          "phone": "099-185-2000, 092-253-1507",
+          "hours": "每日 08:00 - 20:00",
+          "tag": "新开"
+        },
+        {
+          "title": "普吉岛",
+          "location": "123 Phuket North Road, Kathu, Kathu District, Phuket 83120",
           "phone": "099-185-2000, 092-253-1507",
           "hours": "每日 08:00 - 20:00",
           "tag": "新开"

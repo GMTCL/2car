@@ -72,6 +72,7 @@ const Hero = () => {
                   <option value="กรุงเทพ-ดอนเมือง" className="py-2 hover:bg-orange-50">{t('contact.branches.bangkokDonMueang')}</option>
                   <option value="กรุงเทพ-สวรรณภูมิ" className="py-2 hover:bg-orange-50">{t('contact.branches.bangkokSuvarnabhumi')}</option>
                   <option value="สาขาหาดใหญ่" className="py-2 hover:bg-orange-50">{t('contact.branches.hatYai')}</option>
+                  <option value="สาขาภูเก็ต" className="py-2 hover:bg-orange-50">{t('contact.branches.pattaya')}</option>
                 </select>
                 <div className="absolute left-3 top-1/2 transform -translate-y-1/2 flex items-center">
                   <span className="bg-white/80 ring-2 ring-orange-200 group-hover:ring-orange-400 rounded-full p-1 shadow-sm transition-all duration-200">

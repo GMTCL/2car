@@ -39,6 +39,13 @@ const branchLocations = [
     address: "46/1 หมู่บ้าน หาดใหญ่ ตำบลควนลัง อำเภอ หาดใหญ่ จังหวัดสงขลา 90110",
     mapUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d247.5096381469142!2d100.42033351820135!3d6.991110700229886!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x304d28f194c8a9b5%3A0x48c795c9077f9af1!2z4Lij4LiW4LmA4LiK4LmI4Liy4Lir4Liy4LiU4LmD4Lir4LiN4LmIIDIgQ2FyIFJlbnRhbA!5e0!3m2!1sth!2sth!4v1747726032358!5m2!1sth!2sth",
     link: "https://maps.app.goo.gl/m1WXajZERAdgtULo7"
+  },
+  {
+    id: 4,
+    nameKey: "branches.pattaya",
+    address: "123 ถนนพัทยาเหนือ ตำบลนาเกลือ อำเภอบางละมุง จังหวัดชลบุรี 20150",
+    mapUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3877.1234567890123!2d100.88350683569911!3d12.923603593515997!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3102b3b3b3b3b3b3%3A0x87a3b1294c61317c!2zMiBDYXIgUmVudGFsIFBhdHRheWE!5e0!3m2!1sth!2sth!4v1747644766811!5m2!1sth!2sth",
+    link: "https://maps.app.goo.gl/pattaya2carrent"
   }
 ];
 

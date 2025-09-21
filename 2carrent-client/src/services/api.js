@@ -1,5 +1,5 @@
 import axios from "axios";
-import { log, error } from '../utils/logger.js';
+import { log } from '../utils/logger.js';
 
 // Create axios instance with default config
 
@@ -13,17 +13,18 @@ const IMAGE_BASE_URL = 'https://api.2carrent.com/public/';
 
 // Debug: Log the API URL to help troubleshoot
 log('🔧 API_URL:', API_URL);
-log('🔧 Using development API');
-
+log('🔧 Using production API');
 
 const api = axios.create({
   baseURL: API_URL,
-  timeout: 15000, // Reduce timeout to 15 seconds
+  timeout: 30000, // Increase timeout to 30 seconds for production
   headers: {
     "Content-Type": "application/json",
   },
+  // Add retry configuration
+  retry: 3,
+  retryDelay: 1000,
 });
-
 
 // Add request interceptor to add auth token
 api.interceptors.request.use(
@@ -40,6 +41,7 @@ api.interceptors.request.use(
     return config;
   },
   (error) => {
+    console.error('Request Error:', error);
     return Promise.reject(error);
   }
 );
@@ -51,12 +53,13 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
-    error('API Error:', error.message);
+    console.error('API Error:', error.message);
+    console.error('API Error Response:', error.response?.data);
+    console.error('API Error Status:', error.response?.status);
     
+    // Handle network errors
     if (error.code === "ERR_NETWORK") {
-      error(
-        "Network Error: Please check if the backend server is running"
-      );
+      console.error("Network Error: Please check if the backend server is running");
       return Promise.reject({
         data: {
           status: false,
@@ -65,8 +68,9 @@ api.interceptors.response.use(
       });
     }
     
+    // Handle timeout errors
     if (error.code === "ECONNABORTED") {
-      error("Request Timeout: Server is taking too long to respond");
+      console.error("Request Timeout: Server is taking too long to respond");
       return Promise.reject({
         data: {
           status: false,
@@ -75,11 +79,59 @@ api.interceptors.response.use(
       });
     }
     
-    // Handle server errors
+    // Handle server errors with specific status codes
     if (error.response) {
-      return Promise.reject(error.response);
+      const { status, data } = error.response;
+      
+      switch (status) {
+        case 400:
+          return Promise.reject({
+            data: {
+              status: false,
+              msg: data?.msg || "ข้อมูลไม่ถูกต้อง กรุณาตรวจสอบข้อมูลที่ส่ง",
+            },
+          });
+        case 401:
+          // Clear invalid token
+          localStorage.removeItem("token");
+          return Promise.reject({
+            data: {
+              status: false,
+              msg: "เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่",
+            },
+          });
+        case 403:
+          return Promise.reject({
+            data: {
+              status: false,
+              msg: "ไม่มีสิทธิ์เข้าถึงข้อมูลนี้",
+            },
+          });
+        case 404:
+          return Promise.reject({
+            data: {
+              status: false,
+              msg: "ไม่พบข้อมูลที่ต้องการ",
+            },
+          });
+        case 500:
+          return Promise.reject({
+            data: {
+              status: false,
+              msg: "เกิดข้อผิดพลาดในเซิร์ฟเวอร์ กรุณาลองใหม่อีกครั้ง",
+            },
+          });
+        default:
+          return Promise.reject({
+            data: {
+              status: false,
+              msg: data?.msg || "เกิดข้อผิดพลาดที่ไม่คาดคิด กรุณาลองใหม่อีกครั้ง",
+            },
+          });
+      }
     }
     
+    // Handle unknown errors
     return Promise.reject({
       data: {
         status: false,

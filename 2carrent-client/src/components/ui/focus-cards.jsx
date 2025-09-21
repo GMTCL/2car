@@ -1,6 +1,7 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { FaChevronLeft, FaChevronRight, FaPhone } from "react-icons/fa";
 import { cn } from "../../utils/cn";
 
 export const Card = React.memo(({
@@ -13,6 +14,14 @@ export const Card = React.memo(({
 
   const handleClick = () => {
     navigate(`/cars/${card.car_model_id || index}`);
+  };
+
+  // Handle Line OA redirect
+  const handleBookNow = (e) => {
+    e.stopPropagation();
+    const message = `สวัสดีครับ ผมสนใจจองรถ ${card.title} ครับ`;
+    const lineOAUrl = `https://line.me/R/ti/p/@2carrent`; // แก้ไขเป็น Line OA ของคุณ
+    window.open(`${lineOAUrl}?text=${encodeURIComponent(message)}`, '_blank');
   };
 
   // Special styling for Toyota Fortuner (index 1)
@@ -48,8 +57,12 @@ export const Card = React.memo(({
           <div className="text-white text-lg font-semibold">
             ฿{card.price}/วัน
           </div>
-          <button className="bg-orange-500 hover:bg-orange-600 text-white px-6 py-2 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105">
-            จองทันที
+          <button 
+            onClick={handleBookNow}
+            className="bg-orange-500 hover:bg-orange-600 text-white px-6 py-2 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105 flex items-center gap-2"
+          >
+            <FaPhone className="text-sm" />
+            จองผ่าน Line
           </button>
         </div>
       </div>
@@ -63,18 +76,101 @@ export function FocusCards({
   cards
 }) {
   const [hovered, setHovered] = useState(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isAutoPlay, setIsAutoPlay] = useState(true);
+
+  // Calculate max index (showing 3 cards at a time)
+  const maxIndex = Math.max(0, cards.length - 3);
+
+  // Auto slide functionality
+  useEffect(() => {
+    if (!isAutoPlay || cards.length <= 3) return;
+    
+    const interval = setInterval(() => {
+      setCurrentIndex((prevIndex) => 
+        prevIndex >= maxIndex ? 0 : prevIndex + 1
+      );
+    }, 4000); // เปลี่ยนทุก 4 วินาที
+
+    return () => clearInterval(interval);
+  }, [isAutoPlay, cards.length, maxIndex]);
+
+  const nextSlide = () => {
+    setCurrentIndex((prevIndex) => 
+      prevIndex >= maxIndex ? 0 : prevIndex + 1
+    );
+  };
+
+  const prevSlide = () => {
+    setCurrentIndex((prevIndex) => 
+      prevIndex <= 0 ? maxIndex : prevIndex - 1
+    );
+  };
+
+  const goToSlide = (index) => {
+    setCurrentIndex(index);
+  };
 
   return (
-    <div
-      className="grid grid-cols-1 md:grid-cols-3 gap-10 max-w-5xl mx-auto md:px-8 w-full">
-      {cards.map((card, index) => (
-        <Card
-          key={card.title}
-          card={card}
-          index={index}
-          hovered={hovered}
-          setHovered={setHovered} />
-      ))}
+    <div className="relative max-w-5xl mx-auto">
+      {/* Navigation Buttons - Only show if more than 3 cards */}
+      {cards.length > 3 && (
+        <>
+          <button
+            onClick={prevSlide}
+            onMouseEnter={() => setIsAutoPlay(false)}
+            onMouseLeave={() => setIsAutoPlay(true)}
+            className="absolute left-4 top-1/2 transform -translate-y-1/2 z-10 bg-white/90 hover:bg-white rounded-full p-3 shadow-lg transition-all duration-300 hover:scale-110"
+          >
+            <FaChevronLeft className="text-gray-700 text-xl" />
+          </button>
+          
+          <button
+            onClick={nextSlide}
+            onMouseEnter={() => setIsAutoPlay(false)}
+            onMouseLeave={() => setIsAutoPlay(true)}
+            className="absolute right-4 top-1/2 transform -translate-y-1/2 z-10 bg-white/90 hover:bg-white rounded-full p-3 shadow-lg transition-all duration-300 hover:scale-110"
+          >
+            <FaChevronRight className="text-gray-700 text-xl" />
+          </button>
+        </>
+      )}
+
+      {/* Car Cards Container */}
+      <div className="overflow-hidden">
+        <div 
+          className="flex transition-transform duration-500 ease-in-out"
+          style={{ transform: `translateX(-${currentIndex * 33.333}%)` }}
+        >
+          {cards.map((card, index) => (
+            <div key={card.car_model_id || card.title} className="w-1/3 flex-shrink-0 px-5">
+              <Card
+                card={card}
+                index={index}
+                hovered={hovered}
+                setHovered={setHovered}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Dots Indicator */}
+      {cards.length > 3 && (
+        <div className="flex justify-center mt-8 space-x-2">
+          {Array.from({ length: maxIndex + 1 }, (_, index) => (
+            <button
+              key={index}
+              onClick={() => goToSlide(index)}
+              className={`w-3 h-3 rounded-full transition-all duration-300 ${
+                index === currentIndex 
+                  ? 'bg-orange-500 scale-125' 
+                  : 'bg-gray-300 hover:bg-gray-400'
+              }`}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 } 

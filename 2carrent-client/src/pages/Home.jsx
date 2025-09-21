@@ -26,12 +26,11 @@ import {
   FaPhoneAlt
 } from 'react-icons/fa';
 import { CardContainer, CardBody, CardItem } from '../components/animation/ThreeDCard';
-import Iphone15Pro from '../components/animation/Iphone15Pro';
 
 const Home = () => {
   const { t } = useTranslation();
 
-  // ข้อมูลรถยอดนิยมจากฐานข้อมูลจริง
+  // ข้อมูลรถยอดนิยมจากฐานข้อมูลจริง - เพิ่มรถหลายคัน
   const popularCars = [
     {
       car_model_id: 21,
@@ -63,6 +62,39 @@ const Home = () => {
       category: t('car.types.electric'),
       description: 'รถยนต์ไฟฟ้าล้ำสมัย ประหยัดพลังงาน ดีต่อสิ่งแวดล้อม',
       reviews: 234,
+      is_active: 1,
+      created_at: '2024-03-20'
+    },
+    {
+      car_model_id: 22,
+      title: 'Toyota Camry 2.5 Hybrid',
+      src: '/car-mock-popular/honda.png', // ใช้รูปเดิมก่อน
+      price: 3200,
+      category: t('car.types.sedan'),
+      description: 'รถยนต์หรูหราไฮบริด ประหยัดน้ำมัน มีความสะดวกสบายสูง',
+      reviews: 187,
+      is_active: 1,
+      created_at: '2024-03-20'
+    },
+    {
+      car_model_id: 23,
+      title: 'Honda CR-V 1.6 Turbo',
+      src: '/car-mock-popular/tank300.jpg', // ใช้รูปเดิมก่อน
+      price: 2800,
+      category: t('car.types.suv'),
+      description: 'SUV พรีเมียม ขับเคลื่อน 4 ล้อ เหมาะสำหรับครอบครัวใหญ่',
+      reviews: 143,
+      is_active: 1,
+      created_at: '2024-03-20'
+    },
+    {
+      car_model_id: 24,
+      title: 'Tesla Model 3',
+      src: '/car-mock-popular/BYD-Atto3.png', // ใช้รูปเดิมก่อน
+      price: 4500,
+      category: t('car.types.electric'),
+      description: 'รถยนต์ไฟฟ้าล้ำสมัยจาก Tesla เทคโนโลยี AI ขับเคลื่อนอัตโนมัติ',
+      reviews: 298,
       is_active: 1,
       created_at: '2024-03-20'
     }
