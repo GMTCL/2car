@@ -1,5 +1,6 @@
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { HelmetProvider } from 'react-helmet-async';
 import AnimatedLayout from './layouts/MainLayout';
 import { lazy, Suspense } from 'react';
 import { AnimatePresence } from 'framer-motion';
@@ -35,10 +36,11 @@ function App() {
   const location = useLocation();
 
   return (
-    <ErrorBoundary>
-      <AuthProvider>
-        <AnimatePresence mode="wait">
-          <Routes location={location} key={location.pathname}>
+    <HelmetProvider>
+      <ErrorBoundary>
+        <AuthProvider>
+          <AnimatePresence mode="wait">
+            <Routes location={location} key={location.pathname}>
             <Route path="/" element={<AnimatedLayout />}>
               <Route index element={
                 <Suspense fallback={<PageLoader />}>
@@ -120,6 +122,7 @@ function App() {
         </AnimatePresence>
       </AuthProvider>
     </ErrorBoundary>
+    </HelmetProvider>
   );
 }
 

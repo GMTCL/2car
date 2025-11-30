@@ -3,17 +3,19 @@ var router = express.Router();
 var controller = require("../../controllers/admins/BookingContoller");
 var { verifyToken } = require("../../middleware/auth");
 
-// Existing routes
-router.get("/", verifyToken, controller.getAll);
+// Specific routes first (before :booking_id)
 router.get("/stats", verifyToken, controller.getBookingStats);
-router.get("/:booking_id", verifyToken, controller.getById);
-router.get("/car/:car_id", verifyToken, controller.getByCarId);
+router.get("/pending/list", verifyToken, controller.getPendingBookings);
+
+// General routes
+router.get("/", verifyToken, controller.getAll);
 router.post("/", verifyToken, controller.create);
 router.post("/check-availability", verifyToken, controller.checkCarAvailability);
-router.patch("/:booking_id/status", verifyToken, controller.updateStatus);
 
-// New routes for booking status management
-router.get("/pending/list", verifyToken, controller.getPendingBookings);
+// Routes with parameters
+router.get("/car/:car_id", verifyToken, controller.getByCarId);
+router.get("/:booking_id", verifyToken, controller.getById);
+router.patch("/:booking_id/status", verifyToken, controller.updateStatus);
 router.post("/:booking_id/approve", verifyToken, controller.approveBooking);
 router.post("/:booking_id/reject", verifyToken, controller.rejectBooking);
 router.post("/:booking_id/complete", verifyToken, controller.completeBooking);

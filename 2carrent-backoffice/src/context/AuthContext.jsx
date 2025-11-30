@@ -31,30 +31,15 @@ export const AuthProvider = ({ children }) => {
         try {
             const currentUser = authService.getCurrentUser();
             if (currentUser && authService.isAuthenticated()) {
-                // Verify token is still valid by calling profile endpoint
-                try {
-                    const profileResponse = await authService.getProfile();
-                    if (profileResponse.success) {
-                        setUser(currentUser);
-                    } else {
-                        // Token is invalid, clear it
-                        console.log('Token invalid, clearing auth data');
-                        authService.logout();
-                        setUser(null);
-                    }
-                } catch (error) {
-                    console.log('Profile check failed, clearing auth data:', error);
-                    // Token is invalid, clear it
-                    authService.logout();
-                    setUser(null);
-                }
+                // If user data exists in localStorage and token is valid, set user
+                setUser(currentUser);
+                console.log('User authenticated from localStorage');
             } else {
                 console.log('No current user or not authenticated');
                 setUser(null);
             }
         } catch (error) {
             console.error('Error checking auth status:', error);
-            authService.logout();
             setUser(null);
         } finally {
             setLoading(false);
@@ -68,21 +53,17 @@ export const AuthProvider = ({ children }) => {
         // Prevent infinite redirects by checking if we're already redirecting
         if (loading || isRedirecting) return;
         
-        if (!user && !isPublicPage) {
-            // User is not authenticated and trying to access protected route
-            console.log('Redirecting to login - user not authenticated');
-            setIsRedirecting(true);
-            router.replace('/login');
-            // Reset redirect flag after a delay
-            setTimeout(() => setIsRedirecting(false), 1000);
-        } else if (user && isLoginPage) {
+        // Only redirect if user is authenticated and trying to access login page
+        if (user && isLoginPage) {
             // User is authenticated and trying to access login page
-            console.log('Redirecting to dashboard - user already authenticated');
+            console.log('Redirecting to booking - user already authenticated');
             setIsRedirecting(true);
-            router.replace('/dashboard');
+            router.replace('/booking');
             // Reset redirect flag after a delay
             setTimeout(() => setIsRedirecting(false), 1000);
         }
+        // Don't redirect to login if user is not authenticated - let them access the page
+        // They will see the login form and can login from there
     };
 
     const login = async (email, password) => {
@@ -92,7 +73,7 @@ export const AuthProvider = ({ children }) => {
             
             if (response.success) {
                 setUser(response.data);
-                router.push('/dashboard');
+                router.push('/booking');
                 return { success: true };
             } else {
                 return { success: false, message: response.message };

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useParams, Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import {
   FaNewspaper,
   FaCalendarAlt,
@@ -12,67 +13,38 @@ import {
   FaStar,
   FaArrowRight
 } from 'react-icons/fa';
+import { articlesData, getFeaturedArticles, getCategories } from '../data/articles';
 
 const Articles = () => {
   const { t } = useTranslation();
-  const [articles, setArticles] = useState([]);
-  const [featuredArticles, setFeaturedArticles] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [articles, setArticles] = useState(articlesData);
+  const [featuredArticles, setFeaturedArticles] = useState(getFeaturedArticles());
+  const [categories, setCategories] = useState(getCategories());
+  const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
 
   useEffect(() => {
-    fetchArticles();
-    fetchFeaturedArticles();
-    fetchCategories();
+    filterArticles();
   }, [searchTerm, selectedCategory]);
 
-  const fetchArticles = async () => {
-    try {
-      setLoading(true);
-      const params = new URLSearchParams();
-      if (searchTerm) params.append('search', searchTerm);
-      if (selectedCategory) params.append('category', selectedCategory);
-      params.append('limit', '12');
+  const filterArticles = () => {
+    let filtered = articlesData;
 
-      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/v1/guest/articles?${params}`);
-      
-      if (response.ok) {
-        const data = await response.json();
-        setArticles(data.data || []);
-      }
-    } catch (error) {
-      console.error('Error fetching articles:', error);
-    } finally {
-      setLoading(false);
+    // Filter by search term
+    if (searchTerm) {
+      filtered = filtered.filter(article =>
+        article.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        article.excerpt.toLowerCase().includes(searchTerm.toLowerCase())
+      );
     }
-  };
 
-  const fetchFeaturedArticles = async () => {
-    try {
-      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/v1/guest/articles/featured?limit=3`);
-      
-      if (response.ok) {
-        const data = await response.json();
-        setFeaturedArticles(data.data || []);
-      }
-    } catch (error) {
-      console.error('Error fetching featured articles:', error);
+    // Filter by category
+    if (selectedCategory) {
+      filtered = filtered.filter(article => article.category === selectedCategory);
     }
-  };
 
-  const fetchCategories = async () => {
-    try {
-      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/v1/guest/articles/categories`);
-      
-      if (response.ok) {
-        const data = await response.json();
-        setCategories(data.data || []);
-      }
-    } catch (error) {
-      console.error('Error fetching categories:', error);
-    }
+    setArticles(filtered);
   };
 
   const formatDate = (dateString) => {
@@ -90,27 +62,36 @@ const Articles = () => {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="min-h-screen bg-gray-50 pt-20"
-    >
+    <>
+      <Helmet>
+        <title>บทความและข่าวสาร | 2CARRENT - คู่มือท่องเที่ยวและเช่ารถ</title>
+        <meta name="description" content="บทความแนะนำสถานที่ท่องเที่ยว คู่มือการเช่ารถ และข้อมูลที่เป็นประโยชน์สำหรับการเดินทาง พร้อมเคล็ดลับการเช่ารถให้คุ้มค่า" />
+        <meta name="keywords" content="บทความเช่ารถ, คู่มือท่องเที่ยว, รถเช่า, เที่ยวไทย, แนะนำที่เที่ยว" />
+      </Helmet>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="min-h-screen bg-gray-50 pt-20"
+      >
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-orange-600 to-orange-800 text-white py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="relative bg-gradient-to-br from-orange-500 via-orange-600 to-orange-700 text-white py-20 overflow-hidden">
+        <div className="absolute inset-0 bg-black opacity-10"></div>
+        <div className="absolute inset-0" style={{
+          backgroundImage: 'url("data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.05"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")'
+        }}></div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
             >
-              <FaNewspaper className="h-16 w-16 mx-auto mb-6 text-blue-200" />
-              <h1 className="text-4xl md:text-5xl font-bold mb-4">
-                บทความและข้อมูลรถเช่า
+              <h1 className="text-4xl md:text-6xl font-bold mb-6 tracking-tight">
+                {t('articles.hero.title')}
               </h1>
-              <p className="text-xl text-blue-100 max-w-2xl mx-auto">
-                เรียนรู้เทคนิค คู่มือ และข้อมูลที่เป็นประโยชน์สำหรับการเช่ารถ
+              <p className="text-xl md:text-2xl text-orange-50 max-w-3xl mx-auto leading-relaxed">
+                {t('articles.hero.subtitle')}
               </p>
             </motion.div>
           </div>
@@ -119,19 +100,24 @@ const Articles = () => {
 
       {/* Featured Articles */}
       {featuredArticles.length > 0 && (
-        <section className="py-16 bg-white">
+        <section className="py-20 bg-gradient-to-b from-white to-gray-50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="text-center mb-12"
+              className="text-center mb-16"
             >
-              <h2 className="text-3xl font-bold text-gray-900 mb-4 flex items-center justify-center gap-3">
-                <FaStar className="text-yellow-500" />
-                บทความแนะนำ
+              <div className="inline-flex items-center justify-center gap-2 bg-orange-100 text-orange-600 px-4 py-2 rounded-full mb-4">
+                <FaStar className="text-orange-500" />
+                <span className="font-semibold">{t('articles.featured.badge')}</span>
+              </div>
+              <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+                {t('articles.featured.title')}
               </h2>
-              <p className="text-gray-600 text-lg">บทความที่น่าสนใจและเป็นประโยชน์</p>
+              <p className="text-gray-600 text-xl max-w-2xl mx-auto">
+                {t('articles.featured.subtitle')}
+              </p>
             </motion.div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -142,91 +128,53 @@ const Articles = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.1 }}
-                  className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden group"
+                  className="group"
                 >
-                  <div className="p-6">
-                    <div className="flex items-center gap-2 mb-3">
-                      <FaStar className="text-yellow-500 text-sm" />
-                      <span className="text-sm font-medium text-yellow-600">บทความแนะนำ</span>
-                    </div>
-                    
-                    <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors">
-                      {article.title}
-                    </h3>
-                    
-                    {article.excerpt && (
-                      <p className="text-gray-600 mb-4 line-clamp-3">
-                        {article.excerpt}
-                      </p>
-                    )}
-                    
-                    <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
-                      <div className="flex items-center gap-4">
-                        <div className="flex items-center gap-1">
-                          <FaUser className="text-xs" />
-                          <span>{article.firstName} {article.lastName}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <FaEye className="text-xs" />
-                          <span>{article.view_count || 0}</span>
+                  <Link to={`/articles/${article.slug}`} className="block">
+                    <div className="bg-white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-500 overflow-hidden border border-gray-100 h-full">
+                      {/* Featured Badge */}
+                      <div className="bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-3">
+                        <div className="flex items-center gap-2 text-white">
+                          <FaStar className="text-sm" />
+                          <span className="text-sm font-semibold">บทความแนะนำ</span>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1">
-                        <FaCalendarAlt className="text-xs" />
-                        <span>{formatDate(article.published_at)}</span>
-                      </div>
-                    </div>
+                      
+                      <div className="p-6">
+                        <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-orange-600 transition-colors line-clamp-2 min-h-[56px]">
+                          {article.title}
+                        </h3>
+                        
+                        {article.excerpt && (
+                          <p className="text-gray-600 mb-4 line-clamp-3 leading-relaxed">
+                            {article.excerpt}
+                          </p>
+                        )}
+                        
+                        <div className="flex items-center justify-between text-sm text-gray-500 pt-4 border-t border-gray-100">
+                          <div className="flex items-center gap-2">
+                            <FaEye className="text-orange-500" />
+                            <span className="font-medium">{article.view_count || 0} ครั้ง</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <FaCalendarAlt className="text-orange-500" />
+                            <span>{formatDate(article.published_at)}</span>
+                          </div>
+                        </div>
 
-                    <Link
-                      to={`/articles/${article.slug}`}
-                      className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium group"
-                    >
-                      อ่านต่อ
-                      <FaArrowRight className="text-sm group-hover:translate-x-1 transition-transform" />
-                    </Link>
-                  </div>
+                        <div className="mt-4 inline-flex items-center gap-2 text-orange-600 font-semibold group-hover:gap-3 transition-all">
+                          อ่านบทความ
+                          <FaArrowRight className="text-sm group-hover:translate-x-1 transition-transform" />
+                        </div>
+                      </div>
+                    </div>
+                  </Link>
                 </motion.div>
               ))}
             </div>
           </div>
         </section>
       )}
-
-      {/* Search and Filter */}
-      <section className="py-8 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white p-6 rounded-xl shadow">
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="flex-1">
-                <div className="relative">
-                  <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-                  <input
-                    type="text"
-                    placeholder="ค้นหาบทความ..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 pr-4 py-3 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  />
-                </div>
-              </div>
-              <div className="md:w-64">
-                <select
-                  value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                >
-                  <option value="">หมวดหมู่ทั้งหมด</option>
-                  {categories.map(cat => (
-                    <option key={cat.category} value={cat.category}>
-                      {cat.category} ({cat.article_count})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Articles Grid */}
       <section className="py-16">
@@ -256,53 +204,48 @@ const Articles = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.1 }}
-                  className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden group"
+                  className="group"
                 >
-                  <div className="p-6">
-                    {article.category && (
-                      <div className="mb-3">
-                        <span className="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 text-blue-800 text-sm font-medium rounded-full">
-                          <FaTag className="text-xs" />
-                          {article.category}
-                        </span>
-                      </div>
-                    )}
-                    
-                    <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors line-clamp-2">
-                      {article.title}
-                    </h3>
-                    
-                    {article.excerpt && (
-                      <p className="text-gray-600 mb-4 line-clamp-3">
-                        {article.excerpt}
-                      </p>
-                    )}
-                    
-                    <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
-                      <div className="flex items-center gap-4">
-                        <div className="flex items-center gap-1">
-                          <FaUser className="text-xs" />
-                          <span>{article.firstName} {article.lastName}</span>
+                  <Link to={`/articles/${article.slug}`} className="block h-full">
+                    <div className="bg-white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-500 overflow-hidden border border-gray-100 h-full flex flex-col">
+                      <div className="p-6 flex-1 flex flex-col">
+                        {article.category && (
+                          <div className="mb-4">
+                            <span className="inline-flex items-center gap-2 px-4 py-2 bg-orange-100 text-orange-700 text-sm font-semibold rounded-full">
+                              <FaTag className="text-xs" />
+                              {article.category}
+                            </span>
+                          </div>
+                        )}
+                        
+                        <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-orange-600 transition-colors line-clamp-2 min-h-[56px]">
+                          {article.title}
+                        </h3>
+                        
+                        {article.excerpt && (
+                          <p className="text-gray-600 mb-4 line-clamp-3 leading-relaxed flex-1">
+                            {article.excerpt}
+                          </p>
+                        )}
+                        
+                        <div className="flex items-center justify-between text-sm text-gray-500 pt-4 border-t border-gray-100 mt-auto">
+                          <div className="flex items-center gap-2">
+                            <FaEye className="text-orange-500" />
+                            <span className="font-medium">{article.view_count || 0} ครั้ง</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <FaCalendarAlt className="text-orange-500" />
+                            <span>{formatDate(article.published_at)}</span>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-1">
-                          <FaEye className="text-xs" />
-                          <span>{article.view_count || 0}</span>
+
+                        <div className="mt-4 inline-flex items-center gap-2 text-orange-600 font-semibold group-hover:gap-3 transition-all">
+                          อ่านบทความ
+                          <FaArrowRight className="text-sm group-hover:translate-x-1 transition-transform" />
                         </div>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <FaCalendarAlt className="text-xs" />
-                        <span>{formatDate(article.published_at)}</span>
                       </div>
                     </div>
-
-                    <Link
-                      to={`/articles/${article.slug}`}
-                      className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium group"
-                    >
-                      อ่านบทความ
-                      <FaArrowRight className="text-sm group-hover:translate-x-1 transition-transform" />
-                    </Link>
-                  </div>
+                  </Link>
                 </motion.div>
               ))}
             </div>
@@ -310,6 +253,7 @@ const Articles = () => {
         </div>
       </section>
     </motion.div>
+    </>
   );
 };
 

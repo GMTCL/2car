@@ -68,21 +68,8 @@ const FeaturedCars = () => {
         </div>
       </div>
 
-      {/* Mobile view for all cars link */}
-      <div className="md:hidden flex justify-center mb-8">
-        <Link to="/cars" className="text-orange-600 hover:text-orange-700 font-medium flex items-center">
-          ดูรถทั้งหมด <FaArrowRight className="ml-2" />
-        </Link>
-      </div>
-
       {/* Featured badge */}
       <div className="relative">
-        <div className="hidden md:flex absolute -top-6 right-0 items-center text-orange-600">
-          <FaStar className="mr-2" />
-          <Link to="/cars" className="font-medium flex items-center hover:text-orange-700 transition-colors">
-            ดูรถทั้งหมด <FaArrowRight className="ml-2 transition-transform group-hover:translate-x-1" />
-          </Link>
-        </div>
 
         {/* Cars grid */}
         {isLoading ? (

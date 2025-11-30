@@ -88,12 +88,9 @@ const Footer = () => {
           {/* Company Info */}
           <motion.div variants={itemVariants} className="lg:col-span-2 text-center lg:text-left">
             <div className="flex items-center justify-center lg:justify-start mb-4 sm:mb-6">
-              <div className="bg-gradient-to-r from-orange-500 to-orange-600 p-2 rounded-lg mr-3">
-                <FaCar className="text-white text-lg sm:text-xl" />
+              <div className="bg-white rounded-xl p-2 shadow-lg">
+                <img src="/logo.png" alt="2 Car Rent" className="h-20 sm:h-24 md:h-28 w-auto" />
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">
-                2CARRENT
-              </h2>
             </div>
             <p className="text-gray-300 mb-4 sm:mb-6 leading-relaxed text-base sm:text-lg">
               {t('footer.company.description')}
@@ -209,10 +206,10 @@ const Footer = () => {
                 <div className="text-left">
                   <div className="font-medium">{t('footer.contact.phone')}</div>
                   <a
-                    href="tel:099-185-2000"
+                    href="tel:081-901-2222"
                     className="text-gray-300 hover:text-orange-400 transition-colors duration-200 block text-sm"
                   >
-                    099-185-2000
+                    081-901-2222
                   </a>
                   <a
                     href="tel:092-253-1507"
@@ -229,10 +226,10 @@ const Footer = () => {
                 <div className="text-left">
                   <div className="font-medium">{t('footer.contact.email')}</div>
                   <a
-                    href="mailto:twocarrent@gmail.com"
+                    href="mailto:Sales@twocarplc.com"
                     className="text-gray-300 hover:text-orange-400 transition-colors duration-200 block text-sm"
                   >
-                    twocarrent@gmail.com
+                    Sales@twocarplc.com
                   </a>
                 </div>
               </li>
@@ -241,10 +238,17 @@ const Footer = () => {
                   <FaMapMarkerAlt className="text-white text-xs sm:text-sm" />
                 </div>
                 <div className="text-left">
-                  <div className="font-medium">{t('footer.contact.headOffice')}</div>
-                  <div className="text-gray-300 text-xs sm:text-sm leading-relaxed">
-                    {t('footer.contact.address')}
-                  </div>
+                  <div className="font-medium">สำนักงานใหญ่</div>
+                  <a
+                    href="https://maps.app.goo.gl/your-google-maps-link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-gray-300 hover:text-orange-400 transition-colors duration-200 block text-xs sm:text-sm leading-relaxed"
+                  >
+                    ถ.เฉลิมพระเกียรติ ร.9 แขวงหนองบอน<br />
+                    เขตประเวศ กรุงเทพมหานคร 10250<br />
+                    (Big C สวนหลวง ร9)
+                  </a>
                 </div>
               </li>
             </ul>

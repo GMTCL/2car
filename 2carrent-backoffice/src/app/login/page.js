@@ -61,57 +61,75 @@ export default function LoginPage() {
     }
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-100">
-            <div className="max-w-md w-full space-y-8 p-8 bg-white rounded-lg shadow-md">
-                <div>
-                    <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-                        เข้าสู่ระบบ
-                    </h2>
-                </div>
-                <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-                    {error && (
-                        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
-                            <span className="block sm:inline">{error}</span>
-                        </div>
-                    )}
-                    <div className="rounded-md shadow-sm -space-y-px">
-                        <div>
-                            <label htmlFor="email" className="sr-only">ชื่อผู้ใช้</label>
-                            <input
-                                id="email"
-                                name="email"
-                                type="email"
-                                required
-                                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-[#ff6f08] focus:border-[#ff6f08] focus:z-10 sm:text-sm"
-                                placeholder="อีเมล"
-                                value={formData.email}
-                                onChange={handleChange}
-                                disabled={loading}
-                            />
-                        </div>
-                        <div>
-                            <label htmlFor="password" className="sr-only">รหัสผ่าน</label>
-                            <input
-                                id="password"
-                                name="password"
-                                type="password"
-                                required
-                                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-[#ff6f08] focus:border-[#ff6f08] focus:z-10 sm:text-sm"
-                                placeholder="รหัสผ่าน"
-                                value={formData.password}
-                                onChange={handleChange}
-                                disabled={loading}
-                            />
-                        </div>
+        <div className="fixed inset-0 bg-gradient-to-br from-orange-500 to-orange-600 overflow-hidden flex items-center justify-center px-4">
+            {/* Card with logo and form */}
+            <div className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden">
+                {/* Logo section */}
+                <div className="bg-gradient-to-b from-orange-50 to-white px-12 pt-12 pb-8 flex flex-col items-center">
+                    <div className="flex justify-center mb-6 bg-white rounded-full p-6 border-4 border-orange-100">
+                        <img 
+                            src="/logo.png" 
+                            alt="2CarRent Logo" 
+                            className="h-40 w-auto"
+                        />
                     </div>
-                    <div>
+                    <p className="text-center text-gray-700 text-base font-medium">
+                        ระบบจัดการแอดมิน
+                    </p>
+                </div>
+
+                {/* Form content */}
+                <div className="px-12 py-10">
+                    <form className="space-y-8" onSubmit={handleSubmit}>
+                        {error && (
+                            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm" role="alert">
+                                <span className="block">{error}</span>
+                            </div>
+                        )}
+
+                        <div className="space-y-6">
+                            <div>
+                                <label htmlFor="email" className="block text-base font-medium text-gray-700 mb-3">
+                                    อีเมล
+                                </label>
+                                <input
+                                    id="email"
+                                    name="email"
+                                    type="email"
+                                    required
+                                    className="w-full px-5 py-4 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all text-gray-900 placeholder-gray-500 text-base"
+                                    placeholder="กรุณากรอกอีเมล"
+                                    value={formData.email}
+                                    onChange={handleChange}
+                                    disabled={loading}
+                                />
+                            </div>
+
+                            <div>
+                                <label htmlFor="password" className="block text-base font-medium text-gray-700 mb-3">
+                                    รหัสผ่าน
+                                </label>
+                                <input
+                                    id="password"
+                                    name="password"
+                                    type="password"
+                                    required
+                                    className="w-full px-5 py-4 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all text-gray-900 placeholder-gray-500 text-base"
+                                    placeholder="กรุณากรอกรหัสผ่าน"
+                                    value={formData.password}
+                                    onChange={handleChange}
+                                    disabled={loading}
+                                />
+                            </div>
+                        </div>
+
                         <button
                             type="submit"
                             disabled={loading}
-                            className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-[#ff6f08] hover:bg-[#e66600] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#ff6f08] disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-full py-4 px-6 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold text-lg rounded-lg hover:from-orange-600 hover:to-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
                         >
                             {loading ? (
-                                <span className="flex items-center">
+                                <span className="flex items-center justify-center">
                                     <Spin size="small" className="mr-2" />
                                     กำลังเข้าสู่ระบบ...
                                 </span>
@@ -119,8 +137,14 @@ export default function LoginPage() {
                                 'เข้าสู่ระบบ'
                             )}
                         </button>
+                    </form>
+
+                    <div className="mt-8 text-center">
+                        <p className="text-gray-600 text-base">
+                            ระบบจัดการ 2CarRent
+                        </p>
                     </div>
-                </form>
+                </div>
             </div>
         </div>
     );

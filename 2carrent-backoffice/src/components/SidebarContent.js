@@ -105,26 +105,98 @@ export default function SidebarContent() {
                 const user = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('user')) : null;
                 const token = user?.token;
 
+                if (!token) {
+                    console.log('No token found, using default menu');
+                    setNavigation([
+                        {
+                            id: 'dashboard',
+                            name: 'Dashboard',
+                            href: '/dashboard',
+                            icon: 'ChartPieIcon',
+                            children: []
+                        },
+                        {
+                            id: 'booking',
+                            name: 'Booking',
+                            href: '/booking',
+                            icon: 'CalendarIcon',
+                            children: []
+                        },
+                        {
+                            id: 'cars',
+                            name: 'Cars',
+                            href: '/cars',
+                            icon: 'Car',
+                            children: []
+                        }
+                    ]);
+                    setIsLoading(true);
+                    return;
+                }
+
                 const resp = await fetch('http://localhost:7200/api/v1/admin/menu', {
                     headers: {
                         'Content-Type': 'application/json',
-                        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+                        'Authorization': `Bearer ${token}`
                     }
                 });
 
                 if (!resp.ok) {
-                    if (resp.status === 401) {
-                        setNavigation([]);
-                        setIsLoading(true);
-                        return;
-                    }
-                    throw new Error(`HTTP error! status: ${resp.status}`);
+                    console.log('Menu fetch failed, using default menu');
+                    setNavigation([
+                        {
+                            id: 'dashboard',
+                            name: 'Dashboard',
+                            href: '/dashboard',
+                            icon: 'ChartPieIcon',
+                            children: []
+                        },
+                        {
+                            id: 'booking',
+                            name: 'Booking',
+                            href: '/booking',
+                            icon: 'CalendarIcon',
+                            children: []
+                        },
+                        {
+                            id: 'cars',
+                            name: 'Cars',
+                            href: '/cars',
+                            icon: 'Car',
+                            children: []
+                        }
+                    ]);
+                    setIsLoading(true);
+                    return;
                 }
 
                 const result = await resp.json();
 
                 if (!result.data || !Array.isArray(result.data)) {
-                    setNavigation([]);
+                    console.log('Invalid menu data, using default menu');
+                    setNavigation([
+                        {
+                            id: 'dashboard',
+                            name: 'Dashboard',
+                            href: '/dashboard',
+                            icon: 'ChartPieIcon',
+                            children: []
+                        },
+                        {
+                            id: 'booking',
+                            name: 'Booking',
+                            href: '/booking',
+                            icon: 'CalendarIcon',
+                            children: []
+                        },
+                        {
+                            id: 'cars',
+                            name: 'Cars',
+                            href: '/cars',
+                            icon: 'Car',
+                            children: []
+                        }
+                    ]);
                     setIsLoading(true);
                     return;
                 }
@@ -145,20 +217,34 @@ export default function SidebarContent() {
                     }
                 });
 
-                // Add location menu item
-                tree.push({
-                    id: 'location',
-                    name: 'Location',
-                    href: '/location',
-                    icon: 'BuildingStorefrontIcon',
-                    children: []
-                });
-
                 setNavigation(tree);
                 setIsLoading(true);
             } catch (error) {
-                console.error('Error:', error);
-                setNavigation([]);
+                console.error('Error fetching menu:', error);
+                // Use default menu on error
+                setNavigation([
+                    {
+                        id: 'dashboard',
+                        name: 'Dashboard',
+                        href: '/dashboard',
+                        icon: 'ChartPieIcon',
+                        children: []
+                    },
+                    {
+                        id: 'booking',
+                        name: 'Booking',
+                        href: '/booking',
+                        icon: 'CalendarIcon',
+                        children: []
+                    },
+                    {
+                        id: 'cars',
+                        name: 'Cars',
+                        href: '/cars',
+                        icon: 'Car',
+                        children: []
+                    }
+                ]);
                 setIsLoading(true);
             }
         };
@@ -170,7 +256,7 @@ export default function SidebarContent() {
         isLoading ? (
             <div className="flex grow flex-col gap-y-5 overflow-y-auto border-r border-gray-200 bg-white px-6 pb-4">
                 <div className="flex h-16 shrink-0 items-center">
-                    <Image src="/Images/app-logo.jpg" width={512} height={512} className="mx-auto h-12 w-auto" alt="app-logo" />
+                    <Image src="/logo.png" width={512} height={512} className="mx-auto h-16 w-auto" alt="app-logo" />
                 </div>
                 <nav className="flex flex-1 flex-col">
                     <ul className="flex flex-1 flex-col gap-y-2">

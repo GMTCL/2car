@@ -108,6 +108,9 @@ const guestCategoryRoutes = require('./routes/guest/category.routes');
 const guestHotDealRoutes = require('./routes/guest/hotdeal.routes');
 const guestBookingRoutes = require('./routes/guest/booking.routes');
 
+// Admin Auth routes
+var adminAuthRoutes = require('./routes/admins/auth');
+
 // Client/User routes
 var authRoutes = require('./routes/auth');
 const googleAuthRoutes = require('./routes/auth/google.routes');
@@ -116,8 +119,10 @@ const googleAuthRoutes = require('./routes/auth/google.routes');
 const packageRoutes = require('./routes/package/package.routes.js')
 
 // Admin API routes
+app.use('/api/v1/admins/auth', adminAuthRoutes);
 app.use('/api/v1/admins/location',verifyRole, admin_locarion);
 app.use('/api/v1/admins/booking', admin_booking);
+app.use('/api/admin/bookings', admin_booking); // New route for backoffice
 app.use('/api/v1/admins/categories', verifyToken, admin_categories);
 app.use('/api/v1/admins/car_model',verifyToken, admin_car_model);
 app.use('/api/v1/admin/menu', admin_menu)
@@ -126,6 +131,7 @@ app.use('/api/v1/admins/profile',verifyRole, admin_profile)
 app.use('/api/v1/admin/contract', contractAdminRoutes);
 
 app.use('/api/v1/admins/car',verifyToken, admin_car);
+app.use('/api/admin/cars', admin_car); // New route for backoffice
 app.use('/api/v1/admins/hot-deals',verifyRole, admin_hot_deal);
 app.use('/api/v1/rental-conditions', rentalConditionRoutes);
 

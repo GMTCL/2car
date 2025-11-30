@@ -28,19 +28,32 @@ class AuthService {
     async login(email, password) {
         try {
 
-            const response = await api.post('/auth/login', {
+            const response = await api.post('/admins/auth/login', {
                 email,
                 password
             });
 
-            if (response.data.success) {
+            // Handle admin auth response format
+            if (response.data.status === true && response.data.data) {
+                const userData = {
+                    token: response.data.data.token,
+                    ...response.data.data.user_data
+                };
                 // Store user data and token
-                localStorage.setItem('user', JSON.stringify(response.data.data));
+                localStorage.setItem('user', JSON.stringify(userData));
                 // Set default authorization header
-                api.defaults.headers.common['Authorization'] = `Bearer ${response.data.data.token}`;
+                api.defaults.headers.common['Authorization'] = `Bearer ${userData.token}`;
+                
+                return {
+                    success: true,
+                    data: userData
+                };
             }
 
-            return response.data;
+            return {
+                success: false,
+                message: response.data.msg || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ'
+            };
         } catch (error) {
             throw error.response?.data || {
                 success: false,

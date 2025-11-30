@@ -4,6 +4,7 @@ exports.login = [
     (req, res) => {
         Model.login(req, (err, data) => {
             if (err) {
+                console.error('Admin login error:', err);
                 res.status(500).send({ status: false, msg: err.toString() });
             } else {
                 res.status(200).send({ status: true, data });

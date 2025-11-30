@@ -69,10 +69,19 @@ const Hero = () => {
                   required
                 >
                   <option value="" className="py-2 text-gray-500">{t('hero.selectLocation')}</option>
-                  <option value="กรุงเทพ-ดอนเมือง" className="py-2 hover:bg-orange-50">{t('contact.branches.bangkokDonMueang')}</option>
-                  <option value="กรุงเทพ-สวรรณภูมิ" className="py-2 hover:bg-orange-50">{t('contact.branches.bangkokSuvarnabhumi')}</option>
-                  <option value="สาขาหาดใหญ่" className="py-2 hover:bg-orange-50">{t('contact.branches.hatYai')}</option>
-                  <option value="สาขาภูเก็ต" className="py-2 hover:bg-orange-50">{t('contact.branches.pattaya')}</option>
+                  <option value="กรุงเทพ-ดอนเมือง" className="py-2 hover:bg-orange-50">กรุงเทพ-ดอนเมือง</option>
+                  <option value="กรุงเทพ-สวรรณภูมิ" className="py-2 hover:bg-orange-50">กรุงเทพ-สวรรณภูมิ</option>
+                  <option value="หาดใหญ่" className="py-2 hover:bg-orange-50">หาดใหญ่</option>
+                  <option value="พัทยา" className="py-2 hover:bg-orange-50">พัทยา</option>
+                  <option value="ภูเก็ต" className="py-2 hover:bg-orange-50">ภูเก็ต</option>
+                  <option value="เชียงใหม่" className="py-2 hover:bg-orange-50">เชียงใหม่</option>
+                  <option value="เชียงราย" className="py-2 hover:bg-orange-50">เชียงราย</option>
+                  <option value="อุดรธานี" className="py-2 hover:bg-orange-50">อุดรธานี</option>
+                  <option value="อุบลราชธานี" className="py-2 hover:bg-orange-50">อุบลราชธานี</option>
+                  <option value="หัวหิน" className="py-2 hover:bg-orange-50">หัวหิน</option>
+                  <option value="เกาะสมุย" className="py-2 hover:bg-orange-50">เกาะสมุย</option>
+                  <option value="สุราษฎร์ธานี" className="py-2 hover:bg-orange-50">สุราษฎร์ธานี</option>
+                  <option value="กระบี่" className="py-2 hover:bg-orange-50">กระบี่</option>
                 </select>
                 <div className="absolute left-3 top-1/2 transform -translate-y-1/2 flex items-center">
                   <span className="bg-white/80 ring-2 ring-orange-200 group-hover:ring-orange-400 rounded-full p-1 shadow-sm transition-all duration-200">

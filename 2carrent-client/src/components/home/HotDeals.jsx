@@ -241,20 +241,14 @@ const HotDeals = () => {
         <div className="text-center">
           <div className="inline-flex items-center px-6 py-2.5 bg-orange-500/10 text-orange-600 rounded-full mb-6">
             <FaFire className="mr-2 text-lg" />
-            <span className="font-medium text-base">ไม่พบ Hot Deal ที่กำลังดำเนินการ</span>
+            <span className="font-medium text-base">{t('hotDeals.noActiveDeals')}</span>
           </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-6 text-gray-900">
-            ไม่พบโปรโมชั่นที่กำลังดำเนินการ
+            {t('hotDeals.noActiveDeals')}
           </h2>
           <p className="text-gray-600 text-lg max-w-2xl mx-auto mb-12">
-            ขณะนี้ยังไม่มีโปรโมชั่นพิเศษที่กำลังดำเนินการ กรุณาตรวจสอบอีกครั้งในภายหลัง
+            {t('hotDeals.noDealsDescription')}
           </p>
-          <Link
-            to="/cars"
-            className="inline-flex items-center bg-orange-500 hover:bg-orange-600 text-white px-6 py-2.5 rounded-xl font-medium transition-colors duration-300"
-          >
-            {t('hotDeals.browseAllCars')} <FaArrowRight className="ml-2" />
-          </Link>
         </div>
       </section>
     );

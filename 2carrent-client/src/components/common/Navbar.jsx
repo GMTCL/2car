@@ -14,11 +14,13 @@ const Navbar = () => {
   const { user, logout } = useAuth();
   const { t, i18n } = useTranslation();
 
-  // Language options
+  // Language options with flag images
   const languages = [
-    { code: 'th', name: 'ไทย', flag: '🇹🇭' },
-    { code: 'en', name: 'English', flag: '🇺🇸' },
-    { code: 'zh', name: '中文', flag: '🇨🇳' }
+    { code: 'th', name: 'ไทย', flag: 'https://flagcdn.com/w40/th.png', flagAlt: 'Thailand' },
+    { code: 'en', name: 'English', flag: 'https://flagcdn.com/w40/us.png', flagAlt: 'United States' },
+    { code: 'zh', name: '中文', flag: 'https://flagcdn.com/w40/cn.png', flagAlt: 'China' },
+    { code: 'ru', name: 'Русский', flag: 'https://flagcdn.com/w40/ru.png', flagAlt: 'Russia' },
+    { code: 'ar', name: 'العربية', flag: 'https://flagcdn.com/w40/sa.png', flagAlt: 'Saudi Arabia' }
   ];
 
   // Add scroll event listener to change navbar style on scroll
@@ -81,10 +83,10 @@ const Navbar = () => {
   const navLinks = [
     { to: '/', label: t('nav.home') },
     { to: '/cars', label: t('nav.cars'), disabled: true, icon: <FaTools className="mr-1 text-sm" /> },
-    { to: '/articles', label: 'บทความ' },
     { to: '/corporate', label: t('nav.corporate') },
     { to: '/about', label: t('nav.about') },
     { to: '/contact', label: t('nav.contact') },
+    { to: '/articles', label: t('nav.articles') },
   ];
 
   // เพิ่มเมนู MyBookings เฉพาะเมื่อ login
@@ -109,8 +111,7 @@ const Navbar = () => {
         <div className="flex justify-between items-center">
           {/* Logo */}
           <Link to="/" className="flex items-center space-x-1 sm:space-x-2 group">
-            {/* Logo text placeholder - ready for custom logo */}
-            <img src="assets/images/logo.png" alt="2 Car Renta" />
+            <img src="/logo.png" alt="2 Car Rent" className="h-14 sm:h-16 md:h-20 w-auto transition-transform duration-300 group-hover:scale-105" />
           </Link>
 
           {/* Desktop Menu */}
@@ -154,13 +155,13 @@ const Navbar = () => {
                   }`}
               >
                 <FaGlobe className="mr-2 text-base" />
-                <span className="mr-1 text-sm">{getCurrentLanguageInfo().flag}</span>
+                <img src={getCurrentLanguageInfo().flag} alt={getCurrentLanguageInfo().flagAlt} className="w-5 h-4 mr-2 object-cover rounded" />
                 <span className="text-sm whitespace-nowrap">{getCurrentLanguageInfo().name}</span>
                 <FaChevronDown className={`ml-2 text-sm transition-transform duration-200 ${languageMenuOpen ? 'transform rotate-180' : ''}`} />
               </button>
 
               {languageMenuOpen && (
-                <div className="absolute right-0 mt-2 w-40 bg-white/95 rounded-2xl shadow-xl py-2 z-10 border border-orange-100 backdrop-blur-xl">
+                <div className="absolute right-0 mt-2 w-48 bg-white/95 rounded-2xl shadow-xl py-2 z-10 border border-orange-100 backdrop-blur-xl">
                   {languages.map((language) => (
                     <button
                       key={language.code}
@@ -170,7 +171,7 @@ const Navbar = () => {
                           : 'text-gray-700 hover:bg-orange-50 hover:text-orange-600'
                         }`}
                     >
-                      <span className="mr-3 text-lg">{language.flag}</span>
+                      <img src={language.flag} alt={language.flagAlt} className="w-6 h-4 mr-3 object-cover rounded shadow-sm" />
                       <span className="text-sm">{language.name}</span>
                     </button>
                   ))}
@@ -284,18 +285,18 @@ const Navbar = () => {
           {/* Language Switcher - Mobile */}
           <div className="px-4 py-3">
             <div className="text-sm font-medium text-gray-500 mb-3">{t('common.language')} / Language</div>
-            <div className="flex space-x-2">
+            <div className="grid grid-cols-3 gap-2">
               {languages.map((language) => (
                 <button
                   key={language.code}
                   onClick={() => handleLanguageChange(language.code)}
-                  className={`flex items-center px-3 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${i18n.language === language.code
-                      ? 'bg-orange-100 text-orange-600 shadow-sm'
+                  className={`flex flex-col items-center justify-center px-2 py-3 rounded-lg text-sm font-medium transition-all duration-300 ${i18n.language === language.code
+                      ? 'bg-orange-100 text-orange-600 shadow-sm ring-2 ring-orange-400'
                       : 'bg-gray-100 text-gray-700 hover:bg-orange-50 hover:text-orange-600'
                     }`}
                 >
-                  <span className="mr-2">{language.flag}</span>
-                  <span>{language.name}</span>
+                  <img src={language.flag} alt={language.flagAlt} className="w-12 h-8 mb-2 object-cover rounded shadow-md" />
+                  <span className="text-xs">{language.name}</span>
                 </button>
               ))}
             </div>

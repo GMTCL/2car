@@ -1,326 +1,464 @@
-import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-
-const fadeInUp = {
-  initial: { opacity: 0, y: 30 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -30 },
-  transition: { duration: 0.6, ease: "easeOut" }
-};
-
-const staggerContainer = {
-  animate: {
-    transition: {
-      staggerChildren: 0.15,
-      delayChildren: 0.2
-    }
-  }
-};
-
-const branchLocations = [
-  {
-    id: 1,
-    nameKey: "branches.bangkokDonMueang",
-    address: "ถ.วิภาวดีรังสิต แขวงสนามบิน เขตดอนเมือง กรุงเทพมหานคร 10210",
-    mapUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3875.1234567890123!2d100.5756711!3d13.9288935!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x30e2831893b69ff3%3A0x876a39bfb41f700c!2zMiBDYXIgUmVudCBEb25tdWVhbmcg4LiX4Li54LiE4Liy4Lij4LmM4LmA4Lij4LmJ4LiZIOC4lOC4reC4meC5gOC4oeC4t-C4reC4hyDmm7zosLfnp5_ovaY!5e0!3m2!1sth!2sth!4v1748680229878!5m2!1sth!2sth",
-    link: "https://maps.app.goo.gl/q9BAYby5JX1e5DiY7"
-  },
-  {
-    id: 2,
-    nameKey: "branches.bangkokSuvarnabhumi",
-    address: "ถ.บางนา-ตราด แขวงบางนา เขตบางนา กรุงเทพมหานคร 10260",
-    mapUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3876.52531014326!2d100.66350683569911!3d13.686603593515997!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x311d5f09b4f91763%3A0x87a3b1294c61317c!2zMiBDYXIgUmVudGFsIEJhbmdrb2sg4LiX4Li54LiE4Liy4Lij4LmM4Lij4LiW4LmA4LiK4LmI4Liy4LiB4Lij4Li44LiH4LmA4LiX4LieIOabvOiwt-enn-i7ig!5e0!3m2!1sth!2sth!4v1747644766811!5m2!1sth!2sth",
-    link: "https://maps.app.goo.gl/rMNwvdyGpYX3VB33A"
-  },
-  {
-    id: 3,
-    nameKey: "branches.hatYai",
-    address: "46/1 หมู่บ้าน หาดใหญ่ ตำบลควนลัง อำเภอ หาดใหญ่ จังหวัดสงขลา 90110",
-    mapUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d247.5096381469142!2d100.42033351820135!3d6.991110700229886!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x304d28f194c8a9b5%3A0x48c795c9077f9af1!2z4Lij4LiW4LmA4LiK4LmI4Liy4Lir4Liy4LiU4LmD4Lir4LiN4LmIIDIgQ2FyIFJlbnRhbA!5e0!3m2!1sth!2sth!4v1747726032358!5m2!1sth!2sth",
-    link: "https://maps.app.goo.gl/m1WXajZERAdgtULo7"
-  },
-  {
-    id: 4,
-    nameKey: "branches.pattaya",
-    address: "123 ถนนพัทยาเหนือ ตำบลนาเกลือ อำเภอบางละมุง จังหวัดชลบุรี 20150",
-    mapUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3877.1234567890123!2d100.88350683569911!3d12.923603593515997!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3102b3b3b3b3b3b3%3A0x87a3b1294c61317c!2zMiBDYXIgUmVudGFsIFBhdHRheWE!5e0!3m2!1sth!2sth!4v1747644766811!5m2!1sth!2sth",
-    link: "https://maps.app.goo.gl/pattaya2carrent"
-  }
-];
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Textarea } from '../components/ui/textarea';
+import { Mail, Phone, MapPin, Clock } from 'lucide-react';
 
 const Contact = () => {
   const { t } = useTranslation();
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
-  });
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prevState => ({
-      ...prevState,
-      [name]: value
-    }));
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    // TODO: Implement form submission logic
-    console.log('Form submitted:', formData);
-    // Reset form
-    setFormData({
-      name: '',
-      email: '',
-      subject: '',
-      message: ''
-    });
-    alert(t('contact.successMessage'));
-  };
-
+  
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="container mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-8 sm:py-12 pt-16 sm:pt-24 min-h-screen bg-gradient-to-b from-gray-50 via-white to-gray-50 mt-16 sm:mt-20"
-    >
-      <motion.div
-        className="max-w-7xl mx-auto"
-        variants={staggerContainer}
-        initial="initial"
-        animate="animate"
-        exit="exit"
-      >
-        <motion.div
-          variants={fadeInUp}
-          className="text-center mb-8 sm:mb-16"
-        >
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-3 sm:mb-4 text-gray-900 tracking-tight">
-            {t('contact.title')}
-          </h1>
-          <div className="w-16 sm:w-24 h-1 bg-gradient-to-r from-orange-500 to-amber-500 mx-auto rounded-full"></div>
-        </motion.div>
-
-        <div className="grid lg:grid-cols-2 gap-6 sm:gap-8 md:gap-12 lg:gap-16">
-          {/* Contact Information */}
+    <div className="min-h-screen pt-20">
+      {/* Contact Section */}
+      <section className="py-20 bg-white">
+        <div className="container mx-auto px-4">
           <motion.div
-            variants={fadeInUp}
-            className="bg-white p-4 sm:p-6 md:p-8 lg:p-10 rounded-xl sm:rounded-2xl shadow-lg hover:shadow-xl transition-all duration-500 border border-gray-100"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
           >
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold mb-6 sm:mb-8 md:mb-12 text-gray-900 tracking-tight">{t('contact.contactInfo')}</h2>
-            <div className="space-y-6 sm:space-y-8 md:space-y-10">
-              <motion.div
-                whileHover={{ scale: 1.02, x: 5 }}
-                className="flex items-start space-x-4 sm:space-x-6 p-4 sm:p-6 rounded-lg sm:rounded-xl hover:bg-gradient-to-r hover:from-orange-50 hover:to-amber-50 transition-all duration-300"
-              >
-                <div className="p-2 sm:p-3 bg-gradient-to-br from-orange-500 to-amber-500 rounded-lg shadow-lg flex-shrink-0">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 sm:h-6 sm:w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-1 sm:mb-2">{t('contact.address')}</h3>
-                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed break-words">{t('contact.addressValue')}</p>
-                </div>
-              </motion.div>
-
-              <motion.div
-                whileHover={{ scale: 1.02, x: 5 }}
-                className="flex items-start space-x-4 sm:space-x-6 p-4 sm:p-6 rounded-lg sm:rounded-xl hover:bg-gradient-to-r hover:from-orange-50 hover:to-amber-50 transition-all duration-300"
-              >
-                <div className="p-2 sm:p-3 bg-gradient-to-br from-orange-500 to-amber-500 rounded-lg shadow-lg flex-shrink-0">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 sm:h-6 sm:w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                  </svg>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-1 sm:mb-2">{t('contact.phone')}</h3>
-                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed">{t('contact.phone1')}</p>
-                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed">{t('contact.phone2')}</p>
-                </div>
-              </motion.div>
-
-              <motion.div
-                whileHover={{ scale: 1.02, x: 5 }}
-                className="flex items-start space-x-4 sm:space-x-6 p-4 sm:p-6 rounded-lg sm:rounded-xl hover:bg-gradient-to-r hover:from-orange-50 hover:to-amber-50 transition-all duration-300"
-              >
-                <div className="p-2 sm:p-3 bg-gradient-to-br from-orange-500 to-amber-500 rounded-lg shadow-lg flex-shrink-0">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 sm:h-6 sm:w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-1 sm:mb-2">{t('contact.email')}</h3>
-                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed">{t('contact.emailValue')}</p>
-                </div>
-              </motion.div>
-
-              <motion.div
-                whileHover={{ scale: 1.02, x: 5 }}
-                className="flex items-start space-x-4 sm:space-x-6 p-4 sm:p-6 rounded-lg sm:rounded-xl hover:bg-gradient-to-r hover:from-orange-50 hover:to-amber-50 transition-all duration-300"
-              >
-                <div className="p-2 sm:p-3 bg-gradient-to-br from-orange-500 to-amber-500 rounded-lg shadow-lg flex-shrink-0">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 sm:h-6 sm:w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-1 sm:mb-2">{t('contact.businessHours')}</h3>
-                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed">{t('contact.weekdays')}</p>
-                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed">{t('contact.weekends')}</p>
-                </div>
-              </motion.div>
-            </div>
+            <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-gray-900 to-orange-900 bg-clip-text text-transparent">
+              {t('contact.title')}
+            </h2>
           </motion.div>
 
-          {/* Contact Form */}
-          <motion.div
-            variants={fadeInUp}
-            className="bg-white p-4 sm:p-6 md:p-8 lg:p-10 rounded-xl sm:rounded-2xl shadow-lg hover:shadow-xl transition-all duration-500 border border-gray-100"
-          >
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold mb-6 sm:mb-8 md:mb-12 text-gray-900 tracking-tight">{t('contact.sendMessage')}</h2>
-            <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6 md:space-y-8">
-              <motion.div
-                whileHover={{ scale: 1.01 }}
-                transition={{ type: "spring", stiffness: 300 }}
-                className="space-y-1 sm:space-y-2"
-              >
-                <label htmlFor="name" className="block text-base sm:text-lg font-medium text-gray-900">{t('contact.form.fullName')}</label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  required
-                  className="mt-1 block w-full rounded-lg sm:rounded-xl border-gray-200 shadow-sm focus:border-orange-500 focus:ring-orange-500 transition-all duration-300 text-sm sm:text-base md:text-lg py-2 sm:py-3 px-3 sm:px-4"
-                  placeholder={t('contact.form.fullNamePlaceholder')}
-                />
-              </motion.div>
+          {/* Two Column Layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
+            {/* Left Column - Contact Info */}
+            <motion.div
+              initial={{ opacity: 0, x: -50 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <h3 className="text-2xl font-bold mb-8 text-gray-900">{t('contact.contactInfo')}</h3>
+              <div className="space-y-6">
+                {/* Address */}
+                <div 
+                  className="group flex items-start space-x-4 p-4 rounded-2xl hover:bg-orange-50 transition-all duration-300 cursor-pointer"
+                  onClick={() => window.open('https://maps.google.com/?q=ถ.เฉลิมพระเกียรติ ร.9 แขวงหนองบอน เขตประเวศ กรุงเทพมหานคร 10250', '_blank')}
+                >
+                  <div className="w-16 h-16 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg group-hover:shadow-xl group-hover:scale-105 transition-all duration-300">
+                    <MapPin className="w-7 h-7 text-white" />
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-orange-900 transition-colors">{t('contact.address')}</h4>
+                    <p className="text-gray-700 font-medium leading-relaxed">
+                      {t('contact.addressValue')}
+                    </p>
+                    <p className="text-xs text-gray-500 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">{t('contact.branches.openInMaps')}</p>
+                  </div>
+                </div>
 
-              <motion.div
-                whileHover={{ scale: 1.01 }}
-                transition={{ type: "spring", stiffness: 300 }}
-                className="space-y-1 sm:space-y-2"
-              >
-                <label htmlFor="email" className="block text-base sm:text-lg font-medium text-gray-900">{t('contact.form.email')}</label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  required
-                  className="mt-1 block w-full rounded-lg sm:rounded-xl border-gray-200 shadow-sm focus:border-orange-500 focus:ring-orange-500 transition-all duration-300 text-sm sm:text-base md:text-lg py-2 sm:py-3 px-3 sm:px-4"
-                  placeholder={t('contact.form.emailPlaceholder')}
-                />
-              </motion.div>
+                {/* Phone */}
+                <div className="group flex items-start space-x-4 p-4 rounded-2xl hover:bg-orange-50 transition-all duration-300">
+                  <div className="w-16 h-16 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg group-hover:shadow-xl group-hover:scale-105 transition-all duration-300">
+                    <Phone className="w-7 h-7 text-white" />
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-orange-900 transition-colors">{t('contact.phone')}</h4>
+                    <a href="tel:081-901-2222" className="block text-gray-700 font-medium hover:text-orange-600 transition-colors mb-1">
+                      {t('contact.phone1')}
+                    </a>
+                    <a href="tel:099-185-2000" className="block text-gray-700 font-medium hover:text-orange-600 transition-colors">
+                      {t('contact.phone2')}
+                    </a>
+                  </div>
+                </div>
 
-              <motion.div
-                whileHover={{ scale: 1.01 }}
-                transition={{ type: "spring", stiffness: 300 }}
-                className="space-y-1 sm:space-y-2"
-              >
-                <label htmlFor="subject" className="block text-base sm:text-lg font-medium text-gray-900">{t('contact.form.subject')}</label>
-                <input
-                  type="text"
-                  id="subject"
-                  name="subject"
-                  value={formData.subject}
-                  onChange={handleChange}
-                  required
-                  className="mt-1 block w-full rounded-lg sm:rounded-xl border-gray-200 shadow-sm focus:border-orange-500 focus:ring-orange-500 transition-all duration-300 text-sm sm:text-base md:text-lg py-2 sm:py-3 px-3 sm:px-4"
-                  placeholder={t('contact.form.subjectPlaceholder')}
-                />
-              </motion.div>
+                {/* Email */}
+                <div 
+                  className="group flex items-start space-x-4 p-4 rounded-2xl hover:bg-orange-50 transition-all duration-300 cursor-pointer"
+                  onClick={() => window.open('mailto:Sales@twocarplc.com', '_blank')}
+                >
+                  <div className="w-16 h-16 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg group-hover:shadow-xl group-hover:scale-105 transition-all duration-300">
+                    <Mail className="w-7 h-7 text-white" />
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-orange-900 transition-colors">{t('contact.email')}</h4>
+                    <p className="text-gray-700 font-medium">{t('contact.emailValue')}</p>
+                  </div>
+                </div>
 
-              <motion.div
-                whileHover={{ scale: 1.01 }}
-                transition={{ type: "spring", stiffness: 300 }}
-                className="space-y-1 sm:space-y-2"
-              >
-                <label htmlFor="message" className="block text-base sm:text-lg font-medium text-gray-900">{t('contact.form.message')}</label>
-                <textarea
-                  id="message"
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  required
-                  rows="4"
-                  className="mt-1 block w-full rounded-lg sm:rounded-xl border-gray-200 shadow-sm focus:border-orange-500 focus:ring-orange-500 transition-all duration-300 text-sm sm:text-base md:text-lg py-2 sm:py-3 px-3 sm:px-4"
-                  placeholder={t('contact.form.messagePlaceholder')}
-                ></textarea>
-              </motion.div>
+                {/* Hours */}
+                <div className="group flex items-start space-x-4 p-4 rounded-2xl hover:bg-orange-50 transition-all duration-300">
+                  <div className="w-16 h-16 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg group-hover:shadow-xl group-hover:scale-105 transition-all duration-300">
+                    <Clock className="w-7 h-7 text-white" />
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-orange-900 transition-colors">{t('contact.businessHours')}</h4>
+                    <p className="text-gray-700 font-medium">{t('contact.weekdays')}</p>
+                    <p className="text-orange-600 text-sm font-medium mt-1">{t('contact.weekends')}</p>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
 
-              <motion.button
-                whileHover={{ scale: 1.02, y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                type="submit"
-                className="w-full bg-gradient-to-r from-orange-500 to-amber-500 text-white py-3 sm:py-4 px-6 sm:px-8 rounded-lg sm:rounded-xl hover:from-orange-600 hover:to-amber-600 transition-all duration-300 text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl"
-              >
-                {t('contact.form.submit')}
-              </motion.button>
-            </form>
-          </motion.div>
-        </div>
+            {/* Right Column - Contact Form */}
+            <motion.div
+              initial={{ opacity: 0, x: 50 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <div className="bg-gray-50 rounded-2xl p-8">
+                <h3 className="text-2xl font-bold mb-8 text-gray-900">{t('contact.sendMessage')}</h3>
+                <form className="space-y-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      {t('contact.form.fullName')}
+                    </label>
+                    <Input 
+                      placeholder={t('contact.form.fullNamePlaceholder')}
+                      className="border-gray-300 focus:border-orange-500 focus:ring-orange-500 bg-white"
+                    />
+                  </div>
 
-        {/* Map Section */}
-        <motion.div
-          variants={fadeInUp}
-          className="mt-12 sm:mt-16 md:mt-20 lg:mt-24 space-y-8 sm:space-y-12"
-        >
-          <div className="text-center">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold text-gray-900 tracking-tight mb-3 sm:mb-4">{t('contact.branches.title')}</h2>
-            <div className="w-16 sm:w-24 h-1 bg-gradient-to-r from-orange-500 to-amber-500 mx-auto rounded-full"></div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      {t('contact.form.email')}
+                    </label>
+                    <Input 
+                      type="email" 
+                      placeholder={t('contact.form.emailPlaceholder')}
+                      className="border-gray-300 focus:border-orange-500 focus:ring-orange-500 bg-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      {t('contact.form.subject')}
+                    </label>
+                    <Input 
+                      placeholder={t('contact.form.subjectPlaceholder')}
+                      className="border-gray-300 focus:border-orange-500 focus:ring-orange-500 bg-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      {t('contact.form.message')}
+                    </label>
+                    <Textarea 
+                      placeholder={t('contact.form.messagePlaceholder')}
+                      rows={5}
+                      className="border-gray-300 focus:border-orange-500 focus:ring-orange-500 bg-white"
+                    />
+                  </div>
+
+                  <Button className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300">
+                    {t('contact.form.submit')}
+                  </Button>
+                </form>
+              </div>
+            </motion.div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 md:gap-12">
-            {branchLocations.map((branch) => (
-              <motion.div
-                key={branch.id}
-                variants={fadeInUp}
-                className="bg-white p-4 sm:p-6 md:p-8 rounded-xl sm:rounded-2xl shadow-lg hover:shadow-xl transition-all duration-500 border border-gray-100 flex flex-col"
-              >
-                <h3 className="text-xl sm:text-2xl font-semibold mb-4 sm:mb-6 text-gray-900">{t(`contact.${branch.nameKey}`)}</h3>
-                <p className="text-sm sm:text-base md:text-lg text-gray-600 mb-6 sm:mb-8 leading-relaxed">{branch.address}</p>
-                <motion.div
-                  whileHover={{ scale: 1.02 }}
-                  className="aspect-w-16 aspect-h-9 w-full overflow-hidden rounded-lg sm:rounded-xl mb-6 sm:mb-8 flex-grow shadow-lg"
-                >
+        </div>
+      </section>
+
+      {/* Branches Section */}
+      <section className="py-20 bg-white">
+        <div className="container mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-gray-900 to-orange-900 bg-clip-text text-transparent">
+              {t('contact.branches.title')}
+            </h2>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {/* กรุงเทพ-ดอนเมือง */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0 * 0.1 }}
+              className="group"
+            >
+              <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-500 border border-gray-100 group-hover:border-orange-200">
+                <h3 className="text-xl font-bold text-gray-900 mb-4 text-center">{t('contact.branches.bangkokDonMueang')}</h3>
+                <p className="text-gray-600 text-sm mb-4 text-center leading-relaxed">
+                  ตั้งอยู่ในสนามบิน ดอนเมือง เขตดอนเมือง<br />
+                  กรุงเทพมหานคร 10210
+                </p>
+
+                {/* Map Preview */}
+                <div className="mb-4 rounded-xl overflow-hidden shadow-md">
                   <iframe
-                    src={branch.mapUrl}
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3873.2!2d100.6!3d13.9!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTPCsDU0JzAwLjAiTiAxMDDCsDM2JzAwLjAiRQ!5e0!3m2!1sen!2sth!4v1"
                     width="100%"
-                    height="250"
+                    height="200"
                     style={{ border: 0 }}
-                    allowFullScreen=""
+                    allowFullScreen
                     loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    className="rounded-lg sm:rounded-xl"
-                  ></iframe>
-                </motion.div>
-                <motion.div
-                  whileHover={{ scale: 1.02 }}
-                  className="text-center mt-auto"
-                >
-                  <a
-                    href={branch.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-block w-full px-4 sm:px-6 md:px-8 py-3 sm:py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-lg sm:rounded-xl hover:from-orange-600 hover:to-amber-600 transition-all duration-300 shadow-lg hover:shadow-xl text-sm sm:text-base md:text-lg font-semibold"
+                  />
+                </div>
+
+                {/* Contact Icons */}
+                <div className="flex justify-center space-x-3 mb-4">
+                  <a 
+                    href="tel:081-901-2222" 
+                    className="w-12 h-12 bg-orange-500 hover:bg-orange-600 rounded-full flex items-center justify-center transition-colors duration-300 shadow-lg hover:shadow-xl"
                   >
-                    {t('contact.branches.openInMaps')}
+                    <Phone className="w-6 h-6 text-white" />
                   </a>
-                </motion.div>
+                  <a 
+                    href="https://www.facebook.com/profile.php?id=100083026577304" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="w-12 h-12 bg-blue-600 hover:bg-blue-700 rounded-full flex items-center justify-center transition-colors duration-300 shadow-lg hover:shadow-xl"
+                  >
+                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                    </svg>
+                  </a>
+                  <a 
+                    href="https://page.line.me/217nnfht?oat_content=url&openQrModal=true" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="w-12 h-12 bg-green-400 hover:bg-green-500 rounded-full flex items-center justify-center transition-colors duration-300 shadow-lg hover:shadow-xl"
+                  >
+                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
+                    </svg>
+                  </a>
+                  <a 
+                    href="https://api.whatsapp.com/send?phone=%2B66991852000&context=Afe8PTWn8ajzqEiiL7YLEE5PsJIKsGAlMnWk2G_5E7squsfu3P7Hcy_zUQBgaKEl6V9GKhCxeKE2RlFQFDEgz_MKhbEmOz3REzwD1QkiXF3IAq_dmUQnyfwgS0j6b_-WalOCozrrkVim5MvsVuY55IrVuQ&source=FB_Page&app=facebook&entry_point=page_cta&fbclid=IwY2xjawN2y8lleHRuA2FlbQIxMABicmlkETFEUkZpNnZPdVFJdGVKU2taAR7_yNY7oahxxbsurDe1kQoospn87CPYJsf9TrmJagLJbf1nWw6VdXSXJUTYGg_aem_DpfXXnUbrDDfTaiL3Eoc9Q" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="w-12 h-12 bg-green-500 hover:bg-green-600 rounded-full flex items-center justify-center transition-colors duration-300 shadow-lg hover:shadow-xl"
+                  >
+                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.465 3.488"/>
+                    </svg>
+                  </a>
+                </div>
+
+                <button
+                  onClick={() => window.open('https://maps.app.goo.gl/u83FJfyndhxNtoY29', '_blank')}
+                  className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+                >
+                  {t('contact.branches.openInMaps')}
+                </button>
+              </div>
+            </motion.div>
+
+            {/* กรุงเทพ-สวรรณภูมิ */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 1 * 0.1 }}
+              className="group"
+            >
+              <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-500 border border-gray-100 group-hover:border-orange-200">
+                <h3 className="text-xl font-bold text-gray-900 mb-4 text-center">{t('contact.branches.bangkokSuvarnabhumi')}</h3>
+                <p className="text-gray-600 text-sm mb-4 text-center leading-relaxed">
+                  ถนนบางนา-ตราด แขวงบางนา เขตบางนา<br />
+                  กรุงเทพมหานคร 10260
+                </p>
+
+                {/* Map Preview */}
+                <div className="mb-4 rounded-xl overflow-hidden shadow-md">
+                  <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3875.8!2d100.7!3d13.7!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTPCsDQyJzAwLjAiTiAxMDDCsDQyJzAwLjAiRQ!5e0!3m2!1sen!2sth!4v1"
+                    width="100%"
+                    height="200"
+                    style={{ border: 0 }}
+                    allowFullScreen
+                    loading="lazy"
+                  />
+                </div>
+
+                {/* Contact Icons */}
+                <div className="flex justify-center space-x-4 mb-4">
+                  <a 
+                    href="tel:081-901-2222" 
+                    className="w-12 h-12 bg-orange-500 hover:bg-orange-600 rounded-full flex items-center justify-center transition-colors duration-300 shadow-lg hover:shadow-xl"
+                  >
+                    <Phone className="w-6 h-6 text-white" />
+                  </a>
+                  <a 
+                    href="https://www.facebook.com/profile.php?id=100083026577304" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="w-12 h-12 bg-blue-600 hover:bg-blue-700 rounded-full flex items-center justify-center transition-colors duration-300 shadow-lg hover:shadow-xl"
+                  >
+                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                    </svg>
+                  </a>
+                  <a 
+                    href="https://page.line.me/217nnfht?oat_content=url&openQrModal=true" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="w-12 h-12 bg-green-400 hover:bg-green-500 rounded-full flex items-center justify-center transition-colors duration-300 shadow-lg hover:shadow-xl"
+                  >
+                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
+                    </svg>
+                  </a>
+                </div>
+
+                <button
+                  onClick={() => window.open('https://maps.app.goo.gl/431LWU5X4sjWyok98', '_blank')}
+                  className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+                >
+                  ดูใน Google Maps
+                </button>
+              </div>
+            </motion.div>
+
+            {/* หาดใหญ่ */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 2 * 0.1 }}
+              className="group"
+            >
+              <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-500 border border-gray-100 group-hover:border-orange-200">
+                <h3 className="text-xl font-bold text-gray-900 mb-4 text-center">{t('contact.branches.hatYai')}</h3>
+                <p className="text-gray-600 text-sm mb-4 text-center leading-relaxed">
+                  45/1 หมู่บ้าน หาดใหญ่ ตำบลคลองแสน อำเภอ<br />
+                  หาดใหญ่ จังหวัดสงขลา 90110
+                </p>
+
+                {/* Map Preview */}
+                <div className="mb-4 rounded-xl overflow-hidden shadow-md">
+                  <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3952.1!2d100.5!3d7.0!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zN8KwMDAnMDAuMCJOIDEwMMKwMzAnMDAuMCJF!5e0!3m2!1sen!2sth!4v1"
+                    width="100%"
+                    height="200"
+                    style={{ border: 0 }}
+                    allowFullScreen
+                    loading="lazy"
+                  />
+                </div>
+
+                {/* Contact Icons */}
+                <div className="flex justify-center space-x-4 mb-4">
+                  <a 
+                    href="tel:081-901-2222" 
+                    className="w-12 h-12 bg-orange-500 hover:bg-orange-600 rounded-full flex items-center justify-center transition-colors duration-300 shadow-lg hover:shadow-xl"
+                  >
+                    <Phone className="w-6 h-6 text-white" />
+                  </a>
+                  <a 
+                    href="https://www.facebook.com/profile.php?id=100083026577304" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="w-12 h-12 bg-blue-600 hover:bg-blue-700 rounded-full flex items-center justify-center transition-colors duration-300 shadow-lg hover:shadow-xl"
+                  >
+                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                    </svg>
+                  </a>
+                  <a 
+                    href="https://page.line.me/217nnfht?oat_content=url&openQrModal=true" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="w-12 h-12 bg-green-400 hover:bg-green-500 rounded-full flex items-center justify-center transition-colors duration-300 shadow-lg hover:shadow-xl"
+                  >
+                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
+                    </svg>
+                  </a>
+                </div>
+
+                <button
+                  onClick={() => window.open('https://maps.app.goo.gl/2gqF3QaCqgrnYBtw5', '_blank')}
+                  className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+                >
+                  ดูใน Google Maps
+                </button>
+              </div>
+            </motion.div>
+
+            {/* สาขาอื่นๆ ที่ยังไม่มีแผนที่ */}
+            {[
+              { name: 'พัทยา', address: 'ถนนพัทยาใต้ ตำบลหนองปรือ อำเภอ<br />บางละมุง จังหวัดชลบุรี 20150', phone: '081-901-2222', delay: 3 },
+              { name: 'เชียงใหม่', address: 'สนามบินเชียงใหม่ อาคารผู้โดยสาร ชั้น 1<br />เชียงใหม่ 50000', phone: '081-901-2222', delay: 4 },
+              { name: 'ภูเก็ต', address: 'สนามบินภูเก็ต อาคารผู้โดยสาร ชั้น 1<br />ภูเก็ต 83000', phone: '099-185-2000', delay: 5 },
+              { name: 'เชียงราย', address: 'สนามบินเชียงราย อาคารผู้โดยสาร ชั้น 1<br />เชียงราย 57000', phone: '081-901-2222', delay: 6 },
+              { name: 'อุดรธานี', address: 'สนามบินอุดรธานี อาคารผู้โดยสาร ชั้น 1<br />อุดรธานี 41000', phone: '099-185-2000', delay: 7 },
+              { name: 'อุบลราชธานี', address: 'สนามบินอุบลราชธานี อาคารผู้โดยสาร ชั้น 1<br />อุบลราชธานี 34000', phone: '081-901-2222', delay: 8 },
+              { name: 'หัวหิน', address: 'ถนนเพชรเกษม ตำบลหัวหิน อำเภอหัวหิน<br />ประจวบคีรีขันธ์ 77110', phone: '099-185-2000', delay: 9 },
+              { name: 'เกาะสมุย', address: 'สนามบินสมุย ตำบลบ่อผุด อำเภอเกาะสมุย<br />สุราษฎร์ธานี 84320', phone: '081-901-2222', delay: 10 },
+              { name: 'สุราษฎร์ธานี', address: 'สนามบินสุราษฎร์ธานี อาคารผู้โดยสาร ชั้น 1<br />สุราษฎร์ธานี 84000', phone: '099-185-2000', delay: 11 },
+              { name: 'กระบี่', address: 'สนามบินกระบี่ อาคารผู้โดยสาร ชั้น 1<br />กระบี่ 81000', phone: '081-901-2222', delay: 12 }
+            ].map((branch, index) => (
+              <motion.div
+                key={branch.name}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: branch.delay * 0.1 }}
+                className="group"
+              >
+                <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-500 border border-gray-100 group-hover:border-orange-200">
+                  <h3 className="text-xl font-bold text-gray-900 mb-4 text-center">{branch.name}</h3>
+                  <p 
+                    className="text-gray-600 text-sm mb-4 text-center leading-relaxed" 
+                    dangerouslySetInnerHTML={{ __html: branch.address }}
+                  ></p>
+
+                  {/* Map Preview - Mock */}
+                  <div className="mb-4 rounded-xl overflow-hidden shadow-md bg-gray-200 flex items-center justify-center h-[200px]">
+                    <div className="text-center">
+                      <MapPin className="w-12 h-12 text-gray-400 mx-auto mb-2" />
+                      <p className="text-gray-500 text-sm">แผนที่จะเปิดให้บริการเร็วๆ นี้</p>
+                    </div>
+                  </div>
+
+                  {/* Contact Icons */}
+                  <div className="flex justify-center space-x-4 mb-4">
+                    <a 
+                      href={`tel:${branch.phone}`} 
+                      className="w-12 h-12 bg-orange-500 hover:bg-orange-600 rounded-full flex items-center justify-center transition-colors duration-300 shadow-lg hover:shadow-xl"
+                    >
+                      <Phone className="w-6 h-6 text-white" />
+                    </a>
+                    <a 
+                      href="https://www.facebook.com/twocarrent" 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      className="w-12 h-12 bg-blue-600 hover:bg-blue-700 rounded-full flex items-center justify-center transition-colors duration-300 shadow-lg hover:shadow-xl"
+                    >
+                      <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                      </svg>
+                    </a>
+                    <a 
+                      href="https://line.me/ti/p/twocarrent" 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      className="w-12 h-12 bg-green-400 hover:bg-green-500 rounded-full flex items-center justify-center transition-colors duration-300 shadow-lg hover:shadow-xl"
+                    >
+                      <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
+                      </svg>
+                    </a>
+                  </div>
+
+                  <button
+                    disabled
+                    className="w-full bg-gray-300 text-gray-500 font-bold py-3 px-6 rounded-xl cursor-not-allowed"
+                  >
+                    เร็วๆ นี้
+                  </button>
+                </div>
               </motion.div>
             ))}
           </div>
-        </motion.div>
-      </motion.div>
-    </motion.div>
+        </div>
+      </section>
+    </div>
   );
 };
 
-export default Contact; 
+export default Contact;

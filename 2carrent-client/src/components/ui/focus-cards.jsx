@@ -61,7 +61,7 @@ export const Card = React.memo(({
             onClick={handleBookNow}
             className="bg-orange-500 hover:bg-orange-600 text-white px-6 py-2 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105 flex items-center gap-2"
           >
-            <FaPhone className="text-sm" />
+            <FaPhone className="text-sm transform scale-x-[-1]" />
             จองผ่าน Line
           </button>
         </div>

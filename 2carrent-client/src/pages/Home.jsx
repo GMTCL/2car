@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import Hero from '../components/home/Hero';
 import HotDeals from '../components/home/HotDeals';
+import Testimonials from '../components/home/Testimonials';
 import AnimatedSectionTitle from '../components/animation/AnimatedSectionTitle';
 import StaggeredList from '../components/animation/StaggeredList';
 import ScrollReveal from '../components/animation/ScrollReveal';
 import AnimatedCarCard from '../components/cars/CarCard';
 import { FocusCards } from '../components/ui/focus-cards';
-import GoogleReviewsWidget from 'google-reviews-widget';
 import {
   FaCar,
   FaMoneyBillWave,
@@ -333,22 +333,7 @@ const Home = () => {
       </section>
 
       {/* Testimonials */}
-      <ScrollReveal direction="scale">
-        <section className="bg-white py-20 relative overflow-hidden">
-          <div className="absolute inset-0 bg-white"></div>
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <AnimatedSectionTitle
-              title={t('home.sections.testimonials.title')}
-              subtitle={t('home.sections.testimonials.subtitle')}
-            />
-
-            {/* Google Reviews Widget */}
-            <div className="mt-16 flex justify-center">
-              <GoogleReviewsWidget instanceId="mO95A1Fq51gnvaCWOacH" />
-            </div>
-          </div>
-        </section>
-      </ScrollReveal>
+      <Testimonials />
 
       {/* Contact CTA */}
       <section className="bg-white py-20">
@@ -381,9 +366,9 @@ const Home = () => {
                   viewport={{ once: true }}
                   transition={{ delay: 0.2 }}
                 >
-                  <a href="tel:0991852000" className="inline-flex items-center bg-white text-orange-600 hover:bg-gray-50 px-8 py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 shadow-lg">
+                  <a href="tel:0819012222" className="inline-flex items-center bg-white text-orange-600 hover:bg-gray-50 px-8 py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105 shadow-lg">
                     <FaPhoneAlt className="mr-2" />
-                    {t('home.cta.callNow')} 099-185-2000
+                    {t('home.cta.callNow')} 081-901-2222
                   </a>
                   <button className="inline-flex items-center border-2 border-white text-white hover:bg-white hover:text-orange-600 px-8 py-4 rounded-2xl font-semibold text-lg transition-all duration-300 transform hover:scale-105">
                     <FaEnvelope className="mr-2" />

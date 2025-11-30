@@ -2,8 +2,10 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Helmet } from 'react-helmet-async';
 import {
   FaArrowLeft,
+  FaArrowRight,
   FaCalendarAlt,
   FaUser,
   FaEye,
@@ -12,8 +14,10 @@ import {
   FaShare,
   FaFacebook,
   FaTwitter,
-  FaLine
+  FaLine,
+  FaNewspaper
 } from 'react-icons/fa';
+import { getArticleBySlug, articlesData } from '../data/articles';
 
 const ArticleDetail = () => {
   const { slug } = useParams();
@@ -36,20 +40,17 @@ const ArticleDetail = () => {
     }
   }, [article]);
 
-  const fetchArticle = async () => {
+  const fetchArticle = () => {
     try {
       setLoading(true);
       setError(null);
       
-      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/v1/guest/articles/${slug}`);
+      const foundArticle = getArticleBySlug(slug);
       
-      if (response.ok) {
-        const data = await response.json();
-        setArticle(data.data);
-      } else if (response.status === 404) {
-        setError('ไม่พบบทความที่ต้องการ');
+      if (foundArticle) {
+        setArticle(foundArticle);
       } else {
-        setError('เกิดข้อผิดพลาดในการโหลดบทความ');
+        setError('ไม่พบบทความที่ต้องการ');
       }
     } catch (error) {
       console.error('Error fetching article:', error);
@@ -59,18 +60,13 @@ const ArticleDetail = () => {
     }
   };
 
-  const fetchRelatedArticles = async () => {
+  const fetchRelatedArticles = () => {
     try {
-      const response = await fetch(
-        `${process.env.REACT_APP_API_URL}/api/v1/guest/articles?category=${article.category}&limit=3`
-      );
-      
-      if (response.ok) {
-        const data = await response.json();
-        // กรองบทความปัจจุบันออก
-        const filtered = data.data.filter(a => a.article_id !== article.article_id);
-        setRelatedArticles(filtered.slice(0, 3));
-      }
+      // Get related articles from the same category
+      const related = articlesData
+        .filter(a => a.category === article.category && a.article_id !== article.article_id)
+        .slice(0, 3);
+      setRelatedArticles(related);
     } catch (error) {
       console.error('Error fetching related articles:', error);
     }
@@ -135,12 +131,25 @@ const ArticleDetail = () => {
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="min-h-screen bg-gray-50 pt-20"
-    >
+    <>
+      <Helmet>
+        <title>{article.seo_title || article.title}</title>
+        <meta name="description" content={article.seo_description || article.excerpt} />
+        <meta name="keywords" content={article.seo_keywords || ''} />
+        <meta property="og:title" content={article.title} />
+        <meta property="og:description" content={article.excerpt} />
+        <meta property="og:type" content="article" />
+        <meta property="og:url" content={window.location.href} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={article.title} />
+        <meta name="twitter:description" content={article.excerpt} />
+      </Helmet>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="min-h-screen bg-gray-50 pt-20"
+      >
       {/* Breadcrumb */}
       <div className="bg-white border-b">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
@@ -327,6 +336,7 @@ const ArticleDetail = () => {
         </section>
       )}
     </motion.div>
+    </>
   );
 };
 
